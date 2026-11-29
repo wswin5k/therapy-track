@@ -42,23 +42,25 @@ export default function PaginationControl({
       <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
         {currentPage + 1 + t(" out of ") + pagesLength}
       </Text>
-      <TouchableOpacity
-        style={[styles.pressable, { backgroundColor: theme.colors.primary }]}
-        onPress={() => handlePageChange(currentPage + 1)}
-      >
-        <Octicons
-          name="chevron-right"
-          style={[
-            styles.icon,
-            {
-              color:
-                currentPage + 1 >= pagesLength
-                  ? theme.colors.textTertiary
-                  : theme.colors.textOnPrimary,
-            },
-          ]}
-        />
-      </TouchableOpacity>
+      {currentPage + 1 < pagesLength && (
+        <TouchableOpacity
+          style={[styles.pressable, { backgroundColor: theme.colors.primary }]}
+          onPress={() => handlePageChange(currentPage + 1)}
+        >
+          <Octicons
+            name="chevron-right"
+            style={[
+              styles.icon,
+              {
+                color:
+                  currentPage + 1 >= pagesLength
+                    ? theme.colors.textTertiary
+                    : theme.colors.textOnPrimary,
+              },
+            ]}
+          />
+        </TouchableOpacity>
+      )}
     </View>
   );
 }

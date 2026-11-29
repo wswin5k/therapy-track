@@ -1135,11 +1135,13 @@ export default function HistoryTable({
                   ))}
                 </View>
               </Animated.ScrollView>
-              <PaginationControl
-                currentPage={td.page}
-                pagesLength={td.pagesLength}
-                handlePageChange={handlePageChangePress}
-              />
+              {td.pagesLength > 1 && (
+                <PaginationControl
+                  currentPage={td.page}
+                  pagesLength={td.pagesLength}
+                  handlePageChange={handlePageChangePress}
+                />
+              )}
             </Animated.ScrollView>
           </View>
         </>

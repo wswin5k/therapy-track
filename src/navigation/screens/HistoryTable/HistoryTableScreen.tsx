@@ -567,11 +567,7 @@ export function HistoryTableScreen() {
   );
 
   const handlePageChange = async (nextPage: number) => {
-    if (
-      nextPage < 0 ||
-      settings === null ||
-      tableDataAndVersion.tableData === null
-    ) {
+    if (settings === null || tableDataAndVersion.tableData === null) {
       return;
     }
     const td = tableDataAndVersion.tableData;
