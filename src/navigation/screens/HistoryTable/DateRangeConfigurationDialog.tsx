@@ -131,6 +131,29 @@ export function DateRangeConfigurationDialog({
         <View style={styles.dateRangeContainer}>
           <View style={styles.dateRow}>
             <Text style={[styles.labelText, { color: theme.colors.text }]}>
+              {t("End date")}
+            </Text>
+            <TouchableOpacity
+              onPress={handleSelectEndDate}
+              style={[
+                eStyles.datePressable,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Text
+                style={[eStyles.pressableText, { color: theme.colors.text }]}
+              >
+                {endDate
+                  ? formatDate(endDate, i18n.resolvedLanguage)
+                  : t("Last record")}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.dateRow}>
+            <Text style={[styles.labelText, { color: theme.colors.text }]}>
               {t("Start date")}
             </Text>
             <TouchableOpacity
@@ -153,29 +176,6 @@ export function DateRangeConfigurationDialog({
                 {startDate
                   ? formatDate(startDate, i18n.resolvedLanguage)
                   : t("First record")}
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.dateRow}>
-            <Text style={[styles.labelText, { color: theme.colors.text }]}>
-              {t("End date")}
-            </Text>
-            <TouchableOpacity
-              onPress={handleSelectEndDate}
-              style={[
-                eStyles.datePressable,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                },
-              ]}
-            >
-              <Text
-                style={[eStyles.pressableText, { color: theme.colors.text }]}
-              >
-                {endDate
-                  ? formatDate(endDate, i18n.resolvedLanguage)
-                  : t("Last record")}
               </Text>
             </TouchableOpacity>
           </View>

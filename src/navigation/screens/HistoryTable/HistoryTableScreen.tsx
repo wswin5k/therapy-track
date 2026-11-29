@@ -58,6 +58,7 @@ import { MenuModal } from "./MenuModal";
 import { generateCSV } from "./exportUtils";
 import { ColumnVisibilityConfigurationDialog } from "./ColumnVisibilityConfigurationDialog";
 import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
+import { PAGINATION_ROWS_PER_PAGE } from "./PaginationControl";
 
 function formatAssessmentValue(
   value: AssessmentValue,
@@ -79,6 +80,140 @@ function formatAssessmentValue(
   }
 }
 
+const getVisibleHeaders = (columnConfigs: Map<string, ColumnConfig>) => {
+  const visibleHeaders = new Set<string>();
+  columnConfigs.forEach((cc, header) => {
+    if (cc.isShown) {
+      visibleHeaders.add(header);
+    }
+  });
+  return visibleHeaders;
+};
+
+const filterDateRangeAndPage = (
+  rowHeadersAll: Date[],
+  cellsAll: string[][],
+  dateRange: DateRange,
+  page: number,
+): {
+  filteredRowHeaders: Date[];
+  filteredCells: string[][];
+  pagesLength: number;
+} => {
+  let endIdx = rowHeadersAll.length - 1;
+  if (dateRange.startDate !== null) {
+    while (
+      isLessDateOnly(rowHeadersAll[endIdx], dateRange.startDate) &&
+      endIdx > 0
+    ) {
+      endIdx -= 1;
+    }
+    endIdx += 1;
+    if (isLessDateOnly(rowHeadersAll[0], dateRange.startDate)) {
+      endIdx = 0;
+    }
+  }
+  let startIdx = 0;
+  if (dateRange.endDate !== null) {
+    while (
+      isLessDateOnly(dateRange.endDate, rowHeadersAll[startIdx]) &&
+      startIdx < rowHeadersAll.length - 1
+    ) {
+      startIdx += 1;
+    }
+    if (
+      isLessDateOnly(dateRange.endDate, rowHeadersAll[rowHeadersAll.length - 1])
+    ) {
+      startIdx = rowHeadersAll.length;
+    }
+  }
+
+  const pagesLength = Math.ceil((endIdx - startIdx) / PAGINATION_ROWS_PER_PAGE);
+
+  startIdx = startIdx + PAGINATION_ROWS_PER_PAGE * page;
+  endIdx = startIdx + PAGINATION_ROWS_PER_PAGE;
+
+  return {
+    filteredRowHeaders: rowHeadersAll.slice(startIdx, endIdx),
+    filteredCells: cellsAll.slice(startIdx, endIdx),
+    pagesLength,
+  };
+};
+
+const filterAndSortColumns = (
+  headers: string[],
+  cellsAll: string[][],
+  columnConfigs: Map<string, ColumnConfig>,
+) => {
+  const filteredHeaders: string[] = [];
+  const filteredIndices = new Set();
+
+  const transposedCellsAll = transpose2DArray(cellsAll);
+
+  const visibleHeaders = getVisibleHeaders(columnConfigs);
+
+  for (const [idx, header] of headers.entries()) {
+    if (visibleHeaders.has(header)) {
+      filteredHeaders.push(header);
+      filteredIndices.add(idx);
+    }
+  }
+
+  const getOrdinal = (header: string): number => {
+    const cc = columnConfigs.get(header);
+    if (!cc) {
+      console.warn(`Unexpected missing column config for ${header}`);
+      return 0;
+    } else {
+      return cc.ordinal;
+    }
+  };
+
+  const sortedFilteredHeaders = [...filteredHeaders].sort(
+    (a, b) => getOrdinal(a) - getOrdinal(b),
+  );
+
+  const transposedFilteredCells = transposedCellsAll.filter((_, idx) =>
+    filteredIndices.has(idx),
+  );
+
+  const sortedTransposedFilteredCells = filteredHeaders
+    .map((_, i) => i)
+    .sort(
+      (a, b) => getOrdinal(filteredHeaders[a]) - getOrdinal(filteredHeaders[b]),
+    )
+    .map((i) => transposedFilteredCells[i]);
+
+  const sortedFilteredCells = transpose2DArray(sortedTransposedFilteredCells);
+
+  return {
+    filteredHeaders: sortedFilteredHeaders,
+    filteredCells: sortedFilteredCells,
+  };
+};
+
+const filterTableData = (
+  headers: string[],
+  rowHeaders: Date[],
+  cells: string[][],
+  dateRange: DateRange,
+  page: number,
+  columnConfigs: Map<string, ColumnConfig>,
+) => {
+  const {
+    filteredRowHeaders,
+    filteredCells: filteredVerticalllyCells,
+    pagesLength,
+  } = filterDateRangeAndPage(rowHeaders, cells, dateRange, page);
+  const { filteredHeaders, filteredCells } = filterAndSortColumns(
+    headers,
+    filteredVerticalllyCells,
+    columnConfigs,
+  );
+
+  return { filteredHeaders, filteredRowHeaders, filteredCells, pagesLength };
+};
+
 export function HistoryTableScreen() {
   const { t } = useTranslation();
   const db = useSQLiteContext();
@@ -92,7 +227,7 @@ export function HistoryTableScreen() {
     version: number;
   }>({ tableData: null, version: 0 });
 
-  //todo consider moving moving to Ref
+  // todo consider moving moving to Ref
   const [rowHeadersAll, setRowHeadersAll] = React.useState<Date[]>([]);
   const [cellsAll, setCellsAll] = React.useState<string[][]>([]);
   const [headersAll, setHeadersAll] = React.useState<string[]>([]);
@@ -165,82 +300,6 @@ export function HistoryTableScreen() {
     [],
   );
 
-  const filterDateRange = React.useCallback(
-    (rowHeadersAll: Date[], cellsAll: string[][], dateRange: DateRange) => {
-      let endIdx = rowHeadersAll.length - 1;
-      if (dateRange.startDate !== null) {
-        while (
-          isLessDateOnly(rowHeadersAll[endIdx], dateRange.startDate) &&
-          endIdx > 0
-        ) {
-          endIdx -= 1;
-        }
-        endIdx += 1;
-        if (isLessDateOnly(rowHeadersAll[0], dateRange.startDate)) {
-          endIdx = 0;
-        }
-      }
-      let startIdx = 0;
-      if (dateRange.endDate !== null) {
-        while (
-          isLessDateOnly(dateRange.endDate, rowHeadersAll[startIdx]) &&
-          startIdx < rowHeadersAll.length - 1
-        ) {
-          startIdx += 1;
-        }
-        if (
-          isLessDateOnly(
-            dateRange.endDate,
-            rowHeadersAll[rowHeadersAll.length - 1],
-          )
-        ) {
-          startIdx = rowHeadersAll.length;
-        }
-      }
-      return {
-        rowHeaders: rowHeadersAll.slice(startIdx, endIdx),
-        cells: cellsAll.slice(startIdx, endIdx),
-      };
-    },
-    [],
-  );
-
-  const filterHeaderVisibility = (
-    headers: string[],
-    cellsAll: string[][],
-    visibleHeaders: Set<string>,
-  ) => {
-    const filteredHeaders = [];
-    const filteredIndices = new Set();
-
-    const transposedCellsAll = transpose2DArray(cellsAll);
-
-    for (const [idx, header] of headers.entries()) {
-      if (visibleHeaders.has(header)) {
-        filteredHeaders.push(header);
-        filteredIndices.add(idx);
-      }
-    }
-    const transposedFilteredCells = transposedCellsAll.filter((_, idx) =>
-      filteredIndices.has(idx),
-    );
-    const filteredCells = transpose2DArray(transposedFilteredCells);
-    return {
-      filteredHeaders,
-      filteredCells,
-    };
-  };
-
-  const getVisibleHeaders = (columnConfigs: Map<string, ColumnConfig>) => {
-    const visibleHeaders = new Set<string>();
-    columnConfigs.forEach((cc, header) => {
-      if (cc.isShown) {
-        visibleHeaders.add(header);
-      }
-    });
-    return visibleHeaders;
-  };
-
   const sortHeaders = (
     headers: string[],
     columnConfigs?: Map<string, ColumnConfig>,
@@ -262,6 +321,8 @@ export function HistoryTableScreen() {
 
   const loadAndCombineDataForTable = React.useCallback(
     async (initialSettings: HistoryTableSettings) => {
+      // effectively called on initial load and whenever data range or
+      // showDaysWithoutRecords has been changed (is this true?)
       const medicineTableData = await getMedicineRecords(db);
       const assessmentTableData = await getAssessmentRecords(db);
 
@@ -338,17 +399,18 @@ export function HistoryTableScreen() {
       setRowHeadersAll(dates);
       setCellsAll(newTableRows);
 
-      const { rowHeaders, cells } = filterDateRange(
+      const {
+        filteredHeaders,
+        filteredRowHeaders,
+        filteredCells,
+        pagesLength,
+      } = filterTableData(
+        headers,
         dates,
         newTableRows,
         dateRange,
-      );
-
-      const visibleHeaders = getVisibleHeaders(columnConfigs);
-      const { filteredHeaders, filteredCells } = filterHeaderVisibility(
-        headers,
-        cells,
-        visibleHeaders,
+        0,
+        columnConfigs,
       );
 
       setTableDataAndVersion((prev) => {
@@ -357,15 +419,17 @@ export function HistoryTableScreen() {
             filteredHeaders,
             types,
             medicineTableData.labelToUnit,
-            rowHeaders,
+            filteredRowHeaders,
             filteredCells,
             initialSettings.expandAllRows,
+            0,
+            pagesLength,
           ),
           version: prev.version + 1,
         };
       });
     },
-    [db, filterDateRange, dateRange, combineColumnConfigs],
+    [db, dateRange, combineColumnConfigs],
   );
 
   const loadSettingsAndColumnWidths = React.useCallback(async () => {
@@ -502,6 +566,46 @@ export function HistoryTableScreen() {
     [rowHeadersAll],
   );
 
+  const handlePageChange = async (nextPage: number) => {
+    if (settings === null || tableDataAndVersion.tableData === null) {
+      return;
+    }
+    const td = tableDataAndVersion.tableData;
+
+    setTableDataAndVersion((prev) => {
+      return { tableData: null, version: prev.version + 1 };
+    });
+
+    // hackish way to free the thread and update UI based on set status
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const { filteredHeaders, filteredRowHeaders, filteredCells, pagesLength } =
+      filterTableData(
+        headersAll,
+        rowHeadersAll,
+        cellsAll,
+        dateRange,
+        nextPage,
+        settings.columnConfigs,
+      );
+
+    setTableDataAndVersion((prev) => {
+      return {
+        tableData: new TableData(
+          filteredHeaders,
+          td.headerToValueType,
+          td.headerToUnit,
+          filteredRowHeaders,
+          filteredCells,
+          td.expandAllRows,
+          nextPage,
+          pagesLength,
+        ),
+        version: prev.version,
+      };
+    });
+  };
+
   const handleDisplayOptionsMenuItemPress = React.useCallback(() => {
     setIsMenuOpen(false);
     setDisplayOptionsDialogOpen(true);
@@ -550,6 +654,8 @@ export function HistoryTableScreen() {
               td.rowHeaders,
               td.cells,
               displayOptions.expandAllRows,
+              td.page,
+              td.pagesLength,
             ),
             version: prev.version + 1,
           };
@@ -602,15 +708,18 @@ export function HistoryTableScreen() {
       }
       const settingsPromise = dbUpdateHistoryTableSettings(db, settings);
 
-      const { rowHeaders, cells } = filterDateRange(
+      const {
+        filteredHeaders,
+        filteredRowHeaders,
+        filteredCells,
+        pagesLength,
+      } = filterTableData(
+        headersAll,
         rowHeadersAll,
         cellsAll,
         dateRange,
-      );
-      const { filteredHeaders, filteredCells } = filterHeaderVisibility(
-        headersAll,
-        cells,
-        visibleHeaders,
+        td.page,
+        settings.columnConfigs,
       );
 
       setTableDataAndVersion((prev) => {
@@ -619,9 +728,11 @@ export function HistoryTableScreen() {
             filteredHeaders,
             td.headerToValueType,
             td.headerToUnit,
-            rowHeaders,
+            filteredRowHeaders,
             filteredCells,
             td.expandAllRows,
+            td.page,
+            pagesLength,
           ),
           version: prev.version + 1,
         };
@@ -635,7 +746,6 @@ export function HistoryTableScreen() {
       settings,
       cellsAll,
       dateRange,
-      filterDateRange,
       headersAll,
       rowHeadersAll,
     ],
@@ -650,10 +760,10 @@ export function HistoryTableScreen() {
       if (columnConfig) {
         columnConfig.width = width;
         await dbUpdateHistoryTableSettings(db, settings);
-        // not reloaded/out of sync (only theoretically) on purpose
+        await loadSettingsAndColumnWidths();
       }
     },
-    [db, settings],
+    [db, settings, loadSettingsAndColumnWidths],
   );
 
   const saveColumnVisibility = React.useCallback(
@@ -764,7 +874,11 @@ export function HistoryTableScreen() {
       )}
 
       {tableDataAndVersion.tableData === null ? (
-        <ActivityIndicator size="large" style={styles.activityIndicator} />
+        <ActivityIndicator
+          size="large"
+          color={theme.colors.primary}
+          style={styles.activityIndicator}
+        />
       ) : (
         <View style={[styles.mainContainer]}>
           <HistoryTable
@@ -776,6 +890,7 @@ export function HistoryTableScreen() {
             saveColumnWidth={saveColumnWidth}
             saveColumnVisibility={saveColumnVisibility}
             swapColumnOrdinals={swapColumnOrdinals}
+            handlePageChange={handlePageChange}
           />
         </View>
       )}
