@@ -29,7 +29,9 @@ import { ColumnMenuModal } from "./ColumnMenuModal";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { scheduleOnUI } from "react-native-worklets";
 import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
-import PaginationControl from "./PaginationControl";
+import PaginationControl, {
+  PAGINATION_CONTROL_HEIGHT,
+} from "./PaginationControl";
 
 const TABLE_RADIUS = DEFAULT_BORDER_RADIUS;
 const DELTA_WIDTH_BUFFER = 10;
@@ -806,7 +808,7 @@ export default function HistoryTable({
   );
 
   const handlePageChangePress = async (nextPage: number) => {
-    if (0 >= nextPage || nextPage >= td.pagesLength) {
+    if (0 > nextPage || nextPage >= td.pagesLength) {
       return;
     }
     setIsLoading(true);
@@ -1228,6 +1230,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   paginationMarginContainer: {
-    height: 60,
+    height: PAGINATION_CONTROL_HEIGHT,
   },
 });

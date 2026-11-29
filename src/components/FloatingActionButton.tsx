@@ -10,6 +10,7 @@ import {
   Pressable,
 } from "react-native";
 import { useTheme } from "@react-navigation/native";
+import { PRESSABLE_HEIGHT } from "../commonStyles";
 
 interface FloatingActionButtonProps {
   actions: {
@@ -212,8 +213,8 @@ const styles = StyleSheet.create({
     right: 0,
   },
   actionButton: {
-    height: 54,
-    borderRadius: 14,
+    height: PRESSABLE_HEIGHT,
+    borderRadius: 100,
     paddingHorizontal: 20,
     justifyContent: "center",
     alignItems: "center",
