@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   mainButton: {
     width: 60,
     height: 60,
-    borderRadius: 100,
+    borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
     ...SHADOW_PROPS,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     height: 54,
-    borderRadius: 100,
+    borderRadius: 14,
     paddingHorizontal: 20,
     justifyContent: "center",
     alignItems: "center",

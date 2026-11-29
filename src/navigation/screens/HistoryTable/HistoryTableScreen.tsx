@@ -58,6 +58,7 @@ import { MenuModal } from "./MenuModal";
 import { generateCSV } from "./exportUtils";
 import { ColumnVisibilityConfigurationDialog } from "./ColumnVisibilityConfigurationDialog";
 import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
+import { PAGINATION_ROWS_PER_PAGE } from "./PaginationControl";
 
 function formatAssessmentValue(
   value: AssessmentValue,
@@ -92,7 +93,7 @@ export function HistoryTableScreen() {
     version: number;
   }>({ tableData: null, version: 0 });
 
-  //todo consider moving moving to Ref
+  // todo consider moving moving to Ref
   const [rowHeadersAll, setRowHeadersAll] = React.useState<Date[]>([]);
   const [cellsAll, setCellsAll] = React.useState<string[][]>([]);
   const [headersAll, setHeadersAll] = React.useState<string[]>([]);
@@ -166,7 +167,12 @@ export function HistoryTableScreen() {
   );
 
   const filterDateRange = React.useCallback(
-    (rowHeadersAll: Date[], cellsAll: string[][], dateRange: DateRange) => {
+    (
+      rowHeadersAll: Date[],
+      cellsAll: string[][],
+      dateRange: DateRange,
+      page: number,
+    ) => {
       let endIdx = rowHeadersAll.length - 1;
       if (dateRange.startDate !== null) {
         while (
@@ -197,9 +203,18 @@ export function HistoryTableScreen() {
           startIdx = rowHeadersAll.length;
         }
       }
+
+      const pagesLength = Math.ceil(
+        (endIdx - startIdx) / PAGINATION_ROWS_PER_PAGE,
+      );
+
+      startIdx = startIdx + PAGINATION_ROWS_PER_PAGE * page;
+      endIdx = startIdx + PAGINATION_ROWS_PER_PAGE;
+
       return {
         rowHeaders: rowHeadersAll.slice(startIdx, endIdx),
         cells: cellsAll.slice(startIdx, endIdx),
+        pagesLength,
       };
     },
     [],
@@ -209,11 +224,22 @@ export function HistoryTableScreen() {
     headers: string[],
     cellsAll: string[][],
     visibleHeaders: Set<string>,
+    columnConfigs: Map<string, ColumnConfig>,
   ) => {
-    const filteredHeaders = [];
+    const filteredHeaders: string[] = [];
     const filteredIndices = new Set();
 
     const transposedCellsAll = transpose2DArray(cellsAll);
+
+    const getOrdinal = (header: string): number => {
+      const cc = columnConfigs.get(header);
+      if (!cc) {
+        console.warn(`Unexpected missing column config for ${header}`);
+        return 0;
+      } else {
+        return cc.ordinal;
+      }
+    };
 
     for (const [idx, header] of headers.entries()) {
       if (visibleHeaders.has(header)) {
@@ -221,15 +247,32 @@ export function HistoryTableScreen() {
         filteredIndices.add(idx);
       }
     }
+
+    const sortedFilteredHeaders = [...filteredHeaders].sort(
+      (a, b) => getOrdinal(a) - getOrdinal(b),
+    );
+
     const transposedFilteredCells = transposedCellsAll.filter((_, idx) =>
       filteredIndices.has(idx),
     );
-    const filteredCells = transpose2DArray(transposedFilteredCells);
+
+    const sortedTransposedFilteredCells = filteredHeaders
+      .map((_, i) => i)
+      .sort(
+        (a, b) =>
+          getOrdinal(filteredHeaders[a]) - getOrdinal(filteredHeaders[b]),
+      )
+      .map((i) => transposedFilteredCells[i]);
+
+    const sortedFilteredCells = transpose2DArray(sortedTransposedFilteredCells);
+
     return {
-      filteredHeaders,
-      filteredCells,
+      filteredHeaders: sortedFilteredHeaders,
+      filteredCells: sortedFilteredCells,
     };
   };
+
+  const filterTableData = () => {};
 
   const getVisibleHeaders = (columnConfigs: Map<string, ColumnConfig>) => {
     const visibleHeaders = new Set<string>();
@@ -262,6 +305,8 @@ export function HistoryTableScreen() {
 
   const loadAndCombineDataForTable = React.useCallback(
     async (initialSettings: HistoryTableSettings) => {
+      // effectively called on initial load and whenever data range or
+      // showDaysWithoutRecords has been changed (is this true?)
       const medicineTableData = await getMedicineRecords(db);
       const assessmentTableData = await getAssessmentRecords(db);
 
@@ -338,17 +383,18 @@ export function HistoryTableScreen() {
       setRowHeadersAll(dates);
       setCellsAll(newTableRows);
 
-      const { rowHeaders, cells } = filterDateRange(
+      const { rowHeaders, cells, pagesLength } = filterDateRange(
         dates,
         newTableRows,
         dateRange,
+        0,
       );
-
       const visibleHeaders = getVisibleHeaders(columnConfigs);
       const { filteredHeaders, filteredCells } = filterHeaderVisibility(
         headers,
         cells,
         visibleHeaders,
+        columnConfigs,
       );
 
       setTableDataAndVersion((prev) => {
@@ -360,6 +406,8 @@ export function HistoryTableScreen() {
             rowHeaders,
             filteredCells,
             initialSettings.expandAllRows,
+            0,
+            pagesLength,
           ),
           version: prev.version + 1,
         };
@@ -502,6 +550,52 @@ export function HistoryTableScreen() {
     [rowHeadersAll],
   );
 
+  const handlePageChange = async (nextPage: number) => {
+    if (
+      nextPage < 0 ||
+      settings === null ||
+      tableDataAndVersion.tableData === null
+    ) {
+      return;
+    }
+    const td = tableDataAndVersion.tableData;
+
+    setTableDataAndVersion((prev) => {
+      return { tableData: null, version: prev.version + 1 };
+    });
+
+    // hackish way to free the thread and update UI based on set status
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const {
+      rowHeaders: rowHeadersFromDateRange,
+      cells: cellsFromDateRange,
+      pagesLength,
+    } = filterDateRange(rowHeadersAll, cellsAll, dateRange, nextPage);
+    const visibleHeaders = getVisibleHeaders(settings.columnConfigs);
+    const { filteredHeaders, filteredCells } = filterHeaderVisibility(
+      headersAll,
+      cellsFromDateRange,
+      visibleHeaders,
+      settings.columnConfigs,
+    );
+    setTableDataAndVersion((prev) => {
+      return {
+        tableData: new TableData(
+          filteredHeaders,
+          td.headerToValueType,
+          td.headerToUnit,
+          rowHeadersFromDateRange,
+          filteredCells,
+          td.expandAllRows,
+          nextPage,
+          pagesLength,
+        ),
+        version: prev.version,
+      };
+    });
+  };
+
   const handleDisplayOptionsMenuItemPress = React.useCallback(() => {
     setIsMenuOpen(false);
     setDisplayOptionsDialogOpen(true);
@@ -550,6 +644,8 @@ export function HistoryTableScreen() {
               td.rowHeaders,
               td.cells,
               displayOptions.expandAllRows,
+              td.page,
+              td.pagesLength,
             ),
             version: prev.version + 1,
           };
@@ -602,15 +698,13 @@ export function HistoryTableScreen() {
       }
       const settingsPromise = dbUpdateHistoryTableSettings(db, settings);
 
-      const { rowHeaders, cells } = filterDateRange(
-        rowHeadersAll,
-        cellsAll,
-        dateRange,
-      );
+      const { rowHeaders: rowHeadersFromDateRange, cells: cellsFromDateRange } =
+        filterDateRange(rowHeadersAll, cellsAll, dateRange, td.page);
       const { filteredHeaders, filteredCells } = filterHeaderVisibility(
         headersAll,
-        cells,
+        cellsFromDateRange,
         visibleHeaders,
+        settings.columnConfigs,
       );
 
       setTableDataAndVersion((prev) => {
@@ -619,9 +713,11 @@ export function HistoryTableScreen() {
             filteredHeaders,
             td.headerToValueType,
             td.headerToUnit,
-            rowHeaders,
+            rowHeadersFromDateRange,
             filteredCells,
             td.expandAllRows,
+            td.page,
+            td.pagesLength,
           ),
           version: prev.version + 1,
         };
@@ -650,10 +746,10 @@ export function HistoryTableScreen() {
       if (columnConfig) {
         columnConfig.width = width;
         await dbUpdateHistoryTableSettings(db, settings);
-        // not reloaded/out of sync (only theoretically) on purpose
+        await loadSettingsAndColumnWidths();
       }
     },
-    [db, settings],
+    [db, settings, loadSettingsAndColumnWidths],
   );
 
   const saveColumnVisibility = React.useCallback(
@@ -753,7 +849,7 @@ export function HistoryTableScreen() {
 
       {columnVisibilitDialogOpen && (
         <ColumnVisibilityConfigurationDialog
-          headersAll={sortHeaders(headersAll, settings?.columnConfigs)}
+          headersAll={headersAll}
           initialVisibleHeaders={
             // not-null checked when the dialog toggle is set
             getVisibleHeaders(settings?.columnConfigs!)
@@ -764,7 +860,11 @@ export function HistoryTableScreen() {
       )}
 
       {tableDataAndVersion.tableData === null ? (
-        <ActivityIndicator size="large" style={styles.activityIndicator} />
+        <ActivityIndicator
+          size="large"
+          color={theme.colors.primary}
+          style={styles.activityIndicator}
+        />
       ) : (
         <View style={[styles.mainContainer]}>
           <HistoryTable
@@ -776,6 +876,7 @@ export function HistoryTableScreen() {
             saveColumnWidth={saveColumnWidth}
             saveColumnVisibility={saveColumnVisibility}
             swapColumnOrdinals={swapColumnOrdinals}
+            handlePageChange={handlePageChange}
           />
         </View>
       )}
