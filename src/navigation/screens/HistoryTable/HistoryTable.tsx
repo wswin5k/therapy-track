@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   LayoutChangeEvent,
-  ActivityIndicator,
 } from "react-native";
 import Animated, {
   useSharedValue,
@@ -44,14 +43,16 @@ const MIN_CELL_LINES_LENGTH = 2;
 const MIN_CELL_WIDTH = 60; //should fit at least 4 characters in one line
 const MID_CELL_WIDTH = 150;
 
-const INITIAL_CORNER_HEADER_WIDTH = 90;
-
 const COLUMN_MENU_TABLE_SCROLL_MARGIN_X = 150;
 const COLUMN_MENU_TABLE_SCROLL_MARGIN_Y = 80;
 const COLUMN_MENU_APPROX_WIDTH = 80;
 
 function isSizeClose(a: number, b: number): boolean {
   return Math.abs(a - b) < DELTA_WIDTH_BUFFER;
+}
+
+function allNotNull(arr: (ColumnFitWidths | number | null)[]) {
+  return arr.every((el) => el !== null);
 }
 
 class ColumnFitWidths {
@@ -91,6 +92,8 @@ type HistoryTableProps = {
     headerSecond: string,
   ) => Promise<void>;
   handlePageChange: (nextPage: number) => Promise<void>;
+  setIsLoading: (value: boolean) => void;
+  isLoading: boolean;
 };
 
 export default function HistoryTable({
@@ -102,6 +105,8 @@ export default function HistoryTable({
   saveColumnVisibility,
   swapColumnOrdinals,
   handlePageChange,
+  setIsLoading,
+  isLoading,
 }: HistoryTableProps) {
   console.log("history table key", id);
   const theme = useTheme();
@@ -118,8 +123,8 @@ export default function HistoryTable({
     [i18n.resolvedLanguage],
   );
 
-  const [rowHeights, setRowHeights] = React.useState<number[]>(
-    Array.from({ length: td.cells.length }, () => MIN_CELL_HEIGHT),
+  const [rowHeights, setRowHeights] = React.useState<(number | null)[]>(
+    Array.from({ length: td.cells.length }, () => null),
   );
   const fittingCellHeights = React.useRef<number[][]>(
     Array.from({ length: td.cells.length }, () =>
@@ -131,9 +136,9 @@ export default function HistoryTable({
       Array.from({ length: td.cells[0].length }, () => MIN_CELL_LINES_LENGTH),
     ),
   );
-  const [rowsNumberOfLines, setRowsNumberOfLines] = React.useState<number[]>(
-    Array.from({ length: td.cells.length }, () => MIN_CELL_LINES_LENGTH),
-  );
+  const [rowsNumberOfLines, setRowsNumberOfLines] = React.useState<
+    (number | null)[]
+  >(Array.from({ length: td.cells.length }, () => null));
   const relevantColumnForRowHeight = React.useRef<number[]>(
     Array.from({ length: td.cells.length }, () => 0),
   );
@@ -150,20 +155,14 @@ export default function HistoryTable({
     Array.from({ length: td.headers.length }, () => cycle([MID_CELL_WIDTH])),
   );
 
-  const [cornerHeaderWidth, setCornerHeaderWidth] = React.useState<number>(
-    INITIAL_CORNER_HEADER_WIDTH,
-  );
+  const [cornerHeaderHeight, setCornerHeaderHeight] = React.useState<
+    number | null
+  >(null);
 
-  const fillInitialColumnWidths = () => {
-    return Array.from(
-      { length: td.headers.length },
-      (_, idx) => settingsColumnWidths.get(td.headers[idx]) ?? MID_CELL_WIDTH,
-    );
-  };
   const [intermediateColumnWidths, setIntermediateColumnsWidths] =
-    React.useState<number[]>(fillInitialColumnWidths());
-  const [columnWidths, setColumnsWidths] = React.useState<number[]>(
-    fillInitialColumnWidths(),
+    React.useState<number[] | null>(null);
+  const [columnWidths, setColumnsWidths] = React.useState<(number | null)[]>(
+    Array.from({ length: td.headers.length }, () => null),
   );
 
   const [visibleHeaders, setVisibleColumns] = React.useState<Set<string>>(
@@ -189,7 +188,34 @@ export default function HistoryTable({
 
   const [prevIsMenuOpen, setPrevIsMenuOpen] = React.useState(false);
 
-  const [isLoading, setIsLoading] = React.useState(false);
+  const loadingsStates = React.useRef<boolean[]>([false, false, false, false]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (loadingsStates.current[0] === false && allNotNull(rowHeights)) {
+        loadingsStates.current[0] = true;
+      }
+      if (
+        loadingsStates.current[1] === false &&
+        allNotNull(rowsNumberOfLines)
+      ) {
+        loadingsStates.current[1] = true;
+      }
+      if (loadingsStates.current[2] === false && cornerHeaderHeight !== null) {
+        loadingsStates.current[2] = true;
+      }
+      if (loadingsStates.current[3] === false && allNotNull(columnWidths)) {
+        loadingsStates.current[3] = true;
+      }
+      setIsLoading(!loadingsStates.current.every((el) => el));
+    }, [
+      setIsLoading,
+      cornerHeaderHeight,
+      rowHeights,
+      rowsNumberOfLines,
+      columnWidths,
+    ]),
+  );
 
   if (menuIsOpen !== prevIsMenuOpen) {
     setPrevIsMenuOpen(menuIsOpen);
@@ -326,18 +352,18 @@ export default function HistoryTable({
     return styles;
   };
 
-  const computeRowHeaderStyles = (rowIndex: number, rowsLength: number) => {
+  const computeRowHeaderStyles = (rowIndex: number) => {
     const styles: Record<string, any> = {};
     const isInFirstRow = rowIndex === 0;
-    const isInLastRow = rowIndex === rowsLength;
+    const isInLastRow = rowIndex === td.rowHeaders.length;
     if (isInFirstRow) {
       styles.borderTopLeftRadius = TABLE_RADIUS;
+    } else {
+      styles.height = rowHeights[rowIndex - 1];
     }
     if (isInLastRow) {
       styles.borderBottomLeftRadius = TABLE_RADIUS;
     }
-
-    styles.height = rowHeights[rowIndex - 1];
 
     return { ...styles, ...dateGapStyle(rowIndex - 1) };
   };
@@ -501,7 +527,7 @@ export default function HistoryTable({
 
     setColumnsWidths((current) =>
       current.map((el, idx) =>
-        idx === columnIndex ? intermediateColumnWidths[idx] : el,
+        idx === columnIndex ? intermediateColumnWidths![idx] : el,
       ),
     );
   };
@@ -511,9 +537,6 @@ export default function HistoryTable({
       columnWidthsFromHeaderLayout: (ColumnFitWidths | null)[],
       columnWidthsFromCellLayout: (number | null)[],
     ) => {
-      const allNotNull = (arr: (ColumnFitWidths | number | null)[]) =>
-        arr.every((el) => el !== null);
-
       if (
         !allNotNull(columnWidthsFromHeaderLayout) ||
         !allNotNull(columnWidthsFromCellLayout)
@@ -615,7 +638,7 @@ export default function HistoryTable({
         if (rowIndex === idx) {
           const fittingHeight =
             fittingCellHeights.current[rowIndex][columnDataIndex];
-          if (fittingHeight > el || el === MIN_CELL_HEIGHT) {
+          if (fittingHeight > el! || el === MIN_CELL_HEIGHT) {
             return fittingHeight;
           } else {
             return MIN_CELL_HEIGHT;
@@ -630,7 +653,7 @@ export default function HistoryTable({
         if (rowIndex === idx) {
           const fittitngLinesLegth =
             fittingCellLineLenghts.current[rowIndex][columnDataIndex];
-          if (fittitngLinesLegth > el || el === MIN_CELL_LINES_LENGTH) {
+          if (fittitngLinesLegth > el! || el === MIN_CELL_LINES_LENGTH) {
             return fittitngLinesLegth;
           } else {
             return MIN_CELL_LINES_LENGTH;
@@ -647,13 +670,15 @@ export default function HistoryTable({
     // this triggers a layout event handler that updates the actual column width
     const nextWidth = columnWidthsCycles.current[columnDataIndex].next().value;
     setIntermediateColumnsWidths((current) =>
-      current.map((el, idx) => {
-        if (columnDataIndex === idx) {
-          return nextWidth;
-        } else {
-          return el;
-        }
-      }),
+      current
+        ? current.map((el, idx) => {
+            if (columnDataIndex === idx) {
+              return nextWidth;
+            } else {
+              return el;
+            }
+          })
+        : null,
     );
     await saveColumnWidth(td.headers[columnDataIndex], nextWidth);
   };
@@ -724,7 +749,7 @@ export default function HistoryTable({
       td.headers[nextDataColumnIndex],
     );
 
-    const moveWidth = -columnWidths[nextDataColumnIndex];
+    const moveWidth = -columnWidths[nextDataColumnIndex]!;
 
     let tableMoveWidth = 0;
     const offsetBefore = horizontalOffset.value;
@@ -743,7 +768,7 @@ export default function HistoryTable({
     setHeaderMenu({
       index: headerMenu.index - 1,
       left:
-        headerMenu.left - columnWidths[nextDataColumnIndex] - tableMoveWidth,
+        headerMenu.left - columnWidths[nextDataColumnIndex]! - tableMoveWidth,
       top: headerMenu.top,
     });
   };
@@ -773,7 +798,7 @@ export default function HistoryTable({
       td.headers[nextDataColumnIndex],
     );
 
-    const moveWidth = columnWidths[nextDataColumnIndex];
+    const moveWidth = columnWidths[nextDataColumnIndex]!;
 
     let tableMoveWidth = 0;
     if (
@@ -794,7 +819,7 @@ export default function HistoryTable({
     setHeaderMenu({
       index: headerMenu.index + 1,
       left:
-        headerMenu.left + columnWidths[nextDataColumnIndex] - tableMoveWidth,
+        headerMenu.left + columnWidths[nextDataColumnIndex]! - tableMoveWidth,
       top: headerMenu.top,
     });
   };
@@ -813,7 +838,6 @@ export default function HistoryTable({
     }
     setIsLoading(true);
     await handlePageChange(nextPage);
-    setIsLoading(false);
   };
 
   if (
@@ -837,49 +861,57 @@ export default function HistoryTable({
         />
       )}
 
-      {/* Hidden column headers for measuring purposes */}
-      {td.headers.map((columnHeader, columnIndex) => (
-        <View
-          key={columnIndex}
-          style={[
-            styles.hiddenContainer,
-            styles.columnHeaderCell,
-            // faster layout?
-            { height: 60 },
-          ]}
-          pointerEvents="none"
-        >
-          <Text
-            numberOfLines={1}
-            style={[styles.headerText]}
-            onLayout={(event) => {
-              const width =
-                Math.ceil(event.nativeEvent.layout.width) +
-                COLUMN_HEADER_PADDING * 2 +
-                10;
-              handleHiddenColumnHeaderLayout(columnIndex, width);
-            }}
-          >
-            {removeActiveIngredientSuffix(columnHeader)}
-          </Text>
-          {td.headerToUnit.get(columnHeader) && (
-            <Text
-              numberOfLines={1}
-              style={[styles.headerUnitText]}
-              onLayout={(event) => {
-                const width =
-                  Math.ceil(event.nativeEvent.layout.width) +
-                  COLUMN_HEADER_PADDING * 2 +
-                  10;
-                handleHiddenColumnHeaderLayout(columnIndex, width);
-              }}
+      {/* Hidden Column Headers for measuring purposes */}
+      <View
+        style={[styles.hiddenContainer, styles.row]}
+        onLayout={(event) => {
+          const height = Math.ceil(event.nativeEvent.layout.height);
+          setCornerHeaderHeight(height);
+        }}
+      >
+        {Array.from({ length: td.headers.length }, (_, columnIndex) => {
+          const header = td.headers[columnIndex];
+          const unit = td.headerToUnit.get(header);
+          return (
+            <View
+              key={columnIndex}
+              style={[styles.columnHeaderCell]}
+              pointerEvents="none"
             >
-              {td.headerToUnit.get(columnHeader)}
-            </Text>
-          )}
-        </View>
-      ))}
-      {/* Hidden cells for measuring purposes */}
+              <Text
+                numberOfLines={1}
+                style={[styles.headerText]}
+                onLayout={(event) => {
+                  const width =
+                    Math.ceil(event.nativeEvent.layout.width) +
+                    COLUMN_HEADER_PADDING * 2 +
+                    10;
+                  handleHiddenColumnHeaderLayout(columnIndex, width);
+                }}
+              >
+                {removeActiveIngredientSuffix(header)}
+              </Text>
+              {unit && (
+                <Text
+                  numberOfLines={1}
+                  style={[styles.headerUnitText]}
+                  onLayout={(event) => {
+                    const width =
+                      Math.ceil(event.nativeEvent.layout.width) +
+                      COLUMN_HEADER_PADDING * 2 +
+                      10;
+                    handleHiddenColumnHeaderLayout(columnIndex, width);
+                  }}
+                >
+                  {unit}
+                </Text>
+              )}
+            </View>
+          );
+        })}
+      </View>
+
+      {/* Hidden Cells for measuring purposes */}
       {td.cells.map((row, rowIndex) => (
         <View key={rowIndex} style={[styles.row, styles.hiddenContainer]}>
           {row.map((cell, columnIndex) => (
@@ -897,55 +929,62 @@ export default function HistoryTable({
                   {cell}
                 </Text>
               </View>
-              <View
-                style={[
-                  styles.cell,
-                  { width: intermediateColumnWidths[columnIndex] },
-                ]}
-              >
-                <Text
-                  style={[styles.cellText, { color: theme.colors.success }]}
-                  onLayout={(event) => {
-                    const height =
-                      Math.ceil(event.nativeEvent.layout.height) + 10;
-                    handleIntermediateCellLayout(rowIndex, columnIndex, height);
-                  }}
-                  onTextLayout={(event) => {
-                    const linesLength = event.nativeEvent.lines.length;
-                    handleIntermediateCellTextLayout(
-                      rowIndex,
-                      columnIndex,
-                      linesLength,
-                    );
-                  }}
-                >
-                  {cell}
-                </Text>
-              </View>
             </View>
           ))}
         </View>
       ))}
+      {intermediateColumnWidths &&
+        td.cells.map((row, rowIndex) => (
+          <View key={rowIndex} style={[styles.row, styles.hiddenContainer]}>
+            {row.map((cell, columnIndex) => (
+              <View key={columnIndex}>
+                <View
+                  style={[
+                    styles.cell,
+                    { width: intermediateColumnWidths[columnIndex] },
+                  ]}
+                >
+                  <Text
+                    style={[styles.cellText, { color: theme.colors.success }]}
+                    onLayout={(event) => {
+                      const height =
+                        Math.ceil(event.nativeEvent.layout.height) + 10;
+                      handleIntermediateCellLayout(
+                        rowIndex,
+                        columnIndex,
+                        height,
+                      );
+                    }}
+                    onTextLayout={(event) => {
+                      const linesLength = event.nativeEvent.lines.length;
+                      handleIntermediateCellTextLayout(
+                        rowIndex,
+                        columnIndex,
+                        linesLength,
+                      );
+                    }}
+                  >
+                    {cell}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        ))}
 
-      {isLoading ? (
-        <ActivityIndicator
-          size="large"
-          color={theme.colors.error}
-          style={styles.activityIndicator}
-        />
-      ) : (
-        <>
-          {/* Top row: corner + horizontal sticky header */}
-          <View style={styles.row}>
+      {isLoading || (
+        <View style={styles.table}>
+          {/* Corner Header + Row Headers */}
+          <View style={[styles.column]}>
             <View
               style={[
                 styles.cornerCell,
-                { width: cornerHeaderWidth },
+                { height: cornerHeaderHeight },
                 {
                   borderColor: theme.colors.border,
                   backgroundColor: theme.colors.primary,
                 },
-                computeRowHeaderStyles(0, td.rowHeaders.length),
+                computeRowHeaderStyles(0),
               ]}
             >
               <Text
@@ -958,14 +997,51 @@ export default function HistoryTable({
               </Text>
             </View>
 
-            {/* Top Header */}
-            <View style={styles.columnHeaderClip}>
+            <Animated.ScrollView
+              ref={rowHeadersRef}
+              showsVerticalScrollIndicator={false}
+              onScroll={scrollHandlerRowHeadersY}
+              bounces={false}
+              overScrollMode="never"
+            >
+              {td.rowHeaders.map((rowHeader, index) => (
+                <View
+                  key={index}
+                  style={[
+                    styles.rowHeaderCell,
+                    {
+                      borderColor: theme.colors.border,
+                      backgroundColor: mixColors(
+                        index % 2 === 0
+                          ? theme.colors.surface
+                          : theme.colors.card,
+                        theme.colors.primary,
+                        0.85,
+                      ),
+                    },
+                    computeRowHeaderStyles(index + 1),
+                  ]}
+                >
+                  <Text
+                    style={[{ color: theme.colors.text }, styles.headerText]}
+                  >
+                    {formatDate(rowHeader)}
+                  </Text>
+                </View>
+              ))}
+              <View style={styles.paginationMarginContainer}></View>
+            </Animated.ScrollView>
+          </View>
+
+          <View style={[styles.columnHeadersAndCells]}>
+            {/* Column Headers */}
+            <View>
               <Animated.ScrollView
                 ref={columnHeadersRef}
-                style={styles.row}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 scrollEnabled={false}
+                style={{ height: cornerHeaderHeight }}
                 onLayout={handleColumnHeadersLayout}
                 onContentSizeChange={handleColumnHeadersContentSizeChange}
               >
@@ -1013,7 +1089,9 @@ export default function HistoryTable({
                             ellipsizeMode="tail"
                             style={[
                               styles.headerUnitText,
-                              { color: theme.colors.textSecondaryOnPrimary },
+                              {
+                                color: theme.colors.textSecondaryOnPrimary,
+                              },
                             ]}
                           >
                             {unit}
@@ -1025,55 +1103,8 @@ export default function HistoryTable({
                 })}
               </Animated.ScrollView>
             </View>
-          </View>
-          {/* Main - vertical sticky header + scrollable body */}
 
-          <View style={styles.table}>
-            {/* Row Header */}
-            <View
-              style={[styles.rowHeaderClip]}
-              onLayout={(event) => {
-                const width = Math.ceil(event.nativeEvent.layout.width);
-                setCornerHeaderWidth(width);
-              }}
-            >
-              <Animated.ScrollView
-                ref={rowHeadersRef}
-                showsVerticalScrollIndicator={false}
-                onScroll={scrollHandlerRowHeadersY}
-                bounces={false}
-                overScrollMode="never"
-              >
-                {td.rowHeaders.map((rowHeader, index) => (
-                  <View
-                    key={index}
-                    style={[
-                      styles.rowHeaderCell,
-                      {
-                        borderColor: theme.colors.border,
-                        backgroundColor: mixColors(
-                          index % 2 === 0
-                            ? theme.colors.surface
-                            : theme.colors.card,
-                          theme.colors.primary,
-                          0.85,
-                        ),
-                      },
-                      computeRowHeaderStyles(index + 1, td.rowHeaders.length),
-                    ]}
-                  >
-                    <Text
-                      style={[{ color: theme.colors.text }, styles.headerText]}
-                    >
-                      {formatDate(rowHeader)}
-                    </Text>
-                  </View>
-                ))}
-                <View style={styles.paginationMarginContainer}></View>
-              </Animated.ScrollView>
-            </View>
-
-            {/* Scrollable body */}
+            {/* Cells */}
             <Animated.ScrollView
               onScroll={scrollHandlerBodyY}
               nestedScrollEnabled={true}
@@ -1122,7 +1153,7 @@ export default function HistoryTable({
                                   { color: theme.colors.text },
                                   styles.cellText,
                                 ]}
-                                numberOfLines={rowsNumberOfLines[rowIndex]}
+                                numberOfLines={rowsNumberOfLines[rowIndex]!}
                                 ellipsizeMode="tail"
                               >
                                 {row[columnDataIndex]}
@@ -1144,7 +1175,7 @@ export default function HistoryTable({
               )}
             </Animated.ScrollView>
           </View>
-        </>
+        </View>
       )}
     </View>
   );
@@ -1161,16 +1192,19 @@ const styles = StyleSheet.create({
     marginBottom: TABLE_MARGIN_BOTTOMRIGHT,
     marginRight: TABLE_MARGIN_BOTTOMRIGHT,
   },
-  activityIndicator: {
-    margin: 30,
-    alignSelf: "center",
-  },
   table: {
     flexDirection: "row",
     flex: 1,
   },
   row: {
     flexDirection: "row",
+  },
+  column: {
+    flexDirection: "column",
+  },
+  columnHeadersAndCells: {
+    flex: 1,
+    flexDirection: "column",
   },
   headerText: {
     fontSize: 16,
@@ -1194,13 +1228,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     justifyContent: "center",
     alignItems: "center",
-  },
-  columnHeaderClip: {
-    overflow: "hidden",
-    flex: 1,
-  },
-  rowHeaderClip: {
-    overflow: "hidden",
   },
   columnHeaderCell: {
     justifyContent: "center",
