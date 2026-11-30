@@ -1043,6 +1043,14 @@ export default function HistoryTable({
                           { color: theme.colors.text },
                           styles.headerText,
                         ]}
+                        onPress={() => handleToggleColumnWidth(columnDataIndex)}
+                        // @ts-ignore
+                        ref={(el) => {
+                          headerPositionRefs.current[columnIndex] = el;
+                        }}
+                        onLongPress={() => {
+                          handleOpenHeaderMenu(columnIndex);
+                        }}
                       >
                         {formatDate(rowHeader)}
                       </Text>
