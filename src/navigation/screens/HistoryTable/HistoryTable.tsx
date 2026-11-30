@@ -51,6 +51,10 @@ function isSizeClose(a: number, b: number): boolean {
   return Math.abs(a - b) < DELTA_WIDTH_BUFFER;
 }
 
+function allNotNull(arr: (ColumnFitWidths | number | null)[]) {
+  return arr.every((el) => el !== null);
+}
+
 class ColumnFitWidths {
   constructor(
     public headerFit: number,
@@ -188,40 +192,32 @@ export default function HistoryTable({
 
   const loadingsStates = React.useRef<boolean[]>([false, false, false, false]);
 
-  const updateIsLoading = React.useCallback(
-    ({
-      areRowHeightsLoaded,
-      areRowsNumberOfLinesLoaded,
-      isCornerHeaderWidthLoaded,
-      areColumnWidthsLoaded,
-    }: {
-      areRowHeightsLoaded?: boolean;
-      areRowsNumberOfLinesLoaded?: boolean;
-      isCornerHeaderWidthLoaded?: boolean;
-      areColumnWidthsLoaded?: boolean;
-    }) => {
-      console.log({
-        areRowHeightsLoaded,
-        areRowsNumberOfLinesLoaded,
-        isCornerHeaderWidthLoaded,
-        areColumnWidthsLoaded,
-      });
-      if (areRowHeightsLoaded !== undefined) {
-        loadingsStates.current[0] = areRowHeightsLoaded;
+  useFocusEffect(
+    React.useCallback(() => {
+      if (loadingsStates.current[0] === false && allNotNull(rowHeights)) {
+        loadingsStates.current[0] = true;
       }
-      if (areRowsNumberOfLinesLoaded !== undefined) {
-        loadingsStates.current[1] = areRowsNumberOfLinesLoaded;
+      if (
+        loadingsStates.current[1] === false &&
+        allNotNull(rowsNumberOfLines)
+      ) {
+        loadingsStates.current[1] = true;
       }
-      if (isCornerHeaderWidthLoaded !== undefined) {
-        loadingsStates.current[2] = isCornerHeaderWidthLoaded;
+      if (loadingsStates.current[2] === false && cornerHeaderHeight !== null) {
+        loadingsStates.current[2] = true;
       }
-      if (areColumnWidthsLoaded !== undefined) {
-        loadingsStates.current[3] = areColumnWidthsLoaded;
+      if (loadingsStates.current[3] === false && allNotNull(columnWidths)) {
+        loadingsStates.current[3] = true;
       }
       counter = counter + 1;
       setIsLoading(!loadingsStates.current.every((el) => el));
-    },
-    [setIsLoading],
+    }, [
+      setIsLoading,
+      cornerHeaderHeight,
+      rowHeights,
+      rowsNumberOfLines,
+      columnWidths,
+    ]),
   );
 
   if (menuIsOpen !== prevIsMenuOpen) {
@@ -468,7 +464,6 @@ export default function HistoryTable({
     columnIndex: number,
     fittingLinesLength: number,
   ) => {
-    console.log(rowIndex, columnIndex);
     // effectively called on initial mount
     // and on column width toggle (header click)
 
@@ -477,7 +472,6 @@ export default function HistoryTable({
       MIN_CELL_LINES_LENGTH,
     );
 
-    let areRowsNumberOfLinesLoaded = true;
     setRowsNumberOfLines((current) =>
       current.map((el, idx) => {
         let newEl = el;
@@ -493,15 +487,9 @@ export default function HistoryTable({
               ];
           }
         }
-        if (newEl === null) {
-          areRowsNumberOfLinesLoaded = false;
-        }
         return newEl;
       }),
     );
-    if (areRowsNumberOfLinesLoaded) {
-      updateIsLoading({ areRowsNumberOfLinesLoaded });
-    }
   };
 
   const handleIntermediateCellLayout = async (
@@ -517,8 +505,6 @@ export default function HistoryTable({
       newFittingHeight = MIN_CELL_HEIGHT;
     }
     fittingCellHeights.current[rowIndex][columnIndex] = newFittingHeight;
-
-    let areRowHeightsLoaded = true;
 
     setRowHeights((current) =>
       current.map((el, idx) => {
@@ -539,26 +525,15 @@ export default function HistoryTable({
             newEl = fittingHeight;
           }
         }
-        if (newEl === null) {
-          areRowHeightsLoaded = false;
-        }
         return newEl;
       }),
     );
 
-    let areColumnWidthsLoaded = true;
     setColumnsWidths((current) =>
-      current.map((el, idx) => {
-        const newEl = idx === columnIndex ? intermediateColumnWidths![idx] : el;
-        if (newEl === null) {
-          areColumnWidthsLoaded = false;
-        }
-        return newEl;
-      }),
+      current.map((el, idx) =>
+        idx === columnIndex ? intermediateColumnWidths![idx] : el,
+      ),
     );
-    if (areColumnWidthsLoaded || areRowHeightsLoaded) {
-      updateIsLoading({ areColumnWidthsLoaded, areRowHeightsLoaded });
-    }
   };
 
   const calculateColumnWidths = React.useCallback(
@@ -566,9 +541,6 @@ export default function HistoryTable({
       columnWidthsFromHeaderLayout: (ColumnFitWidths | null)[],
       columnWidthsFromCellLayout: (number | null)[],
     ) => {
-      const allNotNull = (arr: (ColumnFitWidths | number | null)[]) =>
-        arr.every((el) => el !== null);
-
       if (
         !allNotNull(columnWidthsFromHeaderLayout) ||
         !allNotNull(columnWidthsFromCellLayout)
@@ -899,7 +871,6 @@ export default function HistoryTable({
         onLayout={(event) => {
           const height = Math.ceil(event.nativeEvent.layout.height);
           setCornerHeaderHeight(height);
-          updateIsLoading({ isCornerHeaderWidthLoaded: true });
         }}
       >
         {Array.from({ length: td.headers.length }, (_, columnIndex) => {
