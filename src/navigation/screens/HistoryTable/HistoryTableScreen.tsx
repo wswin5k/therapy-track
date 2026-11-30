@@ -881,7 +881,7 @@ export function HistoryTableScreen() {
         />
       )}
 
-      {isLoading === false && tableDataAndVersion.tableData && (
+      {tableDataAndVersion.tableData && (
         <View style={[styles.mainContainer]}>
           <HistoryTable
             key={tableDataAndVersion.version}

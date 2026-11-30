@@ -474,7 +474,7 @@ export default function HistoryTable({
         if (rowIndex === idx) {
           if (td.expandAllRows) {
             return 1000;
-          } else if (el === MIN_CELL_LINES_LENGTH) {
+          } else if (el === null) {
             return MIN_CELL_LINES_LENGTH;
           } else {
             return fittingCellLineLenghts.current[rowIndex][
