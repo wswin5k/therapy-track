@@ -259,6 +259,16 @@ export function HistoryTableScreen() {
 
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
 
+  const resetTableData = () => {
+    setIsLoading(true);
+    setTableDataAndVersion((prev) => {
+      return {
+        tableData: null,
+        version: prev.version + 1,
+      };
+    });
+  };
+
   const combineColumnConfigs = React.useCallback(
     async (
       newColumnConfigs: Map<string, NewColumnConfig>,
@@ -459,9 +469,7 @@ export function HistoryTableScreen() {
         cancelIdleCallback(idleId);
         setIsMenuOpen(false);
         //is this needed?
-        setTableDataAndVersion((prev) => {
-          return { tableData: null, version: prev.version + 1 };
-        });
+        resetTableData();
       };
     }, [db, loadAndCombineDataForTable, loadSettingsAndColumnWidths]),
   );
@@ -547,9 +555,8 @@ export function HistoryTableScreen() {
 
   const handleDateRangeConfigurationChange = React.useCallback(
     (dateRange: DateRange) => {
-      setTableDataAndVersion((prev) => {
-        return { tableData: null, version: prev.version + 1 };
-      });
+      resetTableData();
+
       setDateRangeDialogOpen(false);
       setDateRange(dateRange);
       // the range will applied via useFocusEffect dependencies
@@ -574,9 +581,7 @@ export function HistoryTableScreen() {
     }
     const td = tableDataAndVersion.tableData;
 
-    setTableDataAndVersion((prev) => {
-      return { tableData: null, version: prev.version + 1 };
-    });
+    resetTableData();
 
     // hackish way to free the thread and update UI based on set status
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -636,9 +641,7 @@ export function HistoryTableScreen() {
         settings.mergeIngredientsWithDifferentForms,
         settings.columnConfigs,
       );
-      setTableDataAndVersion((prev) => {
-        return { tableData: null, version: prev.version + 1 };
-      });
+      resetTableData();
 
       if (
         settings.showDaysWithoutEntries !==
@@ -694,12 +697,7 @@ export function HistoryTableScreen() {
       }
       const td = tableDataAndVersion.tableData;
 
-      setTableDataAndVersion((prev) => {
-        return {
-          tableData: null,
-          version: prev.version + 1,
-        };
-      });
+      resetTableData();
 
       for (const [header, cc] of settings.columnConfigs.entries()) {
         if (visibleHeaders.has(header)) {
