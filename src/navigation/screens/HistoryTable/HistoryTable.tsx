@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   LayoutChangeEvent,
-  ActivityIndicator,
 } from "react-native";
 import Animated, {
   useSharedValue,
@@ -59,6 +58,8 @@ class ColumnFitWidths {
   ) {}
 }
 
+let counter = 0;
+
 // packed into one object to maintain data integrity
 // - when the object changes all of the internal fields are compliant
 // with each other
@@ -89,6 +90,8 @@ type HistoryTableProps = {
     headerSecond: string,
   ) => Promise<void>;
   handlePageChange: (nextPage: number) => Promise<void>;
+  setIsLoading: (value: boolean) => void;
+  isLoading: boolean;
 };
 
 export default function HistoryTable({
@@ -100,6 +103,8 @@ export default function HistoryTable({
   saveColumnVisibility,
   swapColumnOrdinals,
   handlePageChange,
+  setIsLoading,
+  isLoading,
 }: HistoryTableProps) {
   console.log("history table key", id);
   const theme = useTheme();
@@ -181,41 +186,43 @@ export default function HistoryTable({
 
   const [prevIsMenuOpen, setPrevIsMenuOpen] = React.useState(false);
 
-  const [isLoading, setIsLoading] = React.useState(true);
   const loadingsStates = React.useRef<boolean[]>([false, false, false, false]);
 
-  const updateIsLoading = ({
-    areRowHeightsLoaded,
-    areRowsNumberOfLinesLoaded,
-    isCornerHeaderWidthLoaded,
-    areColumnWidthsLoaded,
-  }: {
-    areRowHeightsLoaded?: boolean;
-    areRowsNumberOfLinesLoaded?: boolean;
-    isCornerHeaderWidthLoaded?: boolean;
-    areColumnWidthsLoaded?: boolean;
-  }) => {
-    // console.log({
-    //   areRowHeightsLoaded,
-    //   areRowsNumberOfLinesLoaded,
-    //   isCornerHeaderWidthLoaded,
-    //   areColumnWidthsLoaded,
-    // });
-    if (areRowHeightsLoaded !== undefined) {
-      loadingsStates.current[0] = areRowHeightsLoaded;
-    }
-    if (areRowsNumberOfLinesLoaded !== undefined) {
-      loadingsStates.current[1] = areRowsNumberOfLinesLoaded;
-    }
-    if (isCornerHeaderWidthLoaded !== undefined) {
-      loadingsStates.current[2] = isCornerHeaderWidthLoaded;
-    }
-    if (areColumnWidthsLoaded !== undefined) {
-      loadingsStates.current[3] = areColumnWidthsLoaded;
-    }
-    //console.log(loadingsStates.current);
-    setIsLoading(!loadingsStates.current.every((el) => el));
-  };
+  const updateIsLoading = React.useCallback(
+    ({
+      areRowHeightsLoaded,
+      areRowsNumberOfLinesLoaded,
+      isCornerHeaderWidthLoaded,
+      areColumnWidthsLoaded,
+    }: {
+      areRowHeightsLoaded?: boolean;
+      areRowsNumberOfLinesLoaded?: boolean;
+      isCornerHeaderWidthLoaded?: boolean;
+      areColumnWidthsLoaded?: boolean;
+    }) => {
+      console.log({
+        areRowHeightsLoaded,
+        areRowsNumberOfLinesLoaded,
+        isCornerHeaderWidthLoaded,
+        areColumnWidthsLoaded,
+      });
+      if (areRowHeightsLoaded !== undefined) {
+        loadingsStates.current[0] = areRowHeightsLoaded;
+      }
+      if (areRowsNumberOfLinesLoaded !== undefined) {
+        loadingsStates.current[1] = areRowsNumberOfLinesLoaded;
+      }
+      if (isCornerHeaderWidthLoaded !== undefined) {
+        loadingsStates.current[2] = isCornerHeaderWidthLoaded;
+      }
+      if (areColumnWidthsLoaded !== undefined) {
+        loadingsStates.current[3] = areColumnWidthsLoaded;
+      }
+      counter = counter + 1;
+      setIsLoading(!loadingsStates.current.every((el) => el));
+    },
+    [setIsLoading],
+  );
 
   if (menuIsOpen !== prevIsMenuOpen) {
     setPrevIsMenuOpen(menuIsOpen);
@@ -461,6 +468,7 @@ export default function HistoryTable({
     columnIndex: number,
     fittingLinesLength: number,
   ) => {
+    console.log(rowIndex, columnIndex);
     // effectively called on initial mount
     // and on column width toggle (header click)
 
@@ -491,9 +499,9 @@ export default function HistoryTable({
         return newEl;
       }),
     );
-    console.log({ areRowsNumberOfLinesLoaded });
-
-    updateIsLoading({ areRowsNumberOfLinesLoaded });
+    if (areRowsNumberOfLinesLoaded) {
+      updateIsLoading({ areRowsNumberOfLinesLoaded });
+    }
   };
 
   const handleIntermediateCellLayout = async (
@@ -548,7 +556,9 @@ export default function HistoryTable({
         return newEl;
       }),
     );
-    updateIsLoading({ areColumnWidthsLoaded, areRowHeightsLoaded });
+    if (areColumnWidthsLoaded || areRowHeightsLoaded) {
+      updateIsLoading({ areColumnWidthsLoaded, areRowHeightsLoaded });
+    }
   };
 
   const calculateColumnWidths = React.useCallback(
@@ -860,7 +870,6 @@ export default function HistoryTable({
     }
     setIsLoading(true);
     await handlePageChange(nextPage);
-    setIsLoading(false);
   };
 
   if (
@@ -996,13 +1005,7 @@ export default function HistoryTable({
           </View>
         ))}
 
-      {isLoading ? (
-        <ActivityIndicator
-          size="large"
-          color={theme.colors.success}
-          style={styles.activityIndicator}
-        />
-      ) : (
+      {isLoading || (
         <View style={styles.table}>
           {/* Corner Header + Row Headers */}
           <View style={[styles.column]}>
@@ -1063,7 +1066,7 @@ export default function HistoryTable({
             </Animated.ScrollView>
           </View>
 
-          <View style={[styles.column, { flex: 1 }]}>
+          <View style={[styles.columnHeadersAndCells]}>
             {/* Column Headers */}
             <View>
               <Animated.ScrollView
@@ -1222,10 +1225,6 @@ const styles = StyleSheet.create({
     marginBottom: TABLE_MARGIN_BOTTOMRIGHT,
     marginRight: TABLE_MARGIN_BOTTOMRIGHT,
   },
-  activityIndicator: {
-    margin: 30,
-    alignSelf: "center",
-  },
   table: {
     flexDirection: "row",
     flex: 1,
@@ -1234,6 +1233,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   column: {
+    flexDirection: "column",
+  },
+  columnHeadersAndCells: {
+    flex: 1,
     flexDirection: "column",
   },
   headerText: {
@@ -1258,12 +1261,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     justifyContent: "center",
     alignItems: "center",
-  },
-  columnHeaderClip: {
-    overflow: "hidden",
-  },
-  rowHeaderClip: {
-    overflow: "hidden",
   },
   columnHeaderCell: {
     justifyContent: "center",

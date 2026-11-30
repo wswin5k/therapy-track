@@ -257,6 +257,8 @@ export function HistoryTableScreen() {
   const [columnVisibilitDialogOpen, setColumnVisibilitDialogOpen] =
     React.useState<boolean>(false);
 
+  const [isLoading, setIsLoading] = React.useState<boolean>(true);
+
   const combineColumnConfigs = React.useCallback(
     async (
       newColumnConfigs: Map<string, NewColumnConfig>,
@@ -873,13 +875,15 @@ export function HistoryTableScreen() {
         />
       )}
 
-      {tableDataAndVersion.tableData === null ? (
+      {isLoading && (
         <ActivityIndicator
           size="large"
           color={theme.colors.primary}
           style={styles.activityIndicator}
         />
-      ) : (
+      )}
+
+      {tableDataAndVersion.tableData && (
         <View style={[styles.mainContainer]}>
           <HistoryTable
             key={tableDataAndVersion.version}
@@ -891,6 +895,8 @@ export function HistoryTableScreen() {
             saveColumnVisibility={saveColumnVisibility}
             swapColumnOrdinals={swapColumnOrdinals}
             handlePageChange={handlePageChange}
+            setIsLoading={setIsLoading}
+            isLoading={isLoading}
           />
         </View>
       )}
@@ -900,7 +906,7 @@ export function HistoryTableScreen() {
 
 const styles = StyleSheet.create({
   activityIndicator: {
-    margin: 30,
+    margin: 40,
     alignSelf: "center",
   },
   mainContainer: {
