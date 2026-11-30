@@ -62,8 +62,6 @@ class ColumnFitWidths {
   ) {}
 }
 
-let counter = 0;
-
 // packed into one object to maintain data integrity
 // - when the object changes all of the internal fields are compliant
 // with each other
@@ -209,7 +207,6 @@ export default function HistoryTable({
       if (loadingsStates.current[3] === false && allNotNull(columnWidths)) {
         loadingsStates.current[3] = true;
       }
-      counter = counter + 1;
       setIsLoading(!loadingsStates.current.every((el) => el));
     }, [
       setIsLoading,
