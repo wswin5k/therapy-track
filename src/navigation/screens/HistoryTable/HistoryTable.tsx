@@ -471,20 +471,19 @@ export default function HistoryTable({
 
     setRowsNumberOfLines((current) =>
       current.map((el, idx) => {
-        let newEl = el;
         if (rowIndex === idx) {
           if (td.expandAllRows) {
-            newEl = 1000;
-          } else if (el === null) {
-            newEl = MIN_CELL_LINES_LENGTH;
+            return 1000;
+          } else if (el === MIN_CELL_LINES_LENGTH) {
+            return MIN_CELL_LINES_LENGTH;
           } else {
-            newEl =
-              fittingCellLineLenghts.current[rowIndex][
-                relevantColumnForRowHeight.current[rowIndex]
-              ];
+            return fittingCellLineLenghts.current[rowIndex][
+              relevantColumnForRowHeight.current[rowIndex]
+            ];
           }
+        } else {
+          return el;
         }
-        return newEl;
       }),
     );
   };
@@ -505,24 +504,24 @@ export default function HistoryTable({
 
     setRowHeights((current) =>
       current.map((el, idx) => {
-        let newEl = el;
         if (rowIndex === idx) {
           if (td.expandAllRows) {
             const maxFittingHeight = Math.max(
               ...fittingCellHeights.current[rowIndex],
             );
-            newEl = maxFittingHeight;
+            return maxFittingHeight;
           } else if (el === MIN_CELL_HEIGHT) {
-            newEl = MIN_CELL_HEIGHT;
+            return MIN_CELL_HEIGHT;
           } else {
             const fittingHeight =
               fittingCellHeights.current[rowIndex][
                 relevantColumnForRowHeight.current[rowIndex]
               ];
-            newEl = fittingHeight;
+            return fittingHeight;
           }
+        } else {
+          return el;
         }
-        return newEl;
       }),
     );
 
