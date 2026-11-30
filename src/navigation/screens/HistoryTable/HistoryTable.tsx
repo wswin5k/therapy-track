@@ -44,8 +44,6 @@ const MIN_CELL_LINES_LENGTH = 2;
 const MIN_CELL_WIDTH = 60; //should fit at least 4 characters in one line
 const MID_CELL_WIDTH = 150;
 
-const INITIAL_CORNER_HEADER_WIDTH = 90;
-
 const COLUMN_MENU_TABLE_SCROLL_MARGIN_X = 150;
 const COLUMN_MENU_TABLE_SCROLL_MARGIN_Y = 80;
 const COLUMN_MENU_APPROX_WIDTH = 80;
@@ -154,14 +152,8 @@ export default function HistoryTable({
     number | null
   >(null);
 
-  const fillInitialColumnWidths = () => {
-    return Array.from(
-      { length: td.headers.length },
-      (_, idx) => settingsColumnWidths.get(td.headers[idx]) ?? MID_CELL_WIDTH,
-    );
-  };
   const [intermediateColumnWidths, setIntermediateColumnsWidths] =
-    React.useState<number[]>(fillInitialColumnWidths());
+    React.useState<number[] | null>(null);
   const [columnWidths, setColumnsWidths] = React.useState<(number | null)[]>(
     Array.from({ length: td.headers.length }, () => null),
   );
@@ -549,7 +541,7 @@ export default function HistoryTable({
     let areColumnWidthsLoaded = true;
     setColumnsWidths((current) =>
       current.map((el, idx) => {
-        const newEl = idx === columnIndex ? intermediateColumnWidths[idx] : el;
+        const newEl = idx === columnIndex ? intermediateColumnWidths![idx] : el;
         if (newEl === null) {
           areColumnWidthsLoaded = false;
         }
@@ -700,13 +692,15 @@ export default function HistoryTable({
     // this triggers a layout event handler that updates the actual column width
     const nextWidth = columnWidthsCycles.current[columnDataIndex].next().value;
     setIntermediateColumnsWidths((current) =>
-      current.map((el, idx) => {
-        if (columnDataIndex === idx) {
-          return nextWidth;
-        } else {
-          return el;
-        }
-      }),
+      current
+        ? current.map((el, idx) => {
+            if (columnDataIndex === idx) {
+              return nextWidth;
+            } else {
+              return el;
+            }
+          })
+        : null,
     );
     await saveColumnWidth(td.headers[columnDataIndex], nextWidth);
   };
@@ -890,49 +884,58 @@ export default function HistoryTable({
         />
       )}
 
-      {/* Hidden column headers for measuring purposes */}
-      {td.headers.map((columnHeader, columnIndex) => (
-        <View
-          key={columnIndex}
-          style={[styles.hiddenContainer, styles.columnHeaderCell]}
-          onLayout={(event) => {
-            const height = Math.ceil(event.nativeEvent.layout.height);
-            setCornerHeaderHeight(height);
-            updateIsLoading({ isCornerHeaderWidthLoaded: true });
-          }}
-          pointerEvents="none"
-        >
-          <Text
-            numberOfLines={1}
-            style={[styles.headerText]}
-            onLayout={(event) => {
-              const width =
-                Math.ceil(event.nativeEvent.layout.width) +
-                COLUMN_HEADER_PADDING * 2 +
-                10;
-              handleHiddenColumnHeaderLayout(columnIndex, width);
-            }}
-          >
-            {removeActiveIngredientSuffix(columnHeader)}
-          </Text>
-          {td.headerToUnit.get(columnHeader) && (
-            <Text
-              numberOfLines={1}
-              style={[styles.headerUnitText]}
-              onLayout={(event) => {
-                const width =
-                  Math.ceil(event.nativeEvent.layout.width) +
-                  COLUMN_HEADER_PADDING * 2 +
-                  10;
-                handleHiddenColumnHeaderLayout(columnIndex, width);
-              }}
+      {/* Hidden Column Headers for measuring purposes */}
+      <View
+        style={[styles.hiddenContainer, styles.row]}
+        onLayout={(event) => {
+          const height = Math.ceil(event.nativeEvent.layout.height);
+          setCornerHeaderHeight(height);
+          updateIsLoading({ isCornerHeaderWidthLoaded: true });
+        }}
+      >
+        {Array.from({ length: td.headers.length }, (_, columnIndex) => {
+          const header = td.headers[columnIndex];
+          const unit = td.headerToUnit.get(header);
+          return (
+            <View
+              key={columnIndex}
+              style={[styles.columnHeaderCell]}
+              pointerEvents="none"
             >
-              {td.headerToUnit.get(columnHeader)}
-            </Text>
-          )}
-        </View>
-      ))}
-      {/* Hidden cells for measuring purposes */}
+              <Text
+                numberOfLines={1}
+                style={[styles.headerText]}
+                onLayout={(event) => {
+                  const width =
+                    Math.ceil(event.nativeEvent.layout.width) +
+                    COLUMN_HEADER_PADDING * 2 +
+                    10;
+                  handleHiddenColumnHeaderLayout(columnIndex, width);
+                }}
+              >
+                {removeActiveIngredientSuffix(header)}
+              </Text>
+              {unit && (
+                <Text
+                  numberOfLines={1}
+                  style={[styles.headerUnitText]}
+                  onLayout={(event) => {
+                    const width =
+                      Math.ceil(event.nativeEvent.layout.width) +
+                      COLUMN_HEADER_PADDING * 2 +
+                      10;
+                    handleHiddenColumnHeaderLayout(columnIndex, width);
+                  }}
+                >
+                  {unit}
+                </Text>
+              )}
+            </View>
+          );
+        })}
+      </View>
+
+      {/* Hidden Cells for measuring purposes */}
       {td.cells.map((row, rowIndex) => (
         <View key={rowIndex} style={[styles.row, styles.hiddenContainer]}>
           {row.map((cell, columnIndex) => (
@@ -950,35 +953,48 @@ export default function HistoryTable({
                   {cell}
                 </Text>
               </View>
-              <View
-                style={[
-                  styles.cell,
-                  { width: intermediateColumnWidths[columnIndex] },
-                ]}
-              >
-                <Text
-                  style={[styles.cellText, { color: theme.colors.success }]}
-                  onLayout={(event) => {
-                    const height =
-                      Math.ceil(event.nativeEvent.layout.height) + 10;
-                    handleIntermediateCellLayout(rowIndex, columnIndex, height);
-                  }}
-                  onTextLayout={(event) => {
-                    const linesLength = event.nativeEvent.lines.length;
-                    handleIntermediateCellTextLayout(
-                      rowIndex,
-                      columnIndex,
-                      linesLength,
-                    );
-                  }}
-                >
-                  {cell}
-                </Text>
-              </View>
             </View>
           ))}
         </View>
       ))}
+      {intermediateColumnWidths &&
+        td.cells.map((row, rowIndex) => (
+          <View key={rowIndex} style={[styles.row, styles.hiddenContainer]}>
+            {row.map((cell, columnIndex) => (
+              <View key={columnIndex}>
+                <View
+                  style={[
+                    styles.cell,
+                    { width: intermediateColumnWidths[columnIndex] },
+                  ]}
+                >
+                  <Text
+                    style={[styles.cellText, { color: theme.colors.success }]}
+                    onLayout={(event) => {
+                      const height =
+                        Math.ceil(event.nativeEvent.layout.height) + 10;
+                      handleIntermediateCellLayout(
+                        rowIndex,
+                        columnIndex,
+                        height,
+                      );
+                    }}
+                    onTextLayout={(event) => {
+                      const linesLength = event.nativeEvent.lines.length;
+                      handleIntermediateCellTextLayout(
+                        rowIndex,
+                        columnIndex,
+                        linesLength,
+                      );
+                    }}
+                  >
+                    {cell}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        ))}
 
       {isLoading ? (
         <ActivityIndicator
@@ -987,61 +1003,96 @@ export default function HistoryTable({
           style={styles.activityIndicator}
         />
       ) : (
-        <>
-          <View style={styles.table}>
-            {/* Corner Header + Row Headers */}
-            <View style={[styles.column, { flexShrink: 1 }]}>
-              <View
+        <View style={styles.table}>
+          {/* Corner Header + Row Headers */}
+          <View style={[styles.column]}>
+            <View
+              style={[
+                styles.cornerCell,
+                { height: cornerHeaderHeight },
+                {
+                  borderColor: theme.colors.border,
+                  backgroundColor: theme.colors.primary,
+                },
+                computeRowHeaderStyles(0),
+              ]}
+            >
+              <Text
                 style={[
-                  styles.cornerCell,
-                  { height: cornerHeaderHeight },
-                  {
-                    borderColor: theme.colors.border,
-                    backgroundColor: theme.colors.primary,
-                  },
-                  computeRowHeaderStyles(0),
+                  styles.headerText,
+                  { color: theme.colors.textOnPrimary },
                 ]}
               >
-                <Text
+                {t("Date")}
+              </Text>
+            </View>
+
+            <Animated.ScrollView
+              ref={rowHeadersRef}
+              showsVerticalScrollIndicator={false}
+              onScroll={scrollHandlerRowHeadersY}
+              bounces={false}
+              overScrollMode="never"
+            >
+              {td.rowHeaders.map((rowHeader, index) => (
+                <View
+                  key={index}
                   style={[
-                    styles.headerText,
-                    { color: theme.colors.textOnPrimary },
+                    styles.rowHeaderCell,
+                    {
+                      borderColor: theme.colors.border,
+                      backgroundColor: mixColors(
+                        index % 2 === 0
+                          ? theme.colors.surface
+                          : theme.colors.card,
+                        theme.colors.primary,
+                        0.85,
+                      ),
+                    },
+                    computeRowHeaderStyles(index + 1),
                   ]}
                 >
-                  {t("Date")}
-                </Text>
-              </View>
+                  <Text
+                    style={[{ color: theme.colors.text }, styles.headerText]}
+                  >
+                    {formatDate(rowHeader)}
+                  </Text>
+                </View>
+              ))}
+              <View style={styles.paginationMarginContainer}></View>
+            </Animated.ScrollView>
+          </View>
 
-              <View style={[styles.rowHeaderClip]}>
-                <Animated.ScrollView
-                  ref={rowHeadersRef}
-                  showsVerticalScrollIndicator={false}
-                  onScroll={scrollHandlerRowHeadersY}
-                  bounces={false}
-                  overScrollMode="never"
-                >
-                  {td.rowHeaders.map((rowHeader, index) => (
-                    <View
-                      key={index}
-                      style={[
-                        styles.rowHeaderCell,
-                        {
-                          borderColor: theme.colors.border,
-                          backgroundColor: mixColors(
-                            index % 2 === 0
-                              ? theme.colors.surface
-                              : theme.colors.card,
-                            theme.colors.primary,
-                            0.85,
-                          ),
-                        },
-                        computeRowHeaderStyles(index + 1),
-                      ]}
-                    >
-                      <Text
+          <View style={[styles.column, { flex: 1 }]}>
+            {/* Column Headers */}
+            <View>
+              <Animated.ScrollView
+                ref={columnHeadersRef}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                scrollEnabled={false}
+                style={{ height: cornerHeaderHeight }}
+                onLayout={handleColumnHeadersLayout}
+                onContentSizeChange={handleColumnHeadersContentSizeChange}
+              >
+                {Array.from({ length: td.headers.length }, (_, columnIndex) => {
+                  const columnDataIndex = columnIndexMap[columnIndex];
+                  const header = td.headers[columnDataIndex];
+                  const unit = td.headerToUnit.get(header);
+                  return (
+                    visibleHeaders.has(header) && (
+                      <TouchableOpacity
+                        key={columnDataIndex}
                         style={[
-                          { color: theme.colors.text },
-                          styles.headerText,
+                          styles.columnHeaderCell,
+                          computeColumnHeaderStyles(
+                            columnIndex,
+                            columnDataIndex,
+                          ),
+                          {
+                            borderColor: theme.colors.border,
+                            backgroundColor: theme.colors.primary,
+                          },
                         ]}
                         onPress={() => handleToggleColumnWidth(columnDataIndex)}
                         // @ts-ignore
@@ -1052,164 +1103,109 @@ export default function HistoryTable({
                           handleOpenHeaderMenu(columnIndex);
                         }}
                       >
-                        {formatDate(rowHeader)}
-                      </Text>
-                    </View>
-                  ))}
-                  <View style={styles.paginationMarginContainer}></View>
-                </Animated.ScrollView>
-              </View>
-            </View>
-
-            <View style={[styles.column, { flex: 1 }]}>
-              <View style={styles.columnHeaderClip}>
-                <Animated.ScrollView
-                  ref={columnHeadersRef}
-                  style={styles.row}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  scrollEnabled={false}
-                  onLayout={handleColumnHeadersLayout}
-                  onContentSizeChange={handleColumnHeadersContentSizeChange}
-                >
-                  {Array.from(
-                    { length: td.headers.length },
-                    (_, columnIndex) => {
-                      const columnDataIndex = columnIndexMap[columnIndex];
-                      const header = td.headers[columnDataIndex];
-                      const unit = td.headerToUnit.get(header);
-                      return (
-                        visibleHeaders.has(header) && (
-                          <TouchableOpacity
-                            key={columnDataIndex}
+                        <Text
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                          style={[
+                            styles.headerText,
+                            { color: theme.colors.textOnPrimary },
+                          ]}
+                        >
+                          {removeActiveIngredientSuffix(header)}
+                        </Text>
+                        {unit && (
+                          <Text
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
                             style={[
-                              styles.columnHeaderCell,
-                              computeColumnHeaderStyles(
-                                columnIndex,
-                                columnDataIndex,
-                              ),
+                              styles.headerUnitText,
                               {
-                                borderColor: theme.colors.border,
-                                backgroundColor: theme.colors.primary,
+                                color: theme.colors.textSecondaryOnPrimary,
                               },
                             ]}
-                            onPress={() =>
-                              handleToggleColumnWidth(columnDataIndex)
-                            }
-                            // @ts-ignore
-                            ref={(el) => {
-                              headerPositionRefs.current[columnIndex] = el;
-                            }}
-                            onLongPress={() => {
-                              handleOpenHeaderMenu(columnIndex);
-                            }}
                           >
-                            <Text
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                              style={[
-                                styles.headerText,
-                                { color: theme.colors.textOnPrimary },
-                              ]}
-                            >
-                              {removeActiveIngredientSuffix(header)}
-                            </Text>
-                            {unit && (
-                              <Text
-                                numberOfLines={1}
-                                ellipsizeMode="tail"
-                                style={[
-                                  styles.headerUnitText,
-                                  {
-                                    color: theme.colors.textSecondaryOnPrimary,
-                                  },
-                                ]}
-                              >
-                                {unit}
-                              </Text>
-                            )}
-                          </TouchableOpacity>
-                        )
-                      );
-                    },
-                  )}
-                </Animated.ScrollView>
-              </View>
-
-              {/* Scrollable body */}
-              <Animated.ScrollView
-                onScroll={scrollHandlerBodyY}
-                nestedScrollEnabled={true}
-                ref={tableBodyVerticalRef}
-                bounces={false}
-                overScrollMode="never"
-                style={{ flex: 1 }}
-              >
-                <Animated.ScrollView
-                  horizontal
-                  onScroll={scrollHandlerX}
-                  ref={tableBodyHorizontalRef}
-                  bounces={false}
-                  overScrollMode="never"
-                >
-                  <View style={{ flexDirection: "column" }}>
-                    {td.cells.map((row, rowIndex) => (
-                      <View key={rowIndex} style={styles.row}>
-                        {row.map((_, columnIndex) => {
-                          const columnDataIndex = columnIndexMap[columnIndex];
-                          return (
-                            visibleHeaders.has(td.headers[columnDataIndex]) && (
-                              <TouchableOpacity
-                                key={columnDataIndex}
-                                disabled={td.expandAllRows}
-                                onPress={() =>
-                                  handleCellPress(rowIndex, columnDataIndex)
-                                }
-                                style={[
-                                  styles.cell,
-                                  {
-                                    borderColor: theme.colors.border,
-                                    backgroundColor:
-                                      rowIndex % 2 === 0
-                                        ? theme.colors.surface
-                                        : theme.colors.card,
-                                  },
-                                  computeCellStyles(
-                                    rowIndex,
-                                    columnIndex,
-                                    columnDataIndex,
-                                  ),
-                                ]}
-                              >
-                                <Text
-                                  style={[
-                                    { color: theme.colors.text },
-                                    styles.cellText,
-                                  ]}
-                                  numberOfLines={rowsNumberOfLines[rowIndex]!}
-                                  ellipsizeMode="tail"
-                                >
-                                  {row[columnDataIndex]}
-                                </Text>
-                              </TouchableOpacity>
-                            )
-                          );
-                        })}
-                      </View>
-                    ))}
-                  </View>
-                </Animated.ScrollView>
-                {td.pagesLength > 1 && (
-                  <PaginationControl
-                    currentPage={td.page}
-                    pagesLength={td.pagesLength}
-                    handlePageChange={handlePageChangePress}
-                  />
-                )}
+                            {unit}
+                          </Text>
+                        )}
+                      </TouchableOpacity>
+                    )
+                  );
+                })}
               </Animated.ScrollView>
             </View>
+
+            {/* Cells */}
+            <Animated.ScrollView
+              onScroll={scrollHandlerBodyY}
+              nestedScrollEnabled={true}
+              ref={tableBodyVerticalRef}
+              bounces={false}
+              overScrollMode="never"
+            >
+              <Animated.ScrollView
+                horizontal
+                onScroll={scrollHandlerX}
+                ref={tableBodyHorizontalRef}
+                bounces={false}
+                overScrollMode="never"
+              >
+                <View style={{ flexDirection: "column" }}>
+                  {td.cells.map((row, rowIndex) => (
+                    <View key={rowIndex} style={styles.row}>
+                      {row.map((_, columnIndex) => {
+                        const columnDataIndex = columnIndexMap[columnIndex];
+                        return (
+                          visibleHeaders.has(td.headers[columnDataIndex]) && (
+                            <TouchableOpacity
+                              key={columnDataIndex}
+                              disabled={td.expandAllRows}
+                              onPress={() =>
+                                handleCellPress(rowIndex, columnDataIndex)
+                              }
+                              style={[
+                                styles.cell,
+                                {
+                                  borderColor: theme.colors.border,
+                                  backgroundColor:
+                                    rowIndex % 2 === 0
+                                      ? theme.colors.surface
+                                      : theme.colors.card,
+                                },
+                                computeCellStyles(
+                                  rowIndex,
+                                  columnIndex,
+                                  columnDataIndex,
+                                ),
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  { color: theme.colors.text },
+                                  styles.cellText,
+                                ]}
+                                numberOfLines={rowsNumberOfLines[rowIndex]!}
+                                ellipsizeMode="tail"
+                              >
+                                {row[columnDataIndex]}
+                              </Text>
+                            </TouchableOpacity>
+                          )
+                        );
+                      })}
+                    </View>
+                  ))}
+                </View>
+              </Animated.ScrollView>
+              {td.pagesLength > 1 && (
+                <PaginationControl
+                  currentPage={td.page}
+                  pagesLength={td.pagesLength}
+                  handlePageChange={handlePageChangePress}
+                />
+              )}
+            </Animated.ScrollView>
           </View>
-        </>
+        </View>
       )}
     </View>
   );
@@ -1299,6 +1295,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   paginationMarginContainer: {
-    height: PAGINATION_CONTROL_HEIGHT + 100,
+    height: PAGINATION_CONTROL_HEIGHT,
   },
 });
