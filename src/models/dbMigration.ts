@@ -135,16 +135,16 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
       id INTEGER PRIMARY KEY NOT NULL,
       expand_all_rows BOOLEAN NOT NULL,
       show_days_without_entries BOOLEAN NOT NULL,
-      merge_ingredients_with_different_forms BOOLEAN NOT NULL,
+      rows_per_page NUMBER NOT NULL,
       column_configs TEXT NOT NULL);
 
       INSERT INTO history_table_settings 
       (id, 
       expand_all_rows, 
       show_days_without_entries, 
-      merge_ingredients_with_different_forms,
+      rows_per_page,
       column_configs) 
-      VALUES (1, 1, 0, 1, "[]");
+      VALUES (1, 0, 0, 30, "[]");
       `);
     currentDbVersion = 1;
   }

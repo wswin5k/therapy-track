@@ -58,7 +58,6 @@ import { MenuModal } from "./MenuModal";
 import { generateCSV } from "./exportUtils";
 import { ColumnVisibilityConfigurationDialog } from "./ColumnVisibilityConfigurationDialog";
 import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
-import { PAGINATION_ROWS_PER_PAGE } from "./PaginationControl";
 
 function formatAssessmentValue(
   value: AssessmentValue,
@@ -95,6 +94,7 @@ const filterDateRangeAndPage = (
   cellsAll: string[][],
   dateRange: DateRange,
   page: number,
+  rowsPerPage: number,
 ): {
   filteredRowHeaders: Date[];
   filteredCells: string[][];
@@ -128,10 +128,10 @@ const filterDateRangeAndPage = (
     }
   }
 
-  const pagesLength = Math.ceil((endIdx - startIdx) / PAGINATION_ROWS_PER_PAGE);
+  const pagesLength = Math.ceil((endIdx - startIdx) / rowsPerPage);
 
-  startIdx = startIdx + PAGINATION_ROWS_PER_PAGE * page;
-  endIdx = startIdx + PAGINATION_ROWS_PER_PAGE;
+  startIdx = startIdx + rowsPerPage * page;
+  endIdx = startIdx + rowsPerPage;
 
   return {
     filteredRowHeaders: rowHeadersAll.slice(startIdx, endIdx),
@@ -199,12 +199,13 @@ const filterTableData = (
   dateRange: DateRange,
   page: number,
   columnConfigs: Map<string, ColumnConfig>,
+  rowsPerPage: number,
 ) => {
   const {
     filteredRowHeaders,
     filteredCells: filteredVerticalllyCells,
     pagesLength,
-  } = filterDateRangeAndPage(rowHeaders, cells, dateRange, page);
+  } = filterDateRangeAndPage(rowHeaders, cells, dateRange, page, rowsPerPage);
   const { filteredHeaders, filteredCells } = filterAndSortColumns(
     headers,
     filteredVerticalllyCells,
@@ -423,6 +424,7 @@ export function HistoryTableScreen() {
         dateRange,
         0,
         columnConfigs,
+        initialSettings.rowsPerPage,
       );
 
       setTableDataAndVersion((prev) => {
@@ -594,6 +596,7 @@ export function HistoryTableScreen() {
         dateRange,
         nextPage,
         settings.columnConfigs,
+        settings.rowsPerPage,
       );
 
     setTableDataAndVersion((prev) => {
@@ -638,7 +641,7 @@ export function HistoryTableScreen() {
       const newSettings = new HistoryTableSettings(
         displayOptions.expandAllRows,
         displayOptions.showDaysWithoutEntries,
-        settings.mergeIngredientsWithDifferentForms,
+        settings.rowsPerPage,
         settings.columnConfigs,
       );
       resetTableData();
@@ -720,6 +723,7 @@ export function HistoryTableScreen() {
         dateRange,
         td.page,
         settings.columnConfigs,
+        settings.rowsPerPage,
       );
 
       setTableDataAndVersion((prev) => {

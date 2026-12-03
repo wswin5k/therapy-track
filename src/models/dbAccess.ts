@@ -176,7 +176,7 @@ interface HistoryTableSettingsRow {
   id: number;
   expand_all_rows: number;
   show_days_without_entries: number;
-  merge_ingredients_with_different_forms: number;
+  rows_per_page: number;
   column_configs: string;
 }
 
@@ -1333,7 +1333,7 @@ export async function dbGetHistoryTableSettings(
   return new HistoryTableSettings(
     deserializeBoolean(row.expand_all_rows),
     deserializeBoolean(row.show_days_without_entries),
-    deserializeBoolean(row.merge_ingredients_with_different_forms),
+    row.rows_per_page,
     deserializeColumnConfigs(row.column_configs),
   );
 }
@@ -1346,12 +1346,12 @@ export async function dbUpdateHistoryTableSettings(
     `UPDATE history_table_settings
     SET expand_all_rows = ?,
     show_days_without_entries = ?, 
-    merge_ingredients_with_different_forms = ?,
+    rows_per_page = ?,
     column_configs = ?
     WHERE id = 1`,
     serializeBoolean(settings.expandAllRows),
     serializeBoolean(settings.showDaysWithoutEntries),
-    serializeBoolean(settings.mergeIngredientsWithDifferentForms),
+    settings.rowsPerPage,
     serializeColumnConfigs(settings.columnConfigs),
   );
 }
