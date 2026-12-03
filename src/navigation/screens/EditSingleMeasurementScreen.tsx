@@ -36,7 +36,8 @@ import {
 import {
   AssessmentInput,
   getDefaultValue,
-  isTextValueValid,
+  isNumericValueInvalid,
+  isTextValueInvalid,
 } from "../../components/AssessmentInput";
 import { AssessmentSchedule, ValueType } from "../../models/AssessmentSchedule";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -146,7 +147,10 @@ export function EditSingleMeasurementScreen() {
     if (date) {
       if (assessment) {
         if (value !== null) {
-          if (!isTextValueValid(value, assessment.valueDomain)) {
+          if (
+            !isTextValueInvalid(value, assessment.valueDomain) &&
+            !isNumericValueInvalid(value, assessment.valueDomain)
+          ) {
             const groupId =
               groupIdxRef.current === null
                 ? null
@@ -353,6 +357,8 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   halfAssessmentInputContainer: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
     width: "50%",
   },
   twoRowAssessmentContainer: {

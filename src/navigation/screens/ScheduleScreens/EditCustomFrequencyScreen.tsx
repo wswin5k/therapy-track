@@ -91,6 +91,7 @@ export function EditCustomFrequencyScreen() {
         "EditAssessmentScheduleScreen" | "EditMedicineScheduleScreen";
       if (previousRoute) {
         navigation.navigate(
+          // @ts-ignore
           previousRouteName,
           {
             customFrequency: customFrequency,
