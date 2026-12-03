@@ -4,10 +4,16 @@ import {
   SelectValueDomain,
   TextValueDomain,
   ValueDomain,
+  NumericInputType,
 } from "../models/AssessmentSchedule";
 import { AssessmentValue } from "../models/Records";
 import SmallNumberStepper from "./SmallNumberStepper";
-import { ERROR_BORDER_WIDTH, eStyles } from "../commonStyles";
+import {
+  ERROR_BORDER_WIDTH,
+  eStyles,
+  PRESSABLE_HEIGHT,
+  TERTIARY_PRESSABLE_HEIGHT,
+} from "../commonStyles";
 import { useTheme } from "@react-navigation/native";
 import {
   TouchableOpacity,
@@ -22,6 +28,7 @@ import Ionicons from "@react-native-vector-icons/ionicons/static";
 import React from "react";
 import { TEXT_MAX_LENGTH } from "../navigation/screens/EditAssessmentScreen";
 import { DEFAULT_BORDER_RADIUS } from "../commonStyles";
+import { NumericKeyboardInput } from "./NumericValueInput";
 
 export function isStringArray(value: unknown): value is string[] {
   return (
@@ -29,7 +36,7 @@ export function isStringArray(value: unknown): value is string[] {
   );
 }
 
-export function isTextValueValid(
+export function isTextValueInvalid(
   value: AssessmentValue,
   valueDomain: ValueDomain,
 ): boolean {
@@ -39,6 +46,19 @@ export function isTextValueValid(
     value !== null &&
     typeof value === "string" &&
     value.length > valueDomain.max_characters
+  );
+}
+
+export function isNumericValueInvalid(
+  value: AssessmentValue,
+  valueDomain: ValueDomain,
+) {
+  return (
+    valueDomain !== null &&
+    valueDomain instanceof NumericValueDomain &&
+    value !== null &&
+    typeof value === "number" &&
+    (value < valueDomain.min || value > valueDomain.max)
   );
 }
 
@@ -85,14 +105,22 @@ export function AssessmentInput({
     valueDomain: NumericValueDomain,
   ) => {
     return (
-      <View style={styles.numberStepperInput}>
-        <SmallNumberStepper
-          initialValue={value}
-          min={valueDomain.min}
-          max={valueDomain.max}
-          fractionalStepsBelowZero={false}
-          onChange={handleValueChange}
-        />
+      <View style={styles.numericInput}>
+        {valueDomain.inputType === NumericInputType.Stepper ? (
+          <SmallNumberStepper
+            initialValue={value}
+            min={valueDomain.min}
+            max={valueDomain.max}
+            fractionalStepsBelowZero={false}
+            onChange={handleValueChange}
+          />
+        ) : (
+          <NumericKeyboardInput
+            initialValue={value}
+            onChange={handleValueChange}
+            error={valueError}
+          />
+        )}
       </View>
     );
   };
@@ -281,7 +309,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    height: 45,
+    height: TERTIARY_PRESSABLE_HEIGHT,
     paddingLeft: 16,
     paddingRight: 10,
     width: "94%",
@@ -298,10 +326,12 @@ const styles = StyleSheet.create({
   selectInputCheckmark: {
     fontSize: 22,
   },
-  numberStepperInput: {
-    height: 55,
+  numericInput: {
+    height: PRESSABLE_HEIGHT,
     width: 150,
     alignSelf: "center",
+    justifyContent: "center",
+    alignItems: "center",
   },
   textInputContainer: {
     width: "100%",

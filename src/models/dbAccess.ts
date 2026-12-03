@@ -219,7 +219,12 @@ function deserializeValueDomain(
   }
   switch (assessmentType) {
     case ValueType.Numeric:
-      return new NumericValueDomain(vdData.min, vdData.max);
+      return new NumericValueDomain(
+        vdData.min,
+        vdData.max,
+        vdData.areLimitsSet,
+        vdData.inputType,
+      );
     case ValueType.Text:
       return new TextValueDomain(vdData.max_characters);
     case ValueType.SingleSelect:

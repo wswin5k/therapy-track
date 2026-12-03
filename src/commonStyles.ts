@@ -83,6 +83,11 @@ export const eStyles = StyleSheet.create({
     transform: [{ scaleX: 1.4 }, { scaleY: 1.4 }],
     height: PRESSABLE_HEIGHT,
   },
+  radioButton: {
+    fontSize: 26,
+    justifyContent: "center",
+    alignItems: "center",
+  },
 });
 
 // styles for select screens

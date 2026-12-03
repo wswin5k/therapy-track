@@ -1,5 +1,13 @@
 import React from "react";
-import { View, Text, Pressable, StyleSheet, TextInput } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  StyleProp,
+  ViewStyle,
+} from "react-native";
 import { useTheme } from "@react-navigation/native";
 import { DEFAULT_BORDER_RADIUS, eStyles } from "../commonStyles";
 import { ERROR_BORDER_WIDTH } from "../commonStyles";
@@ -15,6 +23,7 @@ type SmallNumberStepperProps = {
   allowFractions?: boolean;
   fractionalStepsBelowZero?: boolean;
   onChange: (value: number) => void;
+  style?: StyleProp<ViewStyle>;
   disabled?: boolean;
   error?: boolean;
 };
@@ -26,6 +35,7 @@ export default function SmallNumberStepper({
   allowFractions = true,
   fractionalStepsBelowZero = true,
   onChange,
+  style,
   disabled = false,
   error = false,
 }: SmallNumberStepperProps) {
@@ -95,6 +105,7 @@ export default function SmallNumberStepper({
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
         },
+        style,
         error && {
           borderColor: theme.colors.error,
           borderWidth: ERROR_BORDER_WIDTH,
@@ -118,7 +129,7 @@ export default function SmallNumberStepper({
         <Text style={[styles.buttonText, { color: theme.colors.text }]}>−</Text>
       </Pressable>
 
-      <View style={styles.valueContainer}>
+      <View style={[styles.valueContainer]}>
         <TextInput
           keyboardType="numeric"
           defaultValue={count.toString()}
@@ -158,6 +169,7 @@ const SHADOW_STYLE = {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    width: "100%",
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,

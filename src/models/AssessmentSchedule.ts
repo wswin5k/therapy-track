@@ -8,10 +8,17 @@ export enum ValueType {
   MultiSelect = "MultiSelect",
 }
 
+export enum NumericInputType {
+  Keypad = "Keypad",
+  Stepper = "Stepper",
+}
+
 export class NumericValueDomain {
   constructor(
     public min: number,
     public max: number,
+    public areLimitsSet: boolean,
+    public inputType: NumericInputType,
   ) {}
 }
 

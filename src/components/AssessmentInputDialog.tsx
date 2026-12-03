@@ -7,7 +7,8 @@ import { AssessmentValue } from "../models/Records";
 import {
   AssessmentInput,
   getDefaultValue,
-  isTextValueValid,
+  isNumericValueInvalid,
+  isTextValueInvalid,
 } from "./AssessmentInput";
 import { ButtonConfiguration, Dialog } from "./Dialog";
 
@@ -39,7 +40,9 @@ export function AssessmentInputDialog({
 
   const handleSave = () => {
     if (value !== null) {
-      if (isTextValueValid(value, valueDomain)) {
+      if (isTextValueInvalid(value, valueDomain)) {
+        setValueError(true);
+      } else if (isNumericValueInvalid(value, valueDomain)) {
         setValueError(true);
       } else {
         onSave(value);

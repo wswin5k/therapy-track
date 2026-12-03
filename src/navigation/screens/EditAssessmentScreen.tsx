@@ -6,6 +6,7 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
+  Switch,
 } from "react-native";
 import {
   useRoute,
@@ -28,6 +29,7 @@ import {
   SelectValueDomain,
   TextValueDomain,
   ValueDomain,
+  NumericInputType,
 } from "../../models/AssessmentSchedule";
 import { ModalPicker } from "../../components/ModalPicker";
 import { useSQLiteContext } from "expo-sqlite";
@@ -43,6 +45,8 @@ import {
 } from "../../commonStyles";
 import { DefaultKeyboardAvoidingView } from "../../components/DefaultKeyboardAvoidingView";
 import { getExistingMedicineAndAssessmentNames } from "../../models/dbRecordsService";
+import Ionicons from "@react-native-vector-icons/ionicons/static";
+import { NumericKeyboardInput } from "../../components/NumericValueInput";
 
 export const TEXT_MAX_LENGTH = 200;
 const DEFAULT_NUMERIC_MAX = 10;
@@ -55,13 +59,245 @@ export function getDefaultValueDomain(type: ValueType): ValueDomain | null {
     case ValueType.Text:
       return new TextValueDomain(TEXT_MAX_LENGTH);
     case ValueType.Numeric:
-      return new NumericValueDomain(DEFAULT_NUMERIC_MIN, DEFAULT_NUMERIC_MAX);
+      return new NumericValueDomain(
+        NUMERIC_MIN,
+        NUMERIC_MAX,
+        false,
+        NumericInputType.Keypad,
+      );
     case ValueType.SingleSelect:
     case ValueType.MultiSelect:
       return new SelectValueDomain(["", ""]);
     default:
       return null;
   }
+}
+
+function NumericValueDomainConfiguration({
+  referenceValueDomain,
+  valueDomain,
+  setValueDomain,
+  numericValueDomainErrors,
+}: {
+  referenceValueDomain: NumericValueDomain | null;
+  valueDomain: NumericValueDomain;
+  setValueDomain: (
+    value: ValueDomain | ((prev: ValueDomain) => ValueDomain),
+  ) => void;
+  numericValueDomainErrors: { minimum: boolean; maximum: boolean };
+}) {
+  const INACTIVE_OPACITY = 0.7;
+  const { t } = useTranslation();
+  const theme = useTheme();
+
+  const setValueDomainTypesafeWrapper = (
+    prev: ValueDomain,
+    callback: (validPrev: NumericValueDomain) => NumericValueDomain,
+  ) => {
+    if (prev && prev instanceof NumericValueDomain) {
+      return callback(prev);
+    } else {
+      console.warn("Wrong Value Domain", prev);
+      return prev;
+    }
+  };
+
+  const handleUpdateMaximum = (value: number) => {
+    setValueDomain((prev) => {
+      return setValueDomainTypesafeWrapper(
+        prev,
+        (validPrev) =>
+          new NumericValueDomain(
+            validPrev.min,
+            value,
+            true,
+            validPrev.inputType,
+          ),
+      );
+    });
+  };
+  const handleUpdateMinimum = (value: number) => {
+    setValueDomain((prev) => {
+      return setValueDomainTypesafeWrapper(
+        prev,
+        (validPrev) =>
+          new NumericValueDomain(
+            value,
+            validPrev.max,
+            true,
+            validPrev.inputType,
+          ),
+      );
+    });
+  };
+
+  const handleRangeSelectionToggle = (value: boolean) => {
+    setValueDomain((prev) => {
+      return setValueDomainTypesafeWrapper(prev, (validPrev) => {
+        if (value === true) {
+          if (referenceValueDomain && referenceValueDomain.areLimitsSet) {
+            return new NumericValueDomain(
+              referenceValueDomain.min,
+              referenceValueDomain.max,
+              true,
+              validPrev.inputType,
+            );
+          } else {
+            return new NumericValueDomain(
+              DEFAULT_NUMERIC_MIN,
+              DEFAULT_NUMERIC_MAX,
+              true,
+              validPrev.inputType,
+            );
+          }
+        } else {
+          return new NumericValueDomain(
+            NUMERIC_MIN,
+            NUMERIC_MAX,
+            false,
+            validPrev.inputType,
+          );
+        }
+      });
+    });
+  };
+
+  const handelInputTypeChange = (value: NumericInputType) => {
+    setValueDomain((prev) => {
+      return setValueDomainTypesafeWrapper(
+        prev,
+        (validPrev) =>
+          new NumericValueDomain(
+            validPrev.min,
+            validPrev.max,
+            validPrev.areLimitsSet,
+            value,
+          ),
+      );
+    });
+  };
+
+  const renderRadioButton = (type: NumericInputType) => {
+    return (
+      <Ionicons
+        name={
+          valueDomain.inputType === type
+            ? "radio-button-on-outline"
+            : "radio-button-off"
+        }
+        style={[eStyles.radioButton, { color: theme.colors.text }]}
+        onPress={() => handelInputTypeChange(type)}
+      />
+    );
+  };
+
+  return (
+    <View>
+      <View style={styles.rowNumericContainer}>
+        <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
+          {t("Input type")}
+        </Text>
+      </View>
+      <View style={styles.rowNumericContainer}>
+        <View style={styles.columnNumericTypeOption}>
+          {renderRadioButton(NumericInputType.Keypad)}
+          <NumericKeyboardInput
+            initialValue={123}
+            onChange={() => {}}
+            disabled={true}
+            style={{
+              opacity:
+                valueDomain.inputType === NumericInputType.Keypad
+                  ? INACTIVE_OPACITY
+                  : DISABLED_OPACITY,
+            }}
+          />
+          <Text
+            style={[
+              styles.labelSecondary,
+              {
+                color:
+                  valueDomain.inputType === NumericInputType.Keypad
+                    ? theme.colors.text
+                    : theme.colors.textTertiary,
+              },
+            ]}
+          >
+            {t("Keypad")}
+          </Text>
+        </View>
+        <View style={styles.columnNumericTypeOption}>
+          {renderRadioButton(NumericInputType.Stepper)}
+          <View style={styles.stepperExample}>
+            <SmallNumberStepper
+              initialValue={123}
+              disabled={true}
+              onChange={() => {}}
+              style={{
+                opacity:
+                  valueDomain.inputType === NumericInputType.Stepper
+                    ? INACTIVE_OPACITY
+                    : DISABLED_OPACITY,
+              }}
+            />
+          </View>
+
+          <Text
+            style={[
+              styles.labelSecondary,
+              {
+                color:
+                  valueDomain.inputType === NumericInputType.Stepper
+                    ? theme.colors.text
+                    : theme.colors.textTertiary,
+              },
+            ]}
+          >
+            {t("Stepper")}
+          </Text>
+        </View>
+      </View>
+      <View style={styles.rowNumericLimitsSwitch}>
+        <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
+          {t("Set limits")}
+        </Text>
+        <Switch
+          value={valueDomain.areLimitsSet}
+          onValueChange={handleRangeSelectionToggle}
+          trackColor={{
+            false: theme.colors.border,
+            true: theme.colors.primary,
+          }}
+          thumbColor={theme.colors.surface}
+          style={eStyles.switchPressable}
+        />
+      </View>
+      {valueDomain.areLimitsSet && (
+        <>
+          <View style={[styles.rowNumericLimitContainer]}>
+            <Text style={[styles.labelSecondary, { color: theme.colors.text }]}>
+              {t("Minimum")}
+            </Text>
+            <NumericKeyboardInput
+              initialValue={valueDomain.min}
+              onChange={handleUpdateMinimum}
+              error={numericValueDomainErrors.minimum}
+            />
+          </View>
+          <View style={[styles.rowNumericLimitContainer]}>
+            <Text style={[styles.labelSecondary, { color: theme.colors.text }]}>
+              {t("Maximum")}
+            </Text>
+            <NumericKeyboardInput
+              initialValue={valueDomain.max}
+              onChange={handleUpdateMaximum}
+              error={numericValueDomainErrors.maximum}
+            />
+          </View>
+        </>
+      )}
+    </View>
+  );
 }
 
 type EditAssessmentScreenNavigationProp = NativeStackNavigationProp<
@@ -87,6 +323,8 @@ export function EditAssessmentScreen() {
   const [selectValueDomainErrors, setSelectValueDomainErrors] = React.useState([
     false,
   ]);
+  const [numericValueDomainErrors, setNumericValueDomainErrors] =
+    React.useState({ minimum: false, maximum: false });
 
   // when modyfing an assessment we don't want to check for duplicate names
   const [initialName, setInitialName] = React.useState<string | null>(null);
@@ -144,7 +382,8 @@ export function EditAssessmentScreen() {
     let newAssessmentTypeError = true;
     let newSelectValueDomainErrors = new Array(
       selectValueDomainErrors.length,
-    ).fill(true);
+    ).fill(false);
+    let newNumericValueDomainErrors = { minimum: false, maximum: false };
 
     let nameValidated = name.trim();
     const nameSameAsInitial = isEqualLowerCase(nameValidated, initialName);
@@ -191,26 +430,38 @@ export function EditAssessmentScreen() {
         }
         valueDomainValidated = new SelectValueDomain(valuesValidated);
       }
+    } else if (assessmentType === ValueType.Numeric) {
+      if (valueDomain && valueDomain instanceof NumericValueDomain) {
+        const maxError = !isFinite(valueDomain.max);
+        const minError = !isFinite(valueDomain.min);
+        newNumericValueDomainErrors = { minimum: minError, maximum: maxError };
+
+        if (!maxError && !minError) {
+          if (valueDomain.min >= valueDomain.max) {
+            newNumericValueDomainErrors = { minimum: true, maximum: true };
+          } else {
+            valueDomainValidated = valueDomain;
+          }
+        }
+      }
     } else {
       valueDomainValidated = valueDomain;
-
-      newSelectValueDomainErrors = new Array(
-        selectValueDomainErrors.length,
-      ).fill(false);
     }
 
     setNameError(newNameError);
     setAssessmentTypeError(newAssessmentTypeError);
     setSelectValueDomainErrors(newSelectValueDomainErrors);
+    setNumericValueDomainErrors(newNumericValueDomainErrors);
 
     if (
       newAssessmentTypeError ||
       newNameError ||
-      newSelectValueDomainErrors.some((v) => v)
+      newSelectValueDomainErrors.some((v) => v) ||
+      newNumericValueDomainErrors.maximum ||
+      newNumericValueDomainErrors.minimum
     ) {
       asssessmentValidated = false;
     }
-
     if (asssessmentValidated && assessmentType) {
       return {
         name: nameValidated,
@@ -373,7 +624,7 @@ export function EditAssessmentScreen() {
             <Text
               style={[styles.addButtonText, { color: theme.colors.primary }]}
             >
-              + Add Value
+              {t("+ Add Value")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -382,72 +633,13 @@ export function EditAssessmentScreen() {
   };
 
   const renderNumericValueDomain = () => {
-    const handleUpdateMaximum = (value: number) => {
-      setValueDomain((oldValueDomain) => {
-        if (oldValueDomain && oldValueDomain instanceof NumericValueDomain) {
-          return new NumericValueDomain(oldValueDomain.min, value);
-        } else {
-          return new NumericValueDomain(DEFAULT_NUMERIC_MIN, value);
-        }
-      });
-    };
-    const handleUpdateMinimum = (value: number) => {
-      setValueDomain((oldValueDomain) => {
-        if (oldValueDomain && oldValueDomain instanceof NumericValueDomain) {
-          return new NumericValueDomain(value, oldValueDomain.max);
-        } else {
-          return new NumericValueDomain(value, DEFAULT_NUMERIC_MAX);
-        }
-      });
-    };
-
-    let minimumMax = NUMERIC_MAX;
-    let maximumMin = -NUMERIC_MIN;
-    if (
-      referenceValueDomain &&
-      referenceValueDomain instanceof NumericValueDomain
-    ) {
-      minimumMax = referenceValueDomain.min;
-      maximumMin = referenceValueDomain.max;
-    }
-    let minimumDefault = DEFAULT_NUMERIC_MIN;
-    let maximumDefault = DEFAULT_NUMERIC_MAX;
-    if (valueDomain && valueDomain instanceof NumericValueDomain) {
-      minimumDefault = valueDomain.min;
-      maximumDefault = valueDomain.max;
-    }
-
     return (
-      <View>
-        <View style={[styles.rowNumericLimitContainer]}>
-          <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
-            {t("Minimum")}
-          </Text>
-          <View style={styles.numberStepperInput}>
-            <SmallNumberStepper
-              initialValue={minimumDefault}
-              min={NUMERIC_MIN}
-              max={minimumMax}
-              fractionalStepsBelowZero={false}
-              onChange={handleUpdateMinimum}
-            />
-          </View>
-        </View>
-        <View style={[styles.rowNumericLimitContainer]}>
-          <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
-            {t("Maximum")}
-          </Text>
-          <View style={styles.numberStepperInput}>
-            <SmallNumberStepper
-              initialValue={maximumDefault}
-              min={maximumMin}
-              max={NUMERIC_MAX}
-              fractionalStepsBelowZero={false}
-              onChange={handleUpdateMaximum}
-            />
-          </View>
-        </View>
-      </View>
+      <NumericValueDomainConfiguration
+        referenceValueDomain={referenceValueDomain as NumericValueDomain}
+        valueDomain={valueDomain as NumericValueDomain}
+        setValueDomain={setValueDomain}
+        numericValueDomainErrors={numericValueDomainErrors}
+      />
     );
   };
 
@@ -547,11 +739,41 @@ const styles = StyleSheet.create({
   rowPickerContainer: {
     marginBottom: 32,
   },
+  rowNumericContainer: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  columnNumericTypeOption: {
+    width: "50%",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+  },
+  stepperExample: {
+    width: 130,
+    height: PRESSABLE_HEIGHT,
+  },
+  labelSecondary: {
+    fontSize: 16,
+    fontWeight: "400",
+  },
+  rowNumericLimitsSwitch: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
   rowNumericLimitContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 18,
+    marginBottom: 8,
+    paddingHorizontal: 20,
   },
   numberStepperInput: {
     width: "50%",
