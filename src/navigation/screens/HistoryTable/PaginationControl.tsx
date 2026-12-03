@@ -4,8 +4,6 @@ import { useTranslation } from "react-i18next";
 import { TouchableOpacity, View, Text, StyleSheet } from "react-native";
 import { TERTIARY_PRESSABLE_HEIGHT } from "../../../commonStyles";
 
-export const PAGINATION_ROWS_PER_PAGE = 30;
-
 export default function PaginationControl({
   currentPage,
   pagesLength,

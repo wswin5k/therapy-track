@@ -42,8 +42,7 @@ export class HistoryTableSettings {
   constructor(
     public expandAllRows: boolean,
     public showDaysWithoutEntries: boolean,
-    //todo: remove
-    public mergeIngredientsWithDifferentForms: boolean,
+    public rowsPerPage: number,
     public columnConfigs: Map<string, ColumnConfig>,
   ) {}
 }
