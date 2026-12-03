@@ -84,8 +84,6 @@ function NumericValueDomainConfiguration({
   setValueDomain: (
     value: ValueDomain | ((prev: ValueDomain) => ValueDomain),
   ) => void;
-  numericInputType: NumericInputType;
-  setNumericInputType: (type: NumericInputType) => void;
   numericValueDomainErrors: { minimum: boolean; maximum: boolean };
 }) {
   const INACTIVE_OPACITY = 0.7;
@@ -259,7 +257,7 @@ function NumericValueDomainConfiguration({
           </Text>
         </View>
       </View>
-      <View style={styles.rowNumericLimits}>
+      <View style={styles.rowNumericLimitsSwitch}>
         <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
           {t("Set limits")}
         </Text>
@@ -340,9 +338,6 @@ export function EditAssessmentScreen() {
   >("create-and-go-back");
 
   const [existingNames, setExistingNames] = React.useState<string[]>([]);
-
-  const [numericInputType, setNumericInputType] =
-    React.useState<NumericInputType>(NumericInputType.Keypad);
 
   const loadAssessments = React.useCallback(async () => {
     const existingNames = await getExistingMedicineAndAssessmentNames(db);
@@ -643,8 +638,6 @@ export function EditAssessmentScreen() {
         referenceValueDomain={referenceValueDomain as NumericValueDomain}
         valueDomain={valueDomain as NumericValueDomain}
         setValueDomain={setValueDomain}
-        numericInputType={numericInputType}
-        setNumericInputType={setNumericInputType}
         numericValueDomainErrors={numericValueDomainErrors}
       />
     );
@@ -764,14 +757,11 @@ const styles = StyleSheet.create({
     width: 130,
     height: PRESSABLE_HEIGHT,
   },
-  textInput: {
-    width: "100%",
-  },
   labelSecondary: {
     fontSize: 16,
     fontWeight: "400",
   },
-  rowNumericLimits: {
+  rowNumericLimitsSwitch: {
     width: "100%",
     flexDirection: "row",
     justifyContent: "space-between",
