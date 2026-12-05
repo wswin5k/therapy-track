@@ -69,7 +69,7 @@ export function baseUnitShorFormPlural(key: BaseUnit): string {
 }
 
 export function baseUnitFormDesignation(key: BaseUnit): string {
-  return i18next.t(baseUnitToFormDesignation[key], { count: 2 });
+  return i18next.t(baseUnitToFormDesignation[key]);
 }
 
 export function assessmentTypeToDisplayForm(key: ValueType) {
