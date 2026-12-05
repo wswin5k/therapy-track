@@ -76,7 +76,7 @@ export class ActiveIngredient {
   ) {}
 
   getLabel(baseUnitLabel: string): string {
-    return `${this.name} – ${baseUnitLabel}${ACTIVE_INGREDIENT_SUFFIX}`;
+    return `${this.name} (${baseUnitLabel})${ACTIVE_INGREDIENT_SUFFIX}`;
   }
   getLabelWithoutUnit(): string {
     return `${this.name}${ACTIVE_INGREDIENT_SUFFIX}`;

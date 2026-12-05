@@ -37,6 +37,23 @@ export const baseUnitToSingularLongForm: { [key: string]: string } = {
   Dose: "dose",
 };
 
+const baseUnitToFormDesignation: { [key: string]: string } = {
+  Tablet: "in tablets",
+  Capsule: "in capsules",
+  Ml: "in liquid",
+  Teaspoon: "in liquid",
+  Drop: "in drops",
+  InjectionPen: "in injection pens",
+  Sachet: "in sachets",
+  PressOfADosingPump: "from dosing pump",
+  Vial: "in vials",
+  PreFilledSyringe: "in syringes",
+  Gram: "in grams",
+  Suppository: "in suppositories",
+  Gummy: "in gummies",
+  Dose: "in doses",
+};
+
 export function baseUnitToUnitSelectionLabel(key: BaseUnit) {
   return capitalizeFirstLetter(baseUnitToSingularLongForm[key]);
 }
@@ -49,6 +66,10 @@ export function baseUnitToDoseHeader(key: BaseUnit): string {
 
 export function baseUnitShorFormPlural(key: BaseUnit): string {
   return i18next.t(baseUnitToSingularShortForm[key], { count: 2 });
+}
+
+export function baseUnitFormDesignation(key: BaseUnit): string {
+  return i18next.t(baseUnitToFormDesignation[key]);
 }
 
 export function assessmentTypeToDisplayForm(key: ValueType) {

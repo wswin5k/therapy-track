@@ -328,8 +328,7 @@ const styles = StyleSheet.create({
   },
   numericInput: {
     height: PRESSABLE_HEIGHT,
-    width: 150,
-    alignSelf: "center",
+    maxWidth: 150,
     justifyContent: "center",
     alignItems: "center",
   },

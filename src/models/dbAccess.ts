@@ -40,7 +40,7 @@ import {
   Settings,
   ThemeSelection,
 } from "./Settings";
-import { baseUnitShorFormPlural } from "../navigation/enumMappings";
+import { baseUnitFormDesignation } from "../navigation/enumMappings";
 import { Metric, SourceType } from "./Gauge";
 import { EmptyTreatment, Gauge, GaugeRecord, OperationAny } from "./Gauge";
 
@@ -377,7 +377,7 @@ async function removeMedicineLabelsFromHistoryTableSettings(
   medicine: Medicine,
 ) {
   const settings = await dbGetHistoryTableSettings(db);
-  const baseUnitLabel = baseUnitShorFormPlural(medicine.baseUnit);
+  const baseUnitLabel = baseUnitFormDesignation(medicine.baseUnit);
   medicine.activeIngredients.forEach((ai) => {
     settings.columnConfigs.delete(ai.getLabel(baseUnitLabel));
     settings.columnConfigs.delete(ai.getLabelWithoutUnit());

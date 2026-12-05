@@ -18,7 +18,7 @@ import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { ConfirmationDialog } from "../../components/ConfirmationDialog";
 import { RootStackParamList } from "..";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { baseUnitToSingularShortForm } from "../enumMappings";
+import { baseUnitShorFormPlural } from "../enumMappings";
 import { frequencyToDisplayForm, getWeekdays } from "./ScheduleScreens/common";
 import { capitalizeFirstLetter, sortByCreatedAtDesc } from "../utils";
 import { lStyles } from "../../commonStyles";
@@ -175,9 +175,7 @@ function ScheduleListItem({
           <Text
             style={[lStyles.itemText, { color: theme.colors.textSecondary }]}
           >
-            {t(baseUnitToSingularShortForm[schedule.medicine.baseUnit], {
-              count: 2,
-            })}
+            {baseUnitShorFormPlural(schedule.medicine.baseUnit)}
           </Text>
           <Text
             style={[lStyles.itemText, { color: theme.colors.textSecondary }]}
