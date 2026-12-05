@@ -282,7 +282,7 @@ export function EditMedicineScreen() {
     > = {};
     activeIngredientInfos.forEach((ing) => {
       const errors: { name?: boolean; weight?: boolean } = {};
-      if (!ing.name || !ing.name.trim()) {
+      if (!ing.name || !ing.name.trim() || !VALID_NAME.test(ing.name.trim())) {
         errors.name = true;
         medicineValidated = false;
       }

@@ -11,7 +11,7 @@ import {
   dbGetUnscheduledMeasurementRecords,
 } from "./dbAccess";
 import {
-  baseUnitShorFormPlural,
+  baseUnitFormDesignation,
   ingredientAmountUnitEnumToDisplayForm,
 } from "../navigation/enumMappings";
 import { Metric, SourceType } from "./Gauge";
@@ -43,7 +43,7 @@ export async function dbColumnsGetAll(db: SQLiteDatabase): Promise<Metric[]> {
   const medicines = await dbGetMedicines(db);
   const columns = new Map();
   medicines.forEach((m) => {
-    const baseUnitLabel = baseUnitShorFormPlural(m.baseUnit);
+    const baseUnitLabel = baseUnitFormDesignation(m.baseUnit);
     columns.set(
       m.getLabel(),
       new Metric(m.getLabel(), SourceType.Medicine, [m.dbId]),
@@ -303,7 +303,7 @@ export async function getMedicineRecords(
     const dailyRow =
       dayToLabelToValues.get(dateStr) || new Map<string, number>();
 
-    const baseUnitLabel = baseUnitShorFormPlural(medicine.baseUnit);
+    const baseUnitLabel = baseUnitFormDesignation(medicine.baseUnit);
 
     for (const ai of medicine.activeIngredients) {
       let fullLabel = ai.getLabel(baseUnitLabel);
