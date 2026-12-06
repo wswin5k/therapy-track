@@ -13,6 +13,7 @@ import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { ModalPicker } from "../../components/ModalPicker";
 import { Assessment } from "../../models/AssessmentSchedule";
 import { sStyles } from "../../commonStyles";
+import { sortByName } from "../utils";
 
 export function SelectAssessmentScreen() {
   const { t } = useTranslation();
@@ -32,6 +33,7 @@ export function SelectAssessmentScreen() {
     React.useCallback(() => {
       async function setup() {
         const result = await dbGetAssessments(db);
+        sortByName(result);
         setAssessments(result);
       }
       setup();

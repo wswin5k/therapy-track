@@ -20,7 +20,7 @@ import { ConfirmationDialog } from "../../components/ConfirmationDialog";
 import { InformationDialog } from "../../components/InformationDialog";
 import { baseUnitToSingularLongForm } from "../enumMappings";
 import { lStyles } from "../../commonStyles";
-import { sortByCreatedAtDesc } from "../utils";
+import { sortByName } from "../utils";
 
 function MedicineListItem({
   medicine,
@@ -216,7 +216,7 @@ export function MedicineListScreen() {
 
   const loadData = React.useCallback(async () => {
     const newMedicines = await dbGetMedicines(db);
-    sortByCreatedAtDesc(newMedicines);
+    sortByName(newMedicines);
     setMedicines(newMedicines);
 
     const schedulesWithMedicines = await dbGetMedicineSchedules(db);
