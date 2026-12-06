@@ -39,6 +39,8 @@ export function SelectMedicineScreen() {
     React.useCallback(() => {
       async function setup() {
         const result = await dbGetMedicines(db);
+        sortByName(result);
+
         setMedicines(result);
       }
       setup();

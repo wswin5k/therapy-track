@@ -121,6 +121,24 @@ export function sortByCreatedAtDesc(list: HasCreatedAt[]) {
   list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
+interface HasName {
+  name: string;
+}
+
+export function sortByName(list: HasName[]) {
+  list.sort((a, b) => {
+    const nameA = a.name.toUpperCase();
+    const nameB = b.name.toUpperCase();
+    if (nameA < nameB) {
+      return -1;
+    }
+    if (nameA > nameB) {
+      return 1;
+    }
+    return 0;
+  });
+}
+
 export function applyNavigationBarTheme(
   color: ColorInput,
   colorScheme: Appearance.ColorSchemeName | null,
