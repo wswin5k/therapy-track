@@ -33,6 +33,9 @@ export function PortalModal({ children, visible, onCancel }: PortalModalProps) {
   }, [theme.colors.card, colorScheme, visible]);
 
   React.useEffect(() => {
+    if (!visible) {
+      return;
+    }
     const backAction = () => {
       onCancel();
       return true;
@@ -44,7 +47,7 @@ export function PortalModal({ children, visible, onCancel }: PortalModalProps) {
     );
 
     return () => backHandler.remove();
-  }, [onCancel]);
+  }, [onCancel, visible]);
 
   return visible ? (
     <Portal>
