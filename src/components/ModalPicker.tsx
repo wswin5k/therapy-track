@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -20,6 +19,7 @@ import {
   DEFAULT_BORDER_RADIUS,
   eStyles,
 } from "../commonStyles";
+import { PortalModal } from "./PortalModal";
 
 interface ModalPickerProps<T> {
   values: T[];
@@ -48,8 +48,9 @@ export function ModalPicker<T>({
   disabled = false,
   disabledMessage = undefined,
 }: ModalPickerProps<T>) {
-  const [modalVisible, setModalVisible] = React.useState(false);
   const theme = useTheme();
+
+  const [modalVisible, setModalVisible] = React.useState(false);
   const [numberOfPresses, setNumberOfPresses] = React.useState(0);
 
   const handleSelect = (value: T) => {
@@ -165,38 +166,27 @@ export function ModalPicker<T>({
         </Text>
       </TouchableOpacity>
 
-      <Modal
-        visible={modalVisible}
-        transparent={true}
-        onRequestClose={handleModalClose}
-        animationType="fade"
-      >
-        {showTitle}
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={handleModalClose}
+      <PortalModal visible={modalVisible} onCancel={handleModalClose}>
+        <View
+          style={[
+            styles.listContent,
+            {
+              backgroundColor: theme.colors.card,
+              borderColor: theme.colors.border,
+            },
+          ]}
+          onStartShouldSetResponder={() => true}
         >
-          <View
-            style={[
-              styles.listContent,
-              {
-                backgroundColor: theme.colors.card,
-                borderColor: theme.colors.border,
-              },
-            ]}
-            onStartShouldSetResponder={() => true}
+          {showTitle && renderTitle()}
+          <ScrollView
+            showsVerticalScrollIndicator={true}
+            persistentScrollbar={true}
           >
-            {showTitle && renderTitle()}
-            <ScrollView
-              showsVerticalScrollIndicator={true}
-              persistentScrollbar={true}
-            >
-              {values.map((value, index) => {
-                const isSelected = value === selectedValue;
-                return (
+            {values.map((value, index) => {
+              const isSelected = value === selectedValue;
+              return (
+                <View key={index}>
                   <TouchableOpacity
-                    key={index}
                     onPress={() => handleSelect(value)}
                     style={[
                       styles.listItem,
@@ -206,7 +196,6 @@ export function ModalPicker<T>({
                       isSelected && {
                         backgroundColor: theme.colors.primary + "20",
                       },
-                      index === values.length - 1 && { borderBottomWidth: 0 },
                     ]}
                   >
                     <Text
@@ -233,12 +222,20 @@ export function ModalPicker<T>({
                       ></Ionicons>
                     )}
                   </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-        </TouchableOpacity>
-      </Modal>
+                  {index < values.length - 1 && (
+                    <View
+                      style={[
+                        styles.separtorLine,
+                        { backgroundColor: theme.colors.border },
+                      ]}
+                    ></View>
+                  )}
+                </View>
+              );
+            })}
+          </ScrollView>
+        </View>
+      </PortalModal>
     </>
   );
 }
@@ -261,25 +258,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginLeft: 8,
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  titleContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderRadius: 10,
-  },
-  titleText: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
   titleCloseButton: {
     padding: 4,
   },
@@ -288,8 +266,8 @@ const styles = StyleSheet.create({
     fontWeight: "300",
   },
   listContent: {
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: DEFAULT_BORDER_RADIUS,
+    borderWidth: 2,
     maxHeight: "70%",
     maxWidth: "85%",
     width: 400,
@@ -298,18 +276,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    height: 56,
+    height: PRESSABLE_HEIGHT,
     paddingHorizontal: 20,
-    borderBottomWidth: 1,
-  },
-  listItemText: {
-    fontSize: 16,
-    overflow: "hidden",
   },
   selectedItemText: {
     fontWeight: "600",
   },
   checkmark: {
     fontSize: 24,
+  },
+  separtorLine: {
+    height: 2,
   },
 });
