@@ -15,6 +15,7 @@ import { dbGetMedicines } from "../../models/dbAccess";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { ModalPicker } from "../../components/ModalPicker";
 import { sStyles } from "../../commonStyles";
+import { sortByName } from "../utils";
 
 type SelectMedicineScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -40,7 +41,6 @@ export function SelectMedicineScreen() {
       async function setup() {
         const result = await dbGetMedicines(db);
         sortByName(result);
-
         setMedicines(result);
       }
       setup();
