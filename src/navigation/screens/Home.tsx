@@ -73,7 +73,7 @@ class UnscheduledDosageInfo {
   ) {}
 }
 
-export class UnscheduledMeasurementInfo {
+class UnscheduledMeasurementInfo {
   constructor(
     public assessmentName: string,
     public value: AssessmentValue,
@@ -82,7 +82,7 @@ export class UnscheduledMeasurementInfo {
   ) {}
 }
 
-export class ScheduledDosageInfo {
+class ScheduledDosageInfo {
   constructor(
     public medicineName: string,
     public medicineBaseUnit: BaseUnit,
@@ -207,27 +207,83 @@ function UnscheduledMeasurement({
   measurement,
   loadUnscheduledRecords,
   isDisabled,
-  handleLongPress,
 }: {
   measurement: UnscheduledMeasurementInfo;
   bottomBorder: boolean;
   loadUnscheduledRecords: () => void;
   isDisabled: boolean;
-  handleLongPress: (measurement: UnscheduledMeasurementInfo) => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const db = useSQLiteContext();
 
+  const [optionsOpened, setOptionsOpened] = React.useState<boolean>(false);
+
+  const handleOptionsToggle = () => {
+    setOptionsOpened(!optionsOpened);
+  };
+
+  const handleDelete = async () => {
+    await dbDeleteUnscheduledMeasurementRecord(
+      db,
+      measurement.measurementRecordId,
+    );
+    loadUnscheduledRecords();
+  };
+
+  const renderOptions = () => (
+    <TouchableOpacity
+      style={[styles.optionsOverlay, { zIndex: 1, position: "absolute" }]}
+      onPress={handleOptionsToggle}
+    >
+      <TouchableOpacity
+        style={[styles.optionsButton, { backgroundColor: theme.colors.error }]}
+        onPress={handleDelete}
+      >
+        <Text
+          style={[
+            styles.optionsButtonText,
+            { color: theme.colors.textOnPrimary },
+          ]}
+        >
+          {t("Delete")}
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[
+          styles.optionsButton,
+          { backgroundColor: theme.colors.primary },
+        ]}
+        onPress={handleOptionsToggle}
+      >
+        <Text
+          style={[
+            styles.optionsButtonText,
+            { color: theme.colors.textOnPrimary },
+          ]}
+        >
+          {t("Cancel")}
+        </Text>
+      </TouchableOpacity>
+    </TouchableOpacity>
+  );
+
   return (
     <View>
+      {optionsOpened && renderOptions()}
       <TouchableOpacity
         key={measurement.measurementRecordId}
-        style={[styles.scheduleItem]}
+        style={[
+          styles.scheduleItem,
+          {
+            filter: optionsOpened ? "blur(4px), opacity(50%)" : "",
+          },
+        ]}
         onLongPress={(e) => {
           if (isDisabled) {
             e.stopPropagation();
           } else {
-            handleLongPress(measurement);
+            handleOptionsToggle();
           }
         }}
       >
@@ -786,7 +842,6 @@ export function Home({
   const handleMeasurementClearFromBottomSheet = async () => {
     if (openedEntry instanceof ScheduledMeasurementInfo) {
       if (openedEntry.measurementRecordId) {
-        console.log("test");
         await dbDeleteScheduledMeasurementRecord(
           db,
           openedEntry.measurementRecordId,
@@ -921,7 +976,6 @@ export function Home({
                   bottomBorder={idx !== measurements.length - 1}
                   loadUnscheduledRecords={loadUnscheduledMeasurementRecords}
                   isDisabled={isFuture}
-                  handleLongPress={handleEntryLongPress}
                 />
                 {idx < measurements.length - 1 && (
                   <View
