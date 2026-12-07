@@ -20,7 +20,10 @@ import { useSQLiteContext } from "expo-sqlite";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import * as Sharing from "expo-sharing";
 import { useTranslation } from "react-i18next";
-import { ValueType } from "../../../models/AssessmentSchedule";
+import {
+  formatAssessmentValue,
+  ValueType,
+} from "../../../models/AssessmentSchedule";
 import HistoryTable, { TableData } from "./HistoryTable";
 import {
   deserializeDateOnly,
@@ -28,12 +31,7 @@ import {
   isLessDateOnly,
   serializeDateOnly,
 } from "../../../dateOnlyUtils";
-import {
-  castToStringArray,
-  getDisplayDirectoryName,
-  transpose2DArray,
-} from "../../utils";
-import { AssessmentValue } from "../../../models/Records";
+import { getDisplayDirectoryName, transpose2DArray } from "../../utils";
 import {
   ColumnConfig,
   ColumnType,
@@ -58,26 +56,6 @@ import { MenuModal } from "./MenuModal";
 import { generateCSV } from "./exportUtils";
 import { ColumnVisibilityConfigurationDialog } from "./ColumnVisibilityConfigurationDialog";
 import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
-
-function formatAssessmentValue(
-  value: AssessmentValue,
-  type: ValueType,
-): string {
-  switch (type) {
-    case ValueType.Text:
-      return value.toString();
-    case ValueType.Numeric:
-      return value.toString();
-    case ValueType.Boolean:
-      return value ? "Yes" : "No";
-    case ValueType.SingleSelect:
-      return value.toString();
-    case ValueType.MultiSelect:
-      // uses no-break space U+00A0
-      const valueArray = castToStringArray(value);
-      return valueArray.length === 0 ? "" : " • " + valueArray.join("\n • ");
-  }
-}
 
 const getVisibleHeaders = (columnConfigs: Map<string, ColumnConfig>) => {
   const visibleHeaders = new Set<string>();

@@ -83,7 +83,7 @@ VSCodium doesn't have the proprietary Dev Containers VSCode extension. Instead, 
 1. Generate a new SSH key and copy the public key to the project directory.
 
    ```sh
-   ssh-keygen -t ed25519 -N "" -f ~/.ssh/expo-container && mkdir -p ssh && cp ~/.ssh/expo-container.pub ssh/
+   ssh-keygen -N "" -f ~/.ssh/expo-container && mkdir -p ssh && cp ~/.ssh/expo-container.pub ssh/
    ```
 
 2. Build and start the container with the SSH server.

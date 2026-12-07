@@ -26,6 +26,7 @@ import {
 } from "./services/notificationService";
 import { PortalProvider } from "@gorhom/portal";
 import { applyNavigationBarTheme } from "./navigation/utils";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -132,10 +133,13 @@ export function App() {
       onInit={migrateDbIfNeeded}
     >
       <SafeAreaProvider>
-        <PortalProvider>
-          <StatusBar barStyle={"auto"} />
-          <AppNavigation />
-        </PortalProvider>
+        <GestureHandlerRootView>
+          <PortalProvider>
+            <StatusBar barStyle={"auto"} />
+
+            <AppNavigation />
+          </PortalProvider>
+        </GestureHandlerRootView>
       </SafeAreaProvider>
     </SQLiteProvider>
   );

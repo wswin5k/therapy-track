@@ -30,6 +30,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useTranslation } from "react-i18next";
 import {
   BaseUnit,
+  Dosage,
   Medicine,
   MedicineSchedule,
 } from "../../models/MedicineSchedule";
@@ -46,7 +47,6 @@ import {
 } from "../../models/Records";
 import {
   Assessment,
-  ValueType,
   ValueDomain,
   AssessmentSchedule,
 } from "../../models/AssessmentSchedule";
@@ -59,19 +59,11 @@ import {
 import { getTodayDateOnly } from "../../dateOnlyUtils";
 import { FlickerView } from "../../components/FlickerView";
 import { DEFAULT_BORDER_RADIUS } from "../../commonStyles";
-
-class ScheduledDosageInfo {
-  constructor(
-    public medicineName: string,
-    public medicineBaseUnit: BaseUnit,
-    public amount: number,
-    public index: number,
-    public scheduleId: number,
-    public dosageRecordId: number | null = null,
-    public groupId: number | null,
-    public recordDate: Date | null = null,
-  ) {}
-}
+import {
+  ScheduledMeasurementBottomSheet,
+  ScheduledMeasurementInfo,
+} from "./Home/ScheduledMeasurementBottomSheet";
+import { preventAutoHideAsync } from "expo-splash-screen";
 
 class UnscheduledDosageInfo {
   constructor(
@@ -83,7 +75,7 @@ class UnscheduledDosageInfo {
   ) {}
 }
 
-class UnscheduledMeasurementInfo {
+export class UnscheduledMeasurementInfo {
   constructor(
     public assessmentName: string,
     public value: AssessmentValue,
@@ -92,16 +84,16 @@ class UnscheduledMeasurementInfo {
   ) {}
 }
 
-class ScheduledMeasurementInfo {
+export class ScheduledDosageInfo {
   constructor(
-    public assessmentName: string,
-    public assessmentType: ValueType,
-    public value: AssessmentValue | null,
-    public valueDomain: ValueDomain,
+    public medicineName: string,
+    public medicineBaseUnit: BaseUnit,
+    public amount: number,
     public index: number,
-    public assessmentScheduleId: number,
-    public measurementRecordId: number | null,
+    public scheduleId: number,
+    public dosageRecordId: number | null = null,
     public groupId: number | null,
+    public recordDate: Date | null = null,
   ) {}
 }
 
@@ -217,21 +209,17 @@ function UnscheduledMeasurement({
   measurement,
   loadUnscheduledRecords,
   isDisabled,
+  handleLongPress,
 }: {
   measurement: UnscheduledMeasurementInfo;
   bottomBorder: boolean;
   loadUnscheduledRecords: () => void;
   isDisabled: boolean;
+  handleLongPress: (measurement: UnscheduledMeasurementInfo) => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const db = useSQLiteContext();
-
-  const [optionsOpened, setOptionsOpened] = React.useState<boolean>(false);
-
-  const handleOptionsToggle = () => {
-    setOptionsOpened(!optionsOpened);
-  };
 
   const handleDelete = async () => {
     await dbDeleteUnscheduledMeasurementRecord(
@@ -241,59 +229,16 @@ function UnscheduledMeasurement({
     loadUnscheduledRecords();
   };
 
-  const renderOptions = () => (
-    <TouchableOpacity
-      style={[styles.optionsOverlay, { zIndex: 1, position: "absolute" }]}
-      onPress={handleOptionsToggle}
-    >
-      <TouchableOpacity
-        style={[styles.optionsButton, { backgroundColor: theme.colors.error }]}
-        onPress={handleDelete}
-      >
-        <Text
-          style={[
-            styles.optionsButtonText,
-            { color: theme.colors.textOnPrimary },
-          ]}
-        >
-          {t("Delete")}
-        </Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={[
-          styles.optionsButton,
-          { backgroundColor: theme.colors.primary },
-        ]}
-        onPress={handleOptionsToggle}
-      >
-        <Text
-          style={[
-            styles.optionsButtonText,
-            { color: theme.colors.textOnPrimary },
-          ]}
-        >
-          {t("Cancel")}
-        </Text>
-      </TouchableOpacity>
-    </TouchableOpacity>
-  );
-
   return (
     <View>
-      {optionsOpened && renderOptions()}
       <TouchableOpacity
         key={measurement.measurementRecordId}
-        style={[
-          styles.scheduleItem,
-          {
-            filter: optionsOpened ? "blur(4px), opacity(50%)" : "",
-          },
-        ]}
+        style={[styles.scheduleItem]}
         onLongPress={(e) => {
           if (isDisabled) {
             e.stopPropagation();
           } else {
-            handleOptionsToggle();
+            handleLongPress(measurement);
           }
         }}
       >
@@ -319,12 +264,14 @@ function ScheduledDosage({
   dosage,
   isDone,
   handleClick,
+  handleLongPress,
   isDisabled,
 }: {
   dosage: ScheduledDosageInfo;
   isDone: boolean;
   bottomBorder: boolean;
   handleClick: (dosage: ScheduledDosageInfo) => void;
+  handleLongPress: (dosage: ScheduledDosageInfo) => void;
   isDisabled: boolean;
 }) {
   const { t } = useTranslation();
@@ -338,6 +285,13 @@ function ScheduledDosage({
           e.stopPropagation();
         } else {
           handleClick(dosage);
+        }
+      }}
+      onLongPress={(e) => {
+        if (isDisabled) {
+          e.stopPropagation();
+        } else {
+          handleLongPress(dosage);
         }
       }}
     >
@@ -380,12 +334,15 @@ function ScheduledMeasurement({
   measurement,
   isDone,
   handleClick,
+  handleLongPress,
   isDisabled,
 }: {
   measurement: ScheduledMeasurementInfo;
   isDone: boolean;
   bottomBorder: boolean;
   handleClick: (measurement: ScheduledMeasurementInfo) => void;
+  handleLongPress: (measurement: ScheduledMeasurementInfo) => void;
+
   isDisabled: boolean;
 }) {
   const theme = useTheme();
@@ -398,6 +355,13 @@ function ScheduledMeasurement({
           e.stopPropagation();
         } else {
           handleClick(measurement);
+        }
+      }}
+      onLongPress={(e) => {
+        if (isDisabled) {
+          e.stopPropagation();
+        } else {
+          handleLongPress(measurement);
         }
       }}
     >
@@ -430,6 +394,12 @@ function ScheduledMeasurement({
     </TouchableOpacity>
   );
 }
+
+type EntryInfo =
+  | ScheduledDosageInfo
+  | UnscheduledDosageInfo
+  | ScheduledMeasurementInfo
+  | UnscheduledMeasurementInfo;
 
 export function Home({
   date,
@@ -474,6 +444,8 @@ export function Home({
 
   const scrollViewRef = React.useRef<React.ComponentRef<ScrollView>>(null);
   const groupIdToPositionRef = React.useRef<Map<number, number>>(new Map());
+
+  const [openedEntry, setOpenedEntry] = React.useState<EntryInfo | null>(null);
 
   const loadGroups = React.useCallback(async () => {
     const groups = await dbGetGroups(db);
@@ -618,6 +590,7 @@ export function Home({
             s.dbId,
             measurementRecordId,
             groupId,
+            measurementRecord ? measurementRecord.recordDatetime : null,
           ),
         );
         newIsEmpty = false;
@@ -774,6 +747,10 @@ export function Home({
     }
   };
 
+  const handleEntryLongPress = (entryInfo: EntryInfo) => {
+    setOpenedEntry(entryInfo);
+  };
+
   const handleMeasurementClick = (measurement: ScheduledMeasurementInfo) => {
     setClickedScheduledMeasurement(measurement);
   };
@@ -817,6 +794,20 @@ export function Home({
     await loadScheduledMeasurements();
   };
 
+  const handleMeasurementClearFromBottomSheet = async () => {
+    if (openedEntry instanceof ScheduledMeasurementInfo) {
+      if (openedEntry.measurementRecordId) {
+        console.log("test");
+        await dbDeleteScheduledMeasurementRecord(
+          db,
+          openedEntry.measurementRecordId,
+        );
+        setOpenedEntry({ ...openedEntry, measurementRecordId: null });
+      }
+    }
+    await loadScheduledMeasurements();
+  };
+
   const getScheduledDosages = (groupId?: number) =>
     scheduledDosages.get(groupId ?? null);
   const getScheduledMeasurements = (groupId?: number) =>
@@ -841,6 +832,7 @@ export function Home({
                   isDone={di.dosageRecordId !== null}
                   bottomBorder={idx !== dosages.length - 1}
                   handleClick={handleDosageClick}
+                  handleLongPress={handleEntryLongPress}
                   isDisabled={isFuture}
                 />
                 {idx < dosages.length - 1 && (
@@ -869,6 +861,7 @@ export function Home({
                   isDone={mi.value !== null}
                   bottomBorder={idx !== measurements.length - 1}
                   handleClick={handleMeasurementClick}
+                  handleLongPress={handleEntryLongPress}
                   isDisabled={isFuture}
                 />
                 {idx < measurements.length - 1 && (
@@ -939,6 +932,7 @@ export function Home({
                   bottomBorder={idx !== measurements.length - 1}
                   loadUnscheduledRecords={loadUnscheduledMeasurementRecords}
                   isDisabled={isFuture}
+                  handleLongPress={handleEntryLongPress}
                 />
                 {idx < measurements.length - 1 && (
                   <View
@@ -964,8 +958,28 @@ export function Home({
     </View>
   );
 
+  const handleBottomSheetClose = () => {
+    setOpenedEntry(null);
+  };
+
+  const renderBottomSheet = () => {
+    if (openedEntry instanceof ScheduledMeasurementInfo) {
+      return (
+        <ScheduledMeasurementBottomSheet
+          measurement={openedEntry}
+          onValueChange={()=>setClickedScheduledMeasurement(openedEntry)}
+          onValueClear={handleMeasurementClearFromBottomSheet}
+          onClose={handleBottomSheetClose}
+        />
+      );
+    }
+    return "";
+  };
+
   return (
     <>
+      {renderBottomSheet()}
+
       {clickedScheduledMeasurement && (
         <AssessmentInputDialog
           title={clickedScheduledMeasurement.assessmentName}
@@ -1030,7 +1044,7 @@ export function Home({
           >
             {!areGroupsEmpty && showUngroupedLabel && (
               <Text style={[styles.headerLabel, { color: theme.colors.text }]}>
-                Ungrouped
+                {t("Ungrouped")}
               </Text>
             )}
             {renderScheduled()}
