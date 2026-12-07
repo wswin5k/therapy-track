@@ -1,17 +1,6 @@
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-} from "react-native";
+import { TouchableOpacity, View, Text, ScrollView } from "react-native";
 import { BottomSheetModal } from "../../../components/BottomSheetModal";
-import {
-  bsStyles,
-  DEFAULT_BORDER_RADIUS,
-  PRESSABLE_HEIGHT,
-  PRESSABLE_PADDING_HORIZONTAL,
-} from "../../../commonStyles";
+import { bsStyles } from "../../../commonStyles";
 import { useTranslation } from "react-i18next";
 import { AssessmentValue } from "../../../models/Records";
 import {
