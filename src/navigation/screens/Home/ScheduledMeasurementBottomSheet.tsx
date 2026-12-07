@@ -25,15 +25,19 @@ import { useTheme } from "@react-navigation/native";
 
 function formatDatetime(datetime: Date | null, language: string | undefined) {
   if (datetime) {
-    return new Intl.DateTimeFormat(language, {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: !uses24HourClock(),
-    }).format(datetime) + " on " + new Intl.DateTimeFormat(language, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }).format(datetime);
+    return (
+      new Intl.DateTimeFormat(language, {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: !uses24HourClock(),
+      }).format(datetime) +
+      " on " +
+      new Intl.DateTimeFormat(language, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(datetime)
+    );
   }
   return "...";
 }

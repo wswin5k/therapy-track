@@ -30,7 +30,6 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useTranslation } from "react-i18next";
 import {
   BaseUnit,
-  Dosage,
   Medicine,
   MedicineSchedule,
 } from "../../models/MedicineSchedule";
@@ -63,7 +62,6 @@ import {
   ScheduledMeasurementBottomSheet,
   ScheduledMeasurementInfo,
 } from "./Home/ScheduledMeasurementBottomSheet";
-import { preventAutoHideAsync } from "expo-splash-screen";
 
 class UnscheduledDosageInfo {
   constructor(
@@ -217,17 +215,8 @@ function UnscheduledMeasurement({
   isDisabled: boolean;
   handleLongPress: (measurement: UnscheduledMeasurementInfo) => void;
 }) {
-  const { t } = useTranslation();
   const theme = useTheme();
   const db = useSQLiteContext();
-
-  const handleDelete = async () => {
-    await dbDeleteUnscheduledMeasurementRecord(
-      db,
-      measurement.measurementRecordId,
-    );
-    loadUnscheduledRecords();
-  };
 
   return (
     <View>
@@ -967,7 +956,7 @@ export function Home({
       return (
         <ScheduledMeasurementBottomSheet
           measurement={openedEntry}
-          onValueChange={()=>setClickedScheduledMeasurement(openedEntry)}
+          onValueChange={() => setClickedScheduledMeasurement(openedEntry)}
           onValueClear={handleMeasurementClearFromBottomSheet}
           onClose={handleBottomSheetClose}
         />

@@ -30,7 +30,6 @@ import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Lucide from "@react-native-vector-icons/lucide/static";
 import { NOTIFICATION_FLICKER_TIMEOUT } from "../../components/FlickerView";
-import { PortalHost } from "@gorhom/portal";
 
 const INIITIAL_INDEX = 10_000;
 const TOTAL_ITEMS = 20_000;
@@ -265,7 +264,6 @@ export function HomeSwipeable() {
         removeClippedSubviews={true}
       />
       <FloatingActionButton actions={fabActions} />
-      <PortalHost name="HomeSafeArea" />
     </DefaultMainContainer>
   );
 }
