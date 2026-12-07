@@ -240,3 +240,106 @@ export const lStyles = StyleSheet.create({
     opacity: 0.5,
   },
 });
+
+// bottom sheet styles
+
+const BOTTOM_SHEET_BORDER_RADIUS = 20;
+
+export const bsStyles = StyleSheet.create({
+  modalContainer: {
+    position: "absolute",
+    minHeight: "40%",
+    maxHeight: "80%",
+    borderLeftWidth: 2,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    borderTopLeftRadius: BOTTOM_SHEET_BORDER_RADIUS,
+    borderTopRightRadius: BOTTOM_SHEET_BORDER_RADIUS,
+    overflow: "hidden",
+  },
+  mainContainer: {
+    flex: 1,
+  },
+  titleContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    height: PRESSABLE_HEIGHT,
+    paddingHorizontal: 22,
+  },
+  titleText: {
+    fontSize: 17,
+    fontWeight: 400,
+  },
+  titleCloseButtonText: {
+    fontSize: 18,
+    fontWeight: "300",
+  },
+  contentContainer: {
+    flex: 1,
+    padding: 22,
+    height: "100%",
+    flexDirection: "column",
+  },
+  labelText: {
+    fontSize: 17,
+    fontWeight: 500,
+  },
+  valueText: {
+    fontSize: 17,
+    fontWeight: 400,
+  },
+  rowModifyButtons: {
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    marginBottom: 20,
+    gap: 10,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 20,
+  },
+  rowValueLabel: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 0,
+  },
+  rowGoToButtons: {
+    flexDirection: "row",
+    marginTop: "auto",
+    justifyContent: "space-between",
+    width: "100%",
+  },
+  buttonModify: {
+    height: TERTIARY_PRESSABLE_HEIGHT,
+    borderRadius: DEFAULT_BORDER_RADIUS,
+    paddingHorizontal: PRESSABLE_PADDING_HORIZONTAL,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1.5,
+  },
+  buttonModifyIcon: {
+    fontSize: 20,
+    marginRight: 6,
+  },
+  button: {
+    height: SECONDARY_PRESSABLE_HEIGHT,
+    borderRadius: DEFAULT_BORDER_RADIUS,
+    paddingHorizontal: PRESSABLE_PADDING_HORIZONTAL,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: 500,
+  },
+  rowAssessmentValue: {
+    flexDirection: "row",
+    justifyContent: "center",
+    width: "100%",
+    marginBottom: 20,
+  },
+});

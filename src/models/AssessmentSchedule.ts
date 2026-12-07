@@ -1,4 +1,6 @@
+import { castToStringArray } from "../navigation/utils";
 import { Frequency } from "./Frequency";
+import { AssessmentValue } from "./Records";
 
 export enum ValueType {
   Numeric = "Numeric",
@@ -66,4 +68,27 @@ export class AssessmentSchedule {
     public createdAt: Date,
     public dbId: number,
   ) {}
+}
+
+export function formatAssessmentValue(
+  value: AssessmentValue | null,
+  type: ValueType,
+): string {
+  if (value === null) {
+    return "...";
+  }
+  switch (type) {
+    case ValueType.Text:
+      return value.toString();
+    case ValueType.Numeric:
+      return value.toString();
+    case ValueType.Boolean:
+      return value ? "Yes" : "No";
+    case ValueType.SingleSelect:
+      return value.toString();
+    case ValueType.MultiSelect:
+      // uses no-break space U+00A0
+      const valueArray = castToStringArray(value);
+      return valueArray.length === 0 ? "" : " • " + valueArray.join("\n • ");
+  }
 }
