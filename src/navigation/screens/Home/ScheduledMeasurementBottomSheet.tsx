@@ -82,7 +82,7 @@ export function ScheduledMeasurementBottomSheet({
         ]}
       >
         <ScrollView style={[bsStyles.contentContainer]}>
-          <View style={styles.row}>
+          <View style={bsStyles.row}>
             <Text style={[bsStyles.labelText, { color: theme.colors.text }]}>
               {t("Assessment")}
             </Text>
@@ -180,7 +180,7 @@ export function ScheduledMeasurementBottomSheet({
             </Text>
           </View>
 
-          <View style={styles.row}>
+          <View style={bsStyles.row}>
             <Text style={[bsStyles.labelText, { color: theme.colors.text }]}>
               {t("Recorded")}
             </Text>
@@ -191,7 +191,7 @@ export function ScheduledMeasurementBottomSheet({
               )}
             </Text>
           </View>
-          <View style={styles.rowGoToButtons}>
+          <View style={bsStyles.rowGoToButtons}>
             <TouchableOpacity
               style={[
                 bsStyles.button,
@@ -228,26 +228,3 @@ export function ScheduledMeasurementBottomSheet({
     </BottomSheetModal>
   );
 }
-
-const styles = StyleSheet.create({
-  defaultPressableStyle: {
-    height: PRESSABLE_HEIGHT,
-    borderWidth: 1,
-    borderRadius: DEFAULT_BORDER_RADIUS,
-    paddingHorizontal: PRESSABLE_PADDING_HORIZONTAL,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 20,
-  },
-  rowGoToButtons: {
-    flexDirection: "row",
-    marginTop: "auto",
-    justifyContent: "space-between",
-    width: "100%",
-  },
-});

@@ -295,10 +295,21 @@ export const bsStyles = StyleSheet.create({
     marginBottom: 20,
     gap: 10,
   },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 20,
+  },
   rowValueLabel: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 0,
+  },
+  rowGoToButtons: {
+    flexDirection: "row",
+    marginTop: "auto",
+    justifyContent: "space-between",
+    width: "100%",
   },
   buttonModify: {
     height: TERTIARY_PRESSABLE_HEIGHT,
