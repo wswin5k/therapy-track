@@ -95,9 +95,6 @@ export function AssessmentInputDialog({
 }
 
 const styles = StyleSheet.create({
-  marginContainer: {
-    height: 0,
-  },
   contentContainer: {
     width: "90%",
     alignSelf: "center",

@@ -25,6 +25,8 @@ import { Gauge, Metric } from "../../models/Gauge";
 import { computeAllGaugesRecords } from "../../models/dbGaugeService";
 import { sortByCreatedAtDesc } from "../utils";
 import { dbMetricsGetAll } from "../../models/dbRecordsService";
+import { InformationDialog } from "../../components/InformationDialog";
+import Octicons from "@react-native-vector-icons/octicons/static";
 
 function GaugeListItem({
   gauge,
@@ -208,6 +210,8 @@ export function GaugesListScreen() {
     [optionsOpened],
   );
 
+  const [infoDialogOpen, setInfoDialogOpen] = React.useState<boolean>(false);
+
   const metrics = React.useRef<Map<string, Metric[]> | null>(null);
 
   const loadData = React.useCallback(async () => {
@@ -242,6 +246,23 @@ export function GaugesListScreen() {
       loadData();
     }, [loadData]),
   );
+
+  React.useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity
+          onPress={() => setInfoDialogOpen(true)}
+          style={styles.infoToggleButton}
+        >
+          <Octicons
+            name="info"
+            style={styles.infoToggleIcon}
+            color={theme.colors.textSecondary}
+          />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, theme.colors]);
 
   const handleAddGauge = () => {
     navigation.navigate("EditGaugeScreen", {
@@ -278,6 +299,23 @@ export function GaugesListScreen() {
 
   return (
     <DefaultMainContainer>
+      <InformationDialog
+        visible={infoDialogOpen}
+        title={t("What is a Gauge?")}
+        message={t(
+          `Gauges allow you to apply a selected aggregation to numeric or boolean records over a specified period.
+The displayed value doesn't include records from the current day.
+
+For example:
+• Percentage of days on which you exercised.
+• Average daily intake of a pain medication over the last week.
+`,
+        )}
+        closeText={t("Close")}
+        onClose={() => setInfoDialogOpen(false)}
+        style={styles.infoMessageContainer}
+      />
+
       <TouchableOpacity
         style={lStyles.overlay}
         activeOpacity={1}
@@ -322,6 +360,19 @@ export function GaugesListScreen() {
 }
 
 const styles = StyleSheet.create({
+  infoToggleButton: {
+    height: "100%",
+    width: 70,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 100,
+  },
+  infoToggleIcon: {
+    fontSize: 24,
+  },
+  infoMessageContainer: {
+    marginHorizontal: 18,
+  },
   itemContent: {
     flex: 1,
     flexDirection: "row",

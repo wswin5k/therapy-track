@@ -66,6 +66,5 @@ const styles = StyleSheet.create({
     fontSize: 17,
     textAlign: "left",
     lineHeight: 21,
-    marginBottom: 10,
   },
 });
