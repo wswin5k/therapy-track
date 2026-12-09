@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, StyleProp, ViewStyle } from "react-native";
 import { useTheme } from "@react-navigation/native";
 import { ButtonConfiguration, Dialog } from "./Dialog";
 
@@ -8,6 +8,7 @@ interface InformationDialogProps {
   message: string;
   closeText: string;
   onClose: () => void;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function InformationDialog({
@@ -16,6 +17,7 @@ export function InformationDialog({
   message,
   closeText,
   onClose,
+  style,
 }: InformationDialogProps) {
   const theme = useTheme();
 
@@ -36,7 +38,7 @@ export function InformationDialog({
       onCancel={onClose}
       showCloseButton={false}
     >
-      <View style={styles.messageContainer}>
+      <View style={[styles.messageContainer, style]}>
         <Text style={[styles.message, { color: theme.colors.textSecondary }]}>
           {message}
         </Text>
@@ -55,6 +57,5 @@ const styles = StyleSheet.create({
     fontSize: 17,
     textAlign: "left",
     lineHeight: 21,
-    marginBottom: 10,
   },
 });
