@@ -14,6 +14,7 @@ declare global {
       dark: boolean;
       colors: {
         primary: string;
+        primary: string;
         background: string;
         card: string;
         text: string;

@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { DEFAULT_BORDER_RADIUS } from "../../../commonStyles";
 import { ButtonConfiguration, Dialog } from "../../../components/Dialog";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
-import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
+import { stripActiveIngredientSuffix } from "../../../models/MedicineSchedule";
 
 interface ColumnVisibilityConfigurationDialogProps {
   headersAll: string[];
@@ -35,7 +35,7 @@ export function ColumnVisibilityConfigurationDialog({
   const shortHeadersCount = React.useMemo(() => {
     const counts = new Map();
     [...headersAll].forEach((header) => {
-      const shortHeader = removeActiveIngredientSuffix(header);
+      const shortHeader = stripActiveIngredientSuffix(header);
       const count = counts.get(shortHeader) ?? 0;
       counts.set(shortHeader, count + 1);
     });
@@ -59,7 +59,7 @@ export function ColumnVisibilityConfigurationDialog({
   };
 
   const formatHeader = (header: string) => {
-    const shortHeader = removeActiveIngredientSuffix(header);
+    const shortHeader = stripActiveIngredientSuffix(header);
     return shortHeadersCount.get(shortHeader) > 1 ? header : shortHeader;
   };
 

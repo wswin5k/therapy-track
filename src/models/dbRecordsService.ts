@@ -38,64 +38,66 @@ import {
   weightUnitToGramsMultiplier,
 } from "./MedicineSchedule";
 import { ColumnType } from "./Settings";
+import { sortByLabel } from "../navigation/utils";
 
-export async function dbColumnsGetAll(db: SQLiteDatabase): Promise<Metric[]> {
-  const medicines = await dbGetMedicines(db);
-  const columns = new Map();
-  medicines.forEach((m) => {
-    const baseUnitLabel = baseUnitFormDesignation(m.baseUnit);
-    columns.set(
-      m.getLabel(),
-      new Metric(m.getLabel(), SourceType.Medicine, [m.dbId]),
-    );
-    m.activeIngredients.forEach((ai) => {
-      const label = ai.getLabel(baseUnitLabel);
-      const column = columns.get(label);
-      if (column) {
-        column.sourceIds.push(label);
-      } else {
-        columns.set(
-          label,
-          new Metric(label, SourceType.ActiveIngredientWithForm, [m.dbId]),
-        );
-      }
+export async function dbMetricsGetAll(
+  db: SQLiteDatabase,
+): Promise<Map<string, Metric[]>> {
+  // reuse of get records functions to make use of complicated logic
+  // of unique active ingredients and conditional adding groups to assessments
+  const metrics: Map<string, Metric[]> = new Map();
 
-      const labelShort = ai.getLabelWithoutUnit();
-      const columnShort = columns.get(labelShort);
-      if (columnShort) {
-        columnShort.sourceIds.push(m.dbId);
-      } else {
-        columns.set(
-          label,
-          new Metric(label, SourceType.ActiveIngredientWithoutForm, [m.dbId]),
-        );
-      }
-    });
-  });
+  const assessmentMetrics: Metric[] = [];
+  const {
+    labelToColumnConfig: assessmentColumnConfigs,
+    labelToValueType: assessmentLabelToValueType,
+  } = await getAssessmentRecords(db);
 
-  const assessments = dbGetAssessments(db);
-  (await assessments).forEach((a) => {
-    const label = a.getLabel();
-    if (a.type === ValueType.Numeric) {
-      columns.set(
-        label,
-        new Metric(label, SourceType.AssessmentNumeric, [a.dbId]),
+  assessmentColumnConfigs.forEach((cc, label) => {
+    const valueType = assessmentLabelToValueType.get(label);
+    if (valueType === ValueType.Numeric) {
+      assessmentMetrics.push(
+        new Metric(label, SourceType.AssessmentNumeric, cc.sourceIds),
       );
-    } else if (a.type === ValueType.Boolean) {
-      columns.set(
-        label,
-        new Metric(label, SourceType.AssessmentBoolean, [a.dbId]),
+    } else if (valueType === ValueType.Boolean) {
+      assessmentMetrics.push(
+        new Metric(label, SourceType.AssessmentBoolean, cc.sourceIds),
       );
     }
   });
+  sortByLabel(assessmentMetrics);
+  metrics.set("Assessments", assessmentMetrics);
 
-  return Array.from(columns.values());
+  const { labelToColumnConfig: medicineColumnConfig } =
+    await getMedicineRecords(db);
+
+  const activeIngredientMetrics: Metric[] = [];
+  const medicineMetrics: Metric[] = [];
+
+  medicineColumnConfig.forEach((cc, label) => {
+    if (cc.type === ColumnType.ActiveIngredient) {
+      activeIngredientMetrics.push(
+        new Metric(label, SourceType.ActiveIngredient, cc.sourceIds),
+      );
+    } else if (cc.type === ColumnType.Medicine) {
+      medicineMetrics.push(
+        new Metric(label, SourceType.Medicine, cc.sourceIds),
+      );
+    }
+  });
+  sortByLabel(medicineMetrics);
+  sortByLabel(activeIngredientMetrics);
+  metrics.set("Active Ingredients", activeIngredientMetrics);
+  metrics.set("Medicines", medicineMetrics);
+
+  return metrics;
 }
 
 export class NewColumnConfig {
   constructor(
     public type: ColumnType,
     public sourceCreatedAt: Date,
+    public sourceIds: number[],
   ) {}
 }
 
@@ -157,7 +159,9 @@ export async function getAssessmentRecords(
 
     newColumnConfigs.set(
       label,
-      new NewColumnConfig(ColumnType.Assessment, assessment.createdAt),
+      new NewColumnConfig(ColumnType.Assessment, assessment.createdAt, [
+        assessment.dbId,
+      ]),
     );
 
     const dateStr = serializeDateOnly(record.date);
@@ -331,22 +335,34 @@ export async function getMedicineRecords(
       }
 
       const ccFullHeader = newColumnConfigs.get(fullLabel);
-      if (!ccFullHeader || ccFullHeader.sourceCreatedAt > medicine.createdAt) {
+      if (ccFullHeader) {
+        if (ccFullHeader.sourceCreatedAt > medicine.createdAt) {
+          ccFullHeader.sourceCreatedAt = medicine.createdAt;
+        }
+        ccFullHeader.sourceIds.push(medicine.dbId);
+      } else {
         newColumnConfigs.set(
           fullLabel,
-          new NewColumnConfig(ColumnType.ActiveIngredient, medicine.createdAt),
+          new NewColumnConfig(ColumnType.ActiveIngredient, medicine.createdAt, [
+            medicine.dbId,
+          ]),
         );
       }
       const ccShortHeader = newColumnConfigs.get(shortLabel);
-      if (
-        !ccShortHeader ||
-        ccShortHeader.sourceCreatedAt > medicine.createdAt
-      ) {
+      if (ccShortHeader) {
+        if (ccShortHeader.sourceCreatedAt > medicine.createdAt) {
+          ccShortHeader.sourceCreatedAt = medicine.createdAt;
+        }
+        ccShortHeader.sourceIds.push(medicine.dbId);
+      } else {
         newColumnConfigs.set(
           shortLabel,
-          new NewColumnConfig(ColumnType.ActiveIngredient, medicine.createdAt),
+          new NewColumnConfig(ColumnType.ActiveIngredient, medicine.createdAt, [
+            medicine.dbId,
+          ]),
         );
       }
+
       updateHeaderCounter(
         fullLabelToShortLabel,
         shortLabelCounts,
@@ -368,7 +384,9 @@ export async function getMedicineRecords(
 
     newColumnConfigs.set(
       label,
-      new NewColumnConfig(ColumnType.Medicine, medicine.createdAt),
+      new NewColumnConfig(ColumnType.Medicine, medicine.createdAt, [
+        medicine.dbId,
+      ]),
     );
 
     let amountTotal = dailyRow.get(label) || 0;

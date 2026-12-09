@@ -20,16 +20,16 @@ import {
   eStyles,
 } from "../commonStyles";
 import { PortalModal } from "./PortalModal";
+import { mixColors } from "../navigation/utils";
 
 interface ModalPickerProps<T> {
-  values: T[];
+  values: T[] | Map<string, T[]>;
   onValueChange: (value: T) => void;
   getLabel: (value: T) => string | null;
   getPressableLabel?: (value: T | null) => string | null;
   selectedValue: T | null;
   placeholder?: string;
   pressableStyle?: StyleProp<ViewStyle>;
-  showTitle?: boolean;
   error?: boolean;
   disabled?: boolean;
   disabledMessage?: string;
@@ -43,7 +43,6 @@ export function ModalPicker<T>({
   selectedValue = null,
   placeholder = "Select an option",
   pressableStyle,
-  showTitle = false,
   error = false,
   disabled = false,
   disabledMessage = undefined,
@@ -94,30 +93,77 @@ export function ModalPicker<T>({
 
   const pressableLabel = getPressableLabelSafe(selectedValue);
 
-  const renderTitle = () => {
+  const renderHeader = (header: string, key: number) => {
     return (
       <View
+        key={key}
         style={[
-          styles.listItem,
+          styles.sublistHeader,
           {
             borderBottomColor: theme.colors.border,
-            backgroundColor: theme.colors.card,
+            backgroundColor: mixColors(
+              theme.colors.surface,
+              theme.colors.primary,
+              0.4,
+            ),
           },
         ]}
       >
-        <Text style={[eStyles.pressableText, { color: theme.colors.text }]}>
-          {placeholder}
+        <Text
+          style={[
+            styles.sublistHeaderText,
+            { color: theme.colors.textOnPrimary },
+          ]}
+        >
+          {header}
         </Text>
+      </View>
+    );
+  };
+
+  const renderItem = (value: T, index: number, isLast: boolean) => {
+    const isSelected = value === selectedValue;
+    return (
+      <View key={index}>
         <TouchableOpacity
-          onPress={handleModalClose}
-          style={styles.titleCloseButton}
+          onPress={() => handleSelect(value)}
+          style={[
+            styles.listItem,
+            {
+              borderBottomColor: theme.colors.border,
+            },
+            isSelected && {
+              backgroundColor: theme.colors.primary + "20",
+            },
+          ]}
         >
           <Text
-            style={[styles.titleCloseButtonText, { color: theme.colors.text }]}
+            numberOfLines={1}
+            style={[
+              eStyles.pressableText,
+              {
+                color: isSelected ? theme.colors.text : theme.colors.text,
+              },
+              isSelected && styles.selectedItemText,
+            ]}
           >
-            ✕
+            {getLabelSafe(value)}
           </Text>
+          {isSelected && (
+            <Ionicons
+              style={[styles.checkmark, { color: theme.colors.primary }]}
+              name="checkmark-sharp"
+            ></Ionicons>
+          )}
         </TouchableOpacity>
+        {!isLast && (
+          <View
+            style={[
+              styles.separtorLine,
+              { backgroundColor: theme.colors.border },
+            ]}
+          ></View>
+        )}
       </View>
     );
   };
@@ -171,68 +217,30 @@ export function ModalPicker<T>({
           style={[
             styles.listContent,
             {
-              backgroundColor: theme.colors.card,
+              backgroundColor: theme.colors.surface,
               borderColor: theme.colors.border,
             },
           ]}
           onStartShouldSetResponder={() => true}
         >
-          {showTitle && renderTitle()}
           <ScrollView
             showsVerticalScrollIndicator={true}
             persistentScrollbar={true}
           >
-            {values.map((value, index) => {
-              const isSelected = value === selectedValue;
-              return (
-                <View key={index}>
-                  <TouchableOpacity
-                    onPress={() => handleSelect(value)}
-                    style={[
-                      styles.listItem,
-                      {
-                        borderBottomColor: theme.colors.border,
-                      },
-                      isSelected && {
-                        backgroundColor: theme.colors.primary + "20",
-                      },
-                    ]}
-                  >
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        eStyles.pressableText,
-                        {
-                          color: isSelected
-                            ? theme.colors.text
-                            : theme.colors.text,
-                        },
-                        isSelected && styles.selectedItemText,
-                      ]}
-                    >
-                      {getLabelSafe(value)}
-                    </Text>
-                    {isSelected && (
-                      <Ionicons
-                        style={[
-                          styles.checkmark,
-                          { color: theme.colors.primary },
-                        ]}
-                        name="checkmark-sharp"
-                      ></Ionicons>
-                    )}
-                  </TouchableOpacity>
-                  {index < values.length - 1 && (
-                    <View
-                      style={[
-                        styles.separtorLine,
-                        { backgroundColor: theme.colors.border },
-                      ]}
-                    ></View>
-                  )}
-                </View>
-              );
-            })}
+            {Array.isArray(values)
+              ? values.map((value, index) =>
+                  renderItem(value, index, index === values.length - 1),
+                )
+              : [...values].map(([header, sublist], sublistIdx) => [
+                  renderHeader(header, sublistIdx),
+                  ...sublist.map((value, index) =>
+                    renderItem(
+                      value,
+                      sublistIdx * 10000 + index + 1,
+                      index === sublist.length - 1,
+                    ),
+                  ),
+                ])}
           </ScrollView>
         </View>
       </PortalModal>
@@ -258,19 +266,24 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginLeft: 8,
   },
-  titleCloseButton: {
-    padding: 4,
-  },
-  titleCloseButtonText: {
-    fontSize: 24,
-    fontWeight: "300",
-  },
   listContent: {
     borderRadius: DEFAULT_BORDER_RADIUS,
     borderWidth: 2,
     maxHeight: "70%",
     maxWidth: "85%",
     width: 400,
+    overflow: "hidden",
+  },
+  sublistHeader: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    height: PRESSABLE_HEIGHT,
+    paddingHorizontal: 20,
+  },
+  sublistHeaderText: {
+    fontSize: 18,
+    fontWeight: "500",
   },
   listItem: {
     flexDirection: "row",
@@ -280,7 +293,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   selectedItemText: {
-    fontWeight: "600",
+    fontWeight: "500",
   },
   checkmark: {
     fontSize: 24,

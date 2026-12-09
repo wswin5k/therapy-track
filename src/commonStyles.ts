@@ -7,6 +7,7 @@ export const PRESSABLE_PADDING_HORIZONTAL: number = 12;
 export const PRESSABLE_HEIGHT: number = 54;
 export const SECONDARY_PRESSABLE_HEIGHT: number = 50;
 export const TERTIARY_PRESSABLE_HEIGHT: number = 46;
+export const DEFAULT_PRESSABLE_WIDTH: number = 150;
 
 //styles for edit screens
 export const eStyles = StyleSheet.create({

@@ -62,7 +62,7 @@ export function maxWeightUnit(
 
 const ACTIVE_INGREDIENT_SUFFIX = " – active ingredient";
 
-export function removeActiveIngredientSuffix(label: string): string {
+export function stripActiveIngredientSuffix(label: string): string {
   return label.endsWith(ACTIVE_INGREDIENT_SUFFIX)
     ? label.slice(0, -ACTIVE_INGREDIENT_SUFFIX.length)
     : label;

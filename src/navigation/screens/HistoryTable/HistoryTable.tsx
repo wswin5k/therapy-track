@@ -27,7 +27,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ColumnMenuModal } from "./ColumnMenuModal";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { scheduleOnUI } from "react-native-worklets";
-import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
+import { stripActiveIngredientSuffix } from "../../../models/MedicineSchedule";
 import PaginationControl, {
   PAGINATION_CONTROL_HEIGHT,
 } from "./PaginationControl";
@@ -889,7 +889,7 @@ export default function HistoryTable({
                   handleHiddenColumnHeaderLayout(columnIndex, width);
                 }}
               >
-                {removeActiveIngredientSuffix(header)}
+                {stripActiveIngredientSuffix(header)}
               </Text>
               {unit && (
                 <Text
@@ -1081,7 +1081,7 @@ export default function HistoryTable({
                             { color: theme.colors.textOnPrimary },
                           ]}
                         >
-                          {removeActiveIngredientSuffix(header)}
+                          {stripActiveIngredientSuffix(header)}
                         </Text>
                         {unit && (
                           <Text

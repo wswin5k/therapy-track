@@ -300,6 +300,7 @@ export type RootStackParamList = {
       lengthInDays: number;
       precision: number;
     };
+    metrics?: Map<string, Metric[]>;
   };
   EditCustomFrequencyScreen: undefined;
   EditRecordHistoryConfigurationScreen: undefined;
