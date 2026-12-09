@@ -46,7 +46,6 @@ const CustomLightTheme: ReactNavigation.Theme = {
   colors: {
     ...DefaultTheme.colors,
     primary: "#1a807a",
-    secondary: "#526c5a",
     background: "#F9F8F6",
     surface: "#F2F0EB",
     card: "#EFE9E3",
@@ -67,7 +66,6 @@ const CustomDarkTheme: ReactNavigation.Theme = {
   colors: {
     ...DarkTheme.colors,
     primary: "#1a807a",
-    secondary: "#526c5a",
     background: "#423F3C",
     surface: "#3B3839",
     card: "#33302E",

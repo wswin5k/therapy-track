@@ -28,15 +28,6 @@ export enum ColumnType {
   Assessment = 30,
 }
 
-// export function columnTypeToLabel(type: ColumnType) {
-//   const mapping = {
-//     Medicine: "Medicines",
-//     ActiveIngredient: "Active Ingredients",
-//     Assessment: "Assessment",
-//   };
-//   return mapping[type];
-// }
-
 export class ColumnConfig {
   constructor(
     public isShown: boolean,
