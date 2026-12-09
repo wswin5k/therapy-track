@@ -55,7 +55,7 @@ import {
 import { MenuModal } from "./MenuModal";
 import { generateCSV } from "./exportUtils";
 import { ColumnVisibilityConfigurationDialog } from "./ColumnVisibilityConfigurationDialog";
-import { removeActiveIngredientSuffix } from "../../../models/MedicineSchedule";
+import { stripActiveIngredientSuffix } from "../../../models/MedicineSchedule";
 
 const getVisibleHeaders = (columnConfigs: Map<string, ColumnConfig>) => {
   const visibleHeaders = new Set<string>();
@@ -465,7 +465,7 @@ export function HistoryTableScreen() {
     }
     const headerToUnit = tableDataAndVersion.tableData.headerToUnit;
     const headersWithUnits = headersAll.map((header) => {
-      const shortHeader = removeActiveIngredientSuffix(header);
+      const shortHeader = stripActiveIngredientSuffix(header);
       const unit = headerToUnit.get(header);
       return unit ? `${shortHeader} [${unit}]` : header;
     });

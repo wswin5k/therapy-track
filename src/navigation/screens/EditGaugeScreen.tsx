@@ -15,7 +15,11 @@ import {
 } from "@react-navigation/native";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { useSQLiteContext } from "expo-sqlite";
-import { eStyles, PRESSABLE_HEIGHT } from "../../commonStyles";
+import {
+  DEFAULT_PRESSABLE_WIDTH,
+  eStyles,
+  PRESSABLE_HEIGHT,
+} from "../../commonStyles";
 import { DropdownPicker } from "../../components/DropdownPicker";
 import {
   EmptyTreatment,
@@ -23,11 +27,12 @@ import {
   OperationBoolean,
   OperationNumber,
 } from "../../models/Gauge";
-import { dbColumnsGetAll } from "../../models/dbRecordsService";
+import { dbMetricsGetAll } from "../../models/dbRecordsService";
 import { Metric, SourceType } from "../../models/Gauge";
 import { ModalPicker } from "../../components/ModalPicker";
 import SmallNumberStepper from "../../components/SmallNumberStepper";
 import { dbInsertGauge, dbUpdateGauge } from "../../models/dbAccess";
+import { stripActiveIngredientSuffix } from "../../models/MedicineSchedule";
 
 function getEmptyTreatmentLabel(value: EmptyTreatment): string {
   switch (value) {
@@ -64,7 +69,9 @@ export function EditGaugeScreen() {
   const navigation = useNavigation();
   const theme = useTheme();
 
-  const [columns, setColumns] = React.useState<Metric[]>([]);
+  const [metrics, setMetrics] = React.useState<Map<string, Metric[]>>(
+    new Map(),
+  );
   const [operationsDomain, setOperationsDomain] = React.useState<
     OperationAny[]
   >(Object.values(OperationNumber));
@@ -81,44 +88,48 @@ export function EditGaugeScreen() {
   );
   const [precision, setPrecision] = React.useState<number>(2);
 
-  const loadData = React.useCallback(async () => {
-    const newColumns = await dbColumnsGetAll(db);
-    setColumns(newColumns);
+  const loadMetrics = React.useCallback(async () => {
+    const newMetrics = await dbMetricsGetAll(db);
+    setMetrics(newMetrics);
   }, [db]);
 
   useFocusEffect(
     React.useCallback(() => {
-      const gaugeInit = (
-        route.params as {
-          gauge?: {
-            dbId: number;
-            sourceColumn: Metric;
-            operation: OperationAny;
-            emptyTreatment: EmptyTreatment;
-            lengthInDays: number;
-            precision: number;
-          };
-        }
-      ).gauge;
+      const params = route.params as {
+        gauge?: {
+          dbId: number;
+          sourceColumn: Metric;
+          operation: OperationAny;
+          emptyTreatment: EmptyTreatment;
+          lengthInDays: number;
+          precision: number;
+        };
+        metrics?: Map<string, Metric[]>;
+      };
 
-      if (gaugeInit) {
-        setGaugeId(gaugeInit.dbId);
-        setColumn(gaugeInit.sourceColumn);
-        setOperation(gaugeInit.operation);
-        setLengthInDays(gaugeInit.lengthInDays);
-        setEmptyTreatment(gaugeInit.emptyTreatment);
-        setPrecision(gaugeInit.precision);
+      if (params.gauge) {
+        setGaugeId(params.gauge.dbId);
+        setColumn(params.gauge.sourceColumn);
+        setOperation(params.gauge.operation);
+        setLengthInDays(params.gauge.lengthInDays);
+        setEmptyTreatment(params.gauge.emptyTreatment);
+        setPrecision(params.gauge.precision);
         let newOperationsDomain: OperationAny[] =
           Object.values(OperationNumber);
         if (
-          gaugeInit.sourceColumn.sourceType === SourceType.AssessmentBoolean
+          params.gauge.sourceColumn.sourceType === SourceType.AssessmentBoolean
         ) {
           newOperationsDomain = Object.values(OperationBoolean);
         }
         setOperationsDomain(newOperationsDomain);
       }
-      loadData();
-    }, [loadData, route.params]),
+
+      if (params.metrics) {
+        setMetrics(params.metrics);
+      } else {
+        loadMetrics();
+      }
+    }, [loadMetrics, route.params]),
   );
 
   const validate = (): {
@@ -179,10 +190,10 @@ export function EditGaugeScreen() {
       >
         <View style={styles.rowContainer}>
           <ModalPicker
-            values={columns}
+            values={metrics}
             selectedValue={column}
             onValueChange={handleColumnChange}
-            getLabel={(c) => c.label}
+            getLabel={(c) => stripActiveIngredientSuffix(c.label)}
             pressableStyle={{
               borderColor: theme.colors.border,
               backgroundColor: theme.colors.surface,
@@ -288,18 +299,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 30,
   },
-
   numberStepperContainer: {
-    width: "45%",
-    height: PRESSABLE_HEIGHT,
-  },
-  switch: {
-    transform: [{ scaleX: 1.4 }, { scaleY: 1.4 }],
+    maxWidth: "45%",
+    width: DEFAULT_PRESSABLE_WIDTH,
     height: PRESSABLE_HEIGHT,
   },
   pickerContainer: {
     justifyContent: "center",
-    width: "45%",
+    maxWidth: "45%",
+    width: DEFAULT_PRESSABLE_WIDTH,
     overflow: "hidden",
   },
 });

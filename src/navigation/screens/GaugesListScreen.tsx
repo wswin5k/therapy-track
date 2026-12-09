@@ -21,9 +21,10 @@ import {
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { ConfirmationDialog } from "../../components/ConfirmationDialog";
 import { lStyles } from "../../commonStyles";
-import { Gauge } from "../../models/Gauge";
+import { Gauge, Metric } from "../../models/Gauge";
 import { computeAllGaugesRecords } from "../../models/dbGaugeService";
 import { sortByCreatedAtDesc } from "../utils";
+import { dbMetricsGetAll } from "../../models/dbRecordsService";
 
 function GaugeListItem({
   gauge,
@@ -207,8 +208,13 @@ export function GaugesListScreen() {
     [optionsOpened],
   );
 
+  const metrics = React.useRef<Map<string, Metric[]> | null>(null);
+
   const loadData = React.useCallback(async () => {
     await computeAllGaugesRecords(db);
+
+    const newMetrics = dbMetricsGetAll(db);
+    metrics.current = await newMetrics;
 
     const newGauges = await dbGetGauges(db);
     sortByCreatedAtDesc(newGauges);
@@ -238,7 +244,9 @@ export function GaugesListScreen() {
   );
 
   const handleAddGauge = () => {
-    navigation.navigate("EditGaugeScreen", {});
+    navigation.navigate("EditGaugeScreen", {
+      metrics: metrics.current ?? undefined,
+    });
   };
 
   const renderEmptyState = () => (

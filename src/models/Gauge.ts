@@ -44,8 +44,7 @@ export enum SourceType {
   AssessmentNumeric = "AssessmentNumeric",
   AssessmentBoolean = "AssessmentBoolean",
   Medicine = "Medicine",
-  ActiveIngredientWithForm = "ActiveIngredientWithForm",
-  ActiveIngredientWithoutForm = "ActiveIngredientWithoutForm",
+  ActiveIngredient = "ActiveIngredient",
 }
 
 export class Metric {
