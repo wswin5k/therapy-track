@@ -13,6 +13,14 @@ export function getTodayDateOnly(): Date {
   return today;
 }
 
+export function getYesterdayDateOnly(): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  return yesterday;
+}
+
 export function getShiftedDateOnly(date: Date, days: number): Date {
   const newDate = new Date(date);
   newDate.setDate(date.getDate() + days);

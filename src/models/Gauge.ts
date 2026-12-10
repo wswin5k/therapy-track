@@ -29,17 +29,6 @@ export enum EmptyTreatment {
   Omit = "Omit",
 }
 
-export class Gauge {
-  constructor(
-    public dbId: number,
-    public createdAt: Date,
-    public sourceColumn: Metric,
-    public operation: OperationNumber | OperationBoolean,
-    public emptyTreatment: EmptyTreatment,
-    public lengthInDays: number,
-    public precision: number,
-  ) {}
-}
 export enum SourceType {
   AssessmentNumeric = "AssessmentNumeric",
   AssessmentBoolean = "AssessmentBoolean",
@@ -50,7 +39,20 @@ export enum SourceType {
 export class Metric {
   constructor(
     public label: string,
+    public unit: string | null,
     public sourceType: SourceType,
     public sourceIds: number[],
+  ) {}
+}
+
+export class Gauge {
+  constructor(
+    public dbId: number,
+    public createdAt: Date,
+    public sourceColumn: Metric,
+    public operation: OperationAny,
+    public emptyTreatment: EmptyTreatment,
+    public lengthInDays: number,
+    public precision: number,
   ) {}
 }

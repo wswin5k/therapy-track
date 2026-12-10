@@ -307,7 +307,12 @@ function serializeColumn(value: Metric): string {
 
 function deserializeColumn(value: string): Metric {
   const obj = JSON.parse(value);
-  return new Metric(obj.label, obj.sourceType as SourceType, obj.sourceIds);
+  return new Metric(
+    obj.label,
+    obj.unit,
+    obj.sourceType as SourceType,
+    obj.sourceIds,
+  );
 }
 
 function getDateFilterClause(startDate?: Date, endDate?: Date): string {

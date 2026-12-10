@@ -51,37 +51,42 @@ export async function dbMetricsGetAll(
   const {
     labelToColumnConfig: assessmentColumnConfigs,
     labelToValueType: assessmentLabelToValueType,
+    labelToUnit: assessmentLabelToUnit,
   } = await getAssessmentRecords(db);
 
   assessmentColumnConfigs.forEach((cc, label) => {
     const valueType = assessmentLabelToValueType.get(label);
+    const unit = assessmentLabelToUnit.get(label) ?? null;
     if (valueType === ValueType.Numeric) {
       assessmentMetrics.push(
-        new Metric(label, SourceType.AssessmentNumeric, cc.sourceIds),
+        new Metric(label, unit, SourceType.AssessmentNumeric, cc.sourceIds),
       );
     } else if (valueType === ValueType.Boolean) {
       assessmentMetrics.push(
-        new Metric(label, SourceType.AssessmentBoolean, cc.sourceIds),
+        new Metric(label, unit, SourceType.AssessmentBoolean, cc.sourceIds),
       );
     }
   });
   sortByLabel(assessmentMetrics);
   metrics.set("Assessments", assessmentMetrics);
 
-  const { labelToColumnConfig: medicineColumnConfig } =
-    await getMedicineRecords(db);
+  const {
+    labelToColumnConfig: medicineColumnConfig,
+    labelToUnit: medicineLabelToUnit,
+  } = await getMedicineRecords(db);
 
   const activeIngredientMetrics: Metric[] = [];
   const medicineMetrics: Metric[] = [];
 
   medicineColumnConfig.forEach((cc, label) => {
+    const unit = medicineLabelToUnit.get(label) ?? null;
     if (cc.type === ColumnType.ActiveIngredient) {
       activeIngredientMetrics.push(
-        new Metric(label, SourceType.ActiveIngredient, cc.sourceIds),
+        new Metric(label, unit, SourceType.ActiveIngredient, cc.sourceIds),
       );
     } else if (cc.type === ColumnType.Medicine) {
       medicineMetrics.push(
-        new Metric(label, SourceType.Medicine, cc.sourceIds),
+        new Metric(label, unit, SourceType.Medicine, cc.sourceIds),
       );
     }
   });
