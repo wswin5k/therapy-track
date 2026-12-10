@@ -449,7 +449,6 @@ const styles = StyleSheet.create({
     fontSize: 36,
     paddingHorizontal: 2,
   },
-
   itemValueTextTwoRow: {
     fontSize: 36,
   },

@@ -115,7 +115,6 @@ export async function computeAllGaugesRecords(db: SQLiteDatabase) {
     const days = [];
     const startDay = deserializeDateOnly(daysPatchy[0]);
     const endDate = getYesterdayDateOnly();
-    console.log(endDate);
 
     for (
       let date = startDay;
