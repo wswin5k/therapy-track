@@ -88,7 +88,7 @@ export default function SmallNumberStepper({
 
   const handleChangeText = (v: string) => {
     const parsed = parseFloat(v);
-    if (isFinite(parsed) && !isNaN(parsed) && min < parsed && parsed < max) {
+    if (isFinite(parsed) && !isNaN(parsed)) {
       setCount(parsed);
       onChange(parsed);
     } else {

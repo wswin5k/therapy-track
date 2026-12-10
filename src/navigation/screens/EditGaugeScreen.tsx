@@ -33,17 +33,23 @@ import { ModalPicker } from "../../components/ModalPicker";
 import SmallNumberStepper from "../../components/SmallNumberStepper";
 import { dbInsertGauge, dbUpdateGauge } from "../../models/dbAccess";
 import { stripActiveIngredientSuffix } from "../../models/MedicineSchedule";
+import { DefaultKeyboardAvoidingView } from "../../components/DefaultKeyboardAvoidingView";
 
-function getEmptyTreatmentLabel(value: EmptyTreatment): string {
+const MAX_PRECISION = 5;
+
+export function getEmptyTreatmentLabel(
+  value: EmptyTreatment,
+  type: SourceType,
+): string {
   switch (value) {
     case EmptyTreatment.Omit:
       return "Omit";
     case EmptyTreatment.ZeroFill:
-      return "Use zeros";
+      return type === SourceType.AssessmentBoolean ? "Use No" : "Use zeros";
   }
 }
 
-function getOperationLabel(value: OperationAny): string {
+export function getOperationLabel(value: OperationAny): string {
   switch (value) {
     case OperationBoolean.PercentTrue:
       return "Percent Yes";
@@ -78,7 +84,6 @@ export function EditGaugeScreen() {
 
   const [gaugeId, setGaugeId] = React.useState<number | null>(null);
   const [column, setColumn] = React.useState<Metric | null>(null);
-  const [columnError, setColumnError] = React.useState(false);
   const [operation, setOperation] = React.useState<OperationAny>(
     operationsDomain[0],
   );
@@ -87,6 +92,11 @@ export function EditGaugeScreen() {
     EmptyTreatment.Omit,
   );
   const [precision, setPrecision] = React.useState<number>(2);
+
+  const [columnError, setColumnError] = React.useState<boolean>(false);
+  const [lengthInDaysError, setLengthInDaysError] =
+    React.useState<boolean>(false);
+  const [precisionError, setPrecisionError] = React.useState<boolean>(false);
 
   const loadMetrics = React.useCallback(async () => {
     const newMetrics = await dbMetricsGetAll(db);
@@ -139,17 +149,37 @@ export function EditGaugeScreen() {
     lengthInDays: number;
     precision: number;
   } | null => {
+    let valid = true;
+
     if (column) {
       setColumnError(false);
+    } else {
+      valid = false;
+      setColumnError(true);
+    }
+
+    if (isFinite(lengthInDays) && lengthInDays >= 1) {
+      setLengthInDaysError(false);
+    } else {
+      setLengthInDaysError(true);
+      valid = false;
+    }
+
+    if (isFinite(precision) && precision >= 0 && precision <= MAX_PRECISION) {
+      setPrecisionError(false);
+    } else {
+      valid = false;
+      setPrecisionError(true);
+    }
+
+    if (valid) {
       return {
-        sourceColumn: column,
+        sourceColumn: column!,
         operation,
         emptyTreatment,
-        lengthInDays,
-        precision,
+        lengthInDays: Math.floor(lengthInDays),
+        precision: Math.floor(precision),
       };
-    } else {
-      setColumnError(true);
     }
     return null;
   };
@@ -184,89 +214,98 @@ export function EditGaugeScreen() {
 
   return (
     <DefaultMainContainer>
-      <ScrollView
-        style={eStyles.mainScrollContainer}
-        contentContainerStyle={eStyles.mainScrollContentContainer}
-      >
-        <View style={styles.rowContainer}>
-          <ModalPicker
-            values={metrics}
-            selectedValue={column}
-            onValueChange={handleColumnChange}
-            getLabel={(c) => stripActiveIngredientSuffix(c.label)}
-            pressableStyle={{
-              borderColor: theme.colors.border,
-              backgroundColor: theme.colors.surface,
-            }}
-            placeholder={t("Select source records")}
-            disabled={gaugeId !== null}
-            error={columnError}
-          />
-        </View>
-
-        <View style={styles.rowEmptyValuesContainer}>
-          <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
-            {t("Operation")}
-          </Text>
-          <View style={[styles.pickerContainer]}>
-            <DropdownPicker
-              options={operationsDomain}
-              initialValue={operation}
-              onValueChange={(value) => setOperation(value)}
-              getLabel={getOperationLabel}
+      <DefaultKeyboardAvoidingView additionalOffset={0}>
+        <ScrollView
+          style={eStyles.mainScrollContainer}
+          contentContainerStyle={eStyles.mainScrollContentContainer}
+        >
+          <View style={styles.rowContainer}>
+            <ModalPicker
+              values={metrics}
+              selectedValue={column}
+              onValueChange={handleColumnChange}
+              getLabel={(c) => stripActiveIngredientSuffix(c.label)}
               pressableStyle={{
                 borderColor: theme.colors.border,
                 backgroundColor: theme.colors.surface,
               }}
+              placeholder={t("Select source records")}
+              disabled={gaugeId !== null}
+              error={columnError}
             />
           </View>
-        </View>
-        <View style={styles.rowEmptyValuesContainer}>
-          <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
-            {t("Period in days")}
-          </Text>
-          <View style={styles.numberStepperContainer}>
-            <SmallNumberStepper
-              onChange={(value) => setLengthInDays(value)}
-              initialValue={lengthInDays}
-              allowFractions={false}
-              min={1}
-            />
-          </View>
-        </View>
 
-        <View style={styles.rowEmptyValuesContainer}>
-          <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
-            {t("Days with no values")}
-          </Text>
-          <View style={[styles.pickerContainer]}>
-            <DropdownPicker
-              options={Object.values(EmptyTreatment)}
-              initialValue={emptyTreatment}
-              onValueChange={handleEmptyTreatmentChange}
-              getLabel={getEmptyTreatmentLabel}
-              pressableStyle={{
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.surface,
-              }}
-            />
+          <View style={styles.rowEmptyValuesContainer}>
+            <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
+              {t("Operation")}
+            </Text>
+            <View style={[styles.pickerContainer]}>
+              <DropdownPicker
+                options={operationsDomain}
+                initialValue={operation}
+                onValueChange={(value) => setOperation(value)}
+                getLabel={getOperationLabel}
+                pressableStyle={{
+                  borderColor: theme.colors.border,
+                  backgroundColor: theme.colors.surface,
+                }}
+              />
+            </View>
           </View>
-        </View>
-        <View style={styles.rowEmptyValuesContainer}>
-          <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
-            {t("Decimal precision")}
-          </Text>
-          <View style={styles.numberStepperContainer}>
-            <SmallNumberStepper
-              onChange={(value) => setPrecision(value)}
-              initialValue={precision}
-              allowFractions={false}
-              min={0}
-            />
+          <View style={styles.rowEmptyValuesContainer}>
+            <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
+              {t("Period in days")}
+            </Text>
+            <View style={styles.numberStepperContainer}>
+              <SmallNumberStepper
+                onChange={(value) => setLengthInDays(value)}
+                initialValue={lengthInDays}
+                allowFractions={false}
+                min={1}
+                error={lengthInDaysError}
+              />
+            </View>
           </View>
-        </View>
-      </ScrollView>
 
+          <View style={styles.rowEmptyValuesContainer}>
+            <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
+              {t("Days with no values")}
+            </Text>
+            <View style={[styles.pickerContainer]}>
+              <DropdownPicker
+                options={Object.values(EmptyTreatment)}
+                initialValue={emptyTreatment}
+                onValueChange={handleEmptyTreatmentChange}
+                getLabel={(v) =>
+                  getEmptyTreatmentLabel(
+                    v,
+                    column?.sourceType ?? SourceType.AssessmentNumeric,
+                  )
+                }
+                pressableStyle={{
+                  borderColor: theme.colors.border,
+                  backgroundColor: theme.colors.surface,
+                }}
+              />
+            </View>
+          </View>
+          <View style={styles.rowEmptyValuesContainer}>
+            <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
+              {t("Decimal precision")}
+            </Text>
+            <View style={styles.numberStepperContainer}>
+              <SmallNumberStepper
+                onChange={(value) => setPrecision(value)}
+                initialValue={precision}
+                allowFractions={false}
+                min={0}
+                max={MAX_PRECISION}
+                error={precisionError}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </DefaultKeyboardAvoidingView>
       <View style={[eStyles.footer, { borderTopColor: theme.colors.border }]}>
         <TouchableOpacity
           onPress={handleSave}

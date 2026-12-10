@@ -159,6 +159,10 @@ export const lStyles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 6,
   },
+  itemTextLarge: {
+    fontSize: 18,
+    marginBottom: 6,
+  },
   itemText: {
     fontSize: 16,
     marginBottom: 4,

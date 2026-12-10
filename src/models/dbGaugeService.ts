@@ -1,9 +1,9 @@
 import { SQLiteDatabase } from "expo-sqlite";
 import {
   deserializeDateOnly,
-  getTodayDateOnly,
   getShiftedDateOnly,
   serializeDateOnly,
+  getYesterdayDateOnly,
 } from "../dateOnlyUtils";
 import { dbGetGauges, dbUpsertGaugeRecord } from "./dbAccess";
 import { getAssessmentRecords, getMedicineRecords } from "./dbRecordsService";
@@ -114,7 +114,8 @@ export async function computeAllGaugesRecords(db: SQLiteDatabase) {
     daysPatchy.sort();
     const days = [];
     const startDay = deserializeDateOnly(daysPatchy[0]);
-    const endDate = getTodayDateOnly();
+    const endDate = getYesterdayDateOnly();
+    console.log(endDate);
 
     for (
       let date = startDay;

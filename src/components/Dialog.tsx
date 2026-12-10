@@ -8,6 +8,7 @@ import {
   useColorScheme,
   BackHandler,
   useWindowDimensions,
+  Pressable,
 } from "react-native";
 import { ThemeContext, useTheme } from "@react-navigation/native";
 import {
@@ -81,16 +82,9 @@ export function Dialog({
   return (
     <Portal>
       <ThemeContext value={theme}>
-        <TouchableOpacity
-          style={styles.overlay}
-          activeOpacity={1}
-          onPress={onCancel}
-        >
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={(e) => e.stopPropagation()}
-            style={[styles.modal, { maxHeight: maxModalHeight }]}
-          >
+        <View style={styles.overlay}>
+          <Pressable style={styles.overlayTouchable} onPress={onCancel} />
+          <View style={[styles.modal, { maxHeight: maxModalHeight }]}>
             <View
               style={[
                 styles.dialog,
@@ -151,8 +145,8 @@ export function Dialog({
                 ))}
               </View>
             </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
+          </View>
+        </View>
       </ThemeContext>
     </Portal>
   );
@@ -170,9 +164,13 @@ const styles = StyleSheet.create({
     height: "100%",
     width: "100%",
   },
+  overlayTouchable: {
+    ...StyleSheet.absoluteFill,
+  },
   modal: {
     width: 400,
     maxWidth: "85%",
+    zIndex: 3,
   },
   dialog: {
     borderRadius: DEFAULT_BORDER_RADIUS,

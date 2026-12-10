@@ -21,12 +21,33 @@ import {
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { ConfirmationDialog } from "../../components/ConfirmationDialog";
 import { lStyles } from "../../commonStyles";
-import { Gauge, Metric } from "../../models/Gauge";
+import {
+  Gauge,
+  Metric,
+  OperationBoolean,
+  OperationNumber,
+} from "../../models/Gauge";
 import { computeAllGaugesRecords } from "../../models/dbGaugeService";
 import { sortByCreatedAtDesc } from "../utils";
 import { dbMetricsGetAll } from "../../models/dbRecordsService";
 import { InformationDialog } from "../../components/InformationDialog";
 import Octicons from "@react-native-vector-icons/octicons/static";
+import { stripActiveIngredientSuffix } from "../../models/MedicineSchedule";
+import { getOperationLabel } from "./EditGaugeScreen";
+
+function formatGaugeUnit(gauge: Gauge): string {
+  if (
+    [
+      OperationBoolean.PercentFalse,
+      OperationBoolean.PercentTrue,
+      OperationNumber.PercentNotZero,
+    ].includes(gauge.operation)
+  ) {
+    return "%";
+  } else {
+    return gauge.sourceColumn.unit ?? "";
+  }
+}
 
 function GaugeListItem({
   gauge,
@@ -83,18 +104,6 @@ function GaugeListItem({
     if (value === null) {
       return "N/A";
     }
-    // if (
-    //   (
-    //     [
-    //       OperationNumber.PercentNotZero,
-    //       OperationBoolean.PercentFalse,
-    //       OperationBoolean.PercentTrue,
-    //     ] as OperationAny[]
-    //   ).includes(gauge.operation)
-    // ) {
-    //   return value.toFixed(gauge.precision) + "%";
-    // }
-
     return value.toFixed(gauge.precision);
   };
 
@@ -138,6 +147,8 @@ function GaugeListItem({
     </TouchableOpacity>
   );
 
+  const unit = formatGaugeUnit(gauge);
+
   return (
     <View style={{}}>
       <ConfirmationDialog
@@ -170,23 +181,58 @@ function GaugeListItem({
         <View style={styles.itemContent}>
           <View style={styles.itemLabel}>
             <Text style={[lStyles.itemTitle, { color: theme.colors.text }]}>
-              {gauge.sourceColumn.label}
+              {stripActiveIngredientSuffix(gauge.sourceColumn.label)}
             </Text>
             <Text
-              style={[styles.itemText, { color: theme.colors.textSecondary }]}
+              style={[
+                lStyles.itemTextLarge,
+                { color: theme.colors.textSecondary },
+              ]}
             >
-              {gauge.operation}
+              {gauge.lengthInDays + " " + t("days")}
             </Text>
             <Text
-              style={[styles.itemText, { color: theme.colors.textSecondary }]}
+              style={[
+                lStyles.itemTextLarge,
+                { color: theme.colors.textSecondary },
+              ]}
             >
-              {gauge.emptyTreatment}
+              {getOperationLabel(gauge.operation)}
             </Text>
           </View>
-
-          <Text style={[styles.itemValue, { color: theme.colors.text }]}>
-            {formatValue()}
-          </Text>
+          {unit.length < 4 ? (
+            <View style={[styles.itemValue, ,]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.itemValueText, { color: theme.colors.text }]}
+              >
+                {formatValue()}
+              </Text>
+              <Text style={[styles.itemUnitText, { color: theme.colors.text }]}>
+                {unit}
+              </Text>
+            </View>
+          ) : (
+            <View style={[styles.itemValueTwoRow]}>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.itemValueTextTwoRow,
+                  { color: theme.colors.text },
+                ]}
+              >
+                {formatValue()}
+              </Text>
+              <Text
+                style={[
+                  styles.itemUnitTextTwoRow,
+                  { color: theme.colors.text },
+                ]}
+              >
+                {unit}
+              </Text>
+            </View>
+          )}
         </View>
       </TouchableOpacity>
     </View>
@@ -368,27 +414,49 @@ const styles = StyleSheet.create({
     borderRadius: 100,
   },
   infoToggleIcon: {
-    fontSize: 24,
+    fontSize: 22,
   },
   infoMessageContainer: {
     marginHorizontal: 18,
   },
   itemContent: {
-    flex: 1,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   itemLabel: {
     flex: 1,
+    flexShrink: 1,
     flexDirection: "column",
   },
   itemValue: {
-    fontSize: 36,
-    marginBottom: 6,
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "baseline",
+    flex: 1,
+    flexShrink: 1,
+    width: "50%",
   },
-  itemText: {
+  itemValueTwoRow: {
+    flexDirection: "column",
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    flex: 1,
+    flexShrink: 1,
+    width: "50%",
+  },
+  itemValueText: {
+    fontSize: 36,
+    paddingHorizontal: 2,
+  },
+
+  itemValueTextTwoRow: {
+    fontSize: 36,
+  },
+  itemUnitText: {
+    fontSize: 20,
+  },
+  itemUnitTextTwoRow: {
     fontSize: 16,
-    marginBottom: 4,
   },
 });
