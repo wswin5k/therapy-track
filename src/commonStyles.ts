@@ -260,6 +260,7 @@ export const bsStyles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopLeftRadius: BOTTOM_SHEET_BORDER_RADIUS,
     borderTopRightRadius: BOTTOM_SHEET_BORDER_RADIUS,
+    overflow: "hidden",
   },
   mainContainer: {
     flex: 1,

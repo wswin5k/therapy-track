@@ -80,19 +80,12 @@ export function BottomSheetModal({
   };
 
   React.useEffect(() => {
-    opacity.set(withTiming(OVERLAY_OPACITY, { duration: OPEN_DURATION_MS }));
-    translateY.set(withTiming(0, { duration: OPEN_DURATION_MS }));
-  }, [opacity, translateY]);
+    handleOpen();
+  }, [handleOpen]);
 
   const panGesture = usePanGesture({
     onUpdate: (e) => {
       translateY.set(Math.max(e.translationY, 0));
-      opacity.set(
-        Math.min(
-          Math.max(e.translationY / estimatedModalHeight, OVERLAY_OPACITY),
-          1,
-        ),
-      );
     },
     onDeactivate: (e) => {
       if (e.absoluteY > screenHeight * 0.85 || e.velocityY > 1000) {
