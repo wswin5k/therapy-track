@@ -260,14 +260,12 @@ export const bsStyles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopLeftRadius: BOTTOM_SHEET_BORDER_RADIUS,
     borderTopRightRadius: BOTTOM_SHEET_BORDER_RADIUS,
-    overflow: "hidden",
   },
   mainContainer: {
     flex: 1,
   },
   titleContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: "column",
     alignItems: "center",
     height: PRESSABLE_HEIGHT,
     paddingHorizontal: 22,
@@ -276,9 +274,10 @@ export const bsStyles = StyleSheet.create({
     fontSize: 17,
     fontWeight: 400,
   },
-  titleCloseButtonText: {
-    fontSize: 18,
-    fontWeight: "300",
+  titleBar: {
+    height: 4,
+    width: 50,
+    margin: 6,
   },
   contentContainer: {
     flex: 1,

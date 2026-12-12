@@ -8,7 +8,6 @@ import {
   ValueDomain,
   ValueType,
 } from "../../../models/AssessmentSchedule";
-import Ionicons from "@react-native-vector-icons/ionicons/static";
 import { uses24HourClock } from "react-native-localize";
 import { useTheme } from "@react-navigation/native";
 
@@ -47,13 +46,9 @@ export class ScheduledMeasurementInfo {
 
 export function ScheduledMeasurementBottomSheet({
   measurement,
-  onValueChange,
-  onValueClear,
   onClose,
 }: {
   measurement: ScheduledMeasurementInfo;
-  onValueChange: () => void;
-  onValueClear: () => void;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -78,80 +73,6 @@ export function ScheduledMeasurementBottomSheet({
             <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
               {measurement.assessmentName}
             </Text>
-          </View>
-
-          <View style={bsStyles.rowModifyButtons}>
-            <TouchableOpacity
-              onPress={onValueChange}
-              style={[
-                bsStyles.buttonModify,
-                {
-                  backgroundColor: theme.colors.card,
-                  borderColor: theme.colors.primary,
-                },
-              ]}
-            >
-              <Ionicons
-                name="checkmark-circle"
-                style={bsStyles.buttonModifyIcon}
-                color={theme.colors.success}
-              />
-              <Text
-                style={[
-                  bsStyles.buttonText,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                {t("Change")}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={onValueClear}
-              style={[
-                bsStyles.buttonModify,
-                {
-                  backgroundColor: theme.colors.card,
-                  borderColor: theme.colors.primary,
-                },
-              ]}
-            >
-              <Ionicons
-                name="ellipse"
-                style={bsStyles.buttonModifyIcon}
-                color={theme.colors.textTertiary}
-              />
-              <Text
-                style={[
-                  bsStyles.buttonText,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                {t("Clear")}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                bsStyles.buttonModify,
-                {
-                  backgroundColor: theme.colors.card,
-                  borderColor: theme.colors.primary,
-                },
-              ]}
-            >
-              <Ionicons
-                name="close-circle"
-                style={bsStyles.buttonModifyIcon}
-                color={theme.colors.error}
-              />
-              <Text
-                style={[
-                  bsStyles.buttonText,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                {t("Skip")}
-              </Text>
-            </TouchableOpacity>
           </View>
 
           <View style={bsStyles.rowValueLabel}>
