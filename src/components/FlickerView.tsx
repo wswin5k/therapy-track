@@ -23,7 +23,6 @@ export function FlickerView({
 
   React.useEffect(() => {
     if (!flicker) {
-      opacity.setValue(1);
       return;
     }
 

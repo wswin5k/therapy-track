@@ -839,19 +839,6 @@ export function Home({
     await loadScheduledMeasurements();
   };
 
-  const handleMeasurementClearFromBottomSheet = async () => {
-    if (openedEntry instanceof ScheduledMeasurementInfo) {
-      if (openedEntry.measurementRecordId) {
-        await dbDeleteScheduledMeasurementRecord(
-          db,
-          openedEntry.measurementRecordId,
-        );
-        setOpenedEntry({ ...openedEntry, measurementRecordId: null });
-      }
-    }
-    await loadScheduledMeasurements();
-  };
-
   const getScheduledDosages = (groupId?: number) =>
     scheduledDosages.get(groupId ?? null);
   const getScheduledMeasurements = (groupId?: number) =>
@@ -1010,8 +997,6 @@ export function Home({
       return (
         <ScheduledMeasurementBottomSheet
           measurement={openedEntry}
-          onValueChange={() => setClickedScheduledMeasurement(openedEntry)}
-          onValueClear={handleMeasurementClearFromBottomSheet}
           onClose={handleBottomSheetClose}
         />
       );
