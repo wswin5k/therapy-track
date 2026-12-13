@@ -386,7 +386,7 @@ export default function EditMedicineScheduleScreen() {
                 <View style={[styles.dosageGroupPickerContainer]}>
                   <DropdownPicker
                     options={groupsIds}
-                    initialValue={gId ?? -1}
+                    value={gId ?? -1}
                     onValueChange={createGroupInputHandler(dIdx)}
                     getLabel={(gIdx) =>
                       gIdx === -1 ? "None" : (groupsMap.get(gIdx)?.name ?? "")

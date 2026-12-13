@@ -242,7 +242,7 @@ export function EditGaugeScreen() {
             <View style={[styles.pickerContainer]}>
               <DropdownPicker
                 options={operationsDomain}
-                initialValue={operation}
+                value={operation}
                 onValueChange={(value) => setOperation(value)}
                 getLabel={getOperationLabel}
                 pressableStyle={{
@@ -274,7 +274,7 @@ export function EditGaugeScreen() {
             <View style={[styles.pickerContainer]}>
               <DropdownPicker
                 options={Object.values(EmptyTreatment)}
-                initialValue={emptyTreatment}
+                value={emptyTreatment}
                 onValueChange={handleEmptyTreatmentChange}
                 getLabel={(v) =>
                   getEmptyTreatmentLabel(

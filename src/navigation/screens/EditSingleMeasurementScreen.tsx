@@ -68,7 +68,7 @@ export function EditSingleMeasurementScreen() {
     React.useState<boolean>(false);
   const [value, setValue] = React.useState<AssessmentValue | null>(null);
   const [valueError, setValueError] = React.useState<boolean>(false);
-  const groupIdxRef = React.useRef<number | null>(null);
+  const [groupIdx, setGroupIdx] = React.useState<number>(-1);
 
   const [groupError, setGroupError] = React.useState<boolean>(false);
   const [existingAssessmentSchedules, setExistingAssessmentSchedules] =
@@ -151,10 +151,7 @@ export function EditSingleMeasurementScreen() {
             !isTextValueInvalid(value, assessment.valueDomain) &&
             !isNumericValueInvalid(value, assessment.valueDomain)
           ) {
-            const groupId =
-              groupIdxRef.current === null
-                ? null
-                : groups[groupIdxRef.current].dbId;
+            const groupId = groupIdx === -1 ? null : groups[groupIdx].dbId;
 
             const existingAssessemtnSchedulesWithinDate =
               existingAssessmentSchedules.filter(
@@ -212,15 +209,14 @@ export function EditSingleMeasurementScreen() {
       date: dataValidated.date,
       assessmentId: assessmentId,
       value: dataValidated.value,
-      group:
-        groupIdxRef.current !== null ? groups[groupIdxRef.current].dbId : null,
+      group: groupIdx !== null ? groups[groupIdx].dbId : null,
     });
 
     navigation.popToTop();
   };
 
-  const handleGroupChange = (groupIdx: number) => {
-    groupIdxRef.current = groupIdx === -1 ? null : groupIdx;
+  const handleGroupChange = (value: number) => {
+    setGroupIdx(value);
   };
 
   return (
@@ -314,7 +310,7 @@ export function EditSingleMeasurementScreen() {
               options={[-1].concat(
                 Array.from({ length: groups.length }, (_, i) => i),
               )}
-              initialValue={-1}
+              value={groupIdx}
               onValueChange={handleGroupChange}
               getLabel={(idx) => (idx === -1 ? "None" : groups[idx].name)}
               placeholder="group"

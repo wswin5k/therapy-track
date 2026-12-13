@@ -389,7 +389,7 @@ export function EditAssessmentScreen() {
     const nameSameAsInitial = isEqualLowerCase(nameValidated, initialName);
     if (
       nameValidated &&
-      ((nameValidated.length < NAME_MAX_LENGTH &&
+      ((nameValidated.length <= NAME_MAX_LENGTH &&
         !existingNames.includes(nameValidated.toLowerCase()) &&
         VALID_NAME.test(nameValidated)) ||
         (nameIsOkWhenNotChanged && nameSameAsInitial))

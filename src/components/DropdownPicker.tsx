@@ -21,7 +21,7 @@ import { Portal } from "@gorhom/portal";
 
 interface ModalDropdownPickerProps<T> {
   options: T[];
-  initialValue: T;
+  value: T;
   onValueChange: (value: T) => void;
   getLabel: (option: T) => string;
   getValue?: (option: T) => string;
@@ -34,7 +34,7 @@ interface ModalDropdownPickerProps<T> {
 
 export function DropdownPicker<T>({
   options,
-  initialValue,
+  value,
   onValueChange,
   getLabel,
   getValue,
@@ -48,8 +48,8 @@ export function DropdownPicker<T>({
 
   const [modalVisible, setModalVisible] = React.useState(false);
   const [previousInitialValue, setPreviousInitialValue] =
-    React.useState<T>(initialValue);
-  const [selectedValue, setSelectedValue] = React.useState<T>(initialValue);
+    React.useState<T>(value);
+  const [selectedValue, setSelectedValue] = React.useState<T>(value);
   const [triggerLayout, setTriggerLayout] = React.useState({
     x: 0,
     y: 0,
@@ -66,9 +66,9 @@ export function DropdownPicker<T>({
     }, []),
   );
 
-  if (initialValue !== previousInitialValue) {
-    setPreviousInitialValue(initialValue);
-    setSelectedValue(initialValue);
+  if (value !== previousInitialValue) {
+    setPreviousInitialValue(value);
+    setSelectedValue(value);
   }
 
   const handleSelect = (value: T) => {
