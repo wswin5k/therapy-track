@@ -5,12 +5,7 @@ import {
 } from "./MedicineSchedule";
 import { Group, NOT_IN_GROUP_LABEL } from "./Frequency";
 import { Frequency, IntervalUnit } from "./Frequency";
-import {
-  ActiveIngredient,
-  BaseUnit,
-  IngredientAmountUnit,
-  Medicine,
-} from "./MedicineSchedule";
+import { ActiveIngredient, BaseUnit, Medicine } from "./MedicineSchedule";
 import {
   AssessmentValue,
   ScheduledDosageRecord,
@@ -191,18 +186,7 @@ function deserializeDatetime(value: string): Date {
 function deserializeActiveIngredients(json: string) {
   const aiData = JSON.parse(json);
   return aiData.map((ai: { name: string; amount: number; unit: string }) => {
-    if (
-      !Object.values(IngredientAmountUnit).includes(
-        ai.unit as IngredientAmountUnit,
-      )
-    ) {
-      throw Error(`${ai.unit} is not a valid IngredientAmountUnit enum value.`);
-    }
-    return new ActiveIngredient(
-      ai.name,
-      ai.amount,
-      ai.unit as IngredientAmountUnit,
-    );
+    return new ActiveIngredient(ai.name, ai.amount, ai.unit);
   });
 }
 

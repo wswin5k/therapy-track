@@ -122,7 +122,7 @@ export default function SmallNumberStepper({
             opacity: 0.3,
             backgroundColor: theme.colors.background,
           },
-          !disabled && SHADOW_STYLE,
+          !disabled && DISABLED_SHADOW_STYLE,
           pressed && { opacity: 0.7, backgroundColor: theme.colors.border },
         ]}
       >
@@ -149,7 +149,7 @@ export default function SmallNumberStepper({
             opacity: 0.3,
             backgroundColor: theme.colors.background,
           },
-          !disabled && SHADOW_STYLE,
+          !disabled && DISABLED_SHADOW_STYLE,
           pressed && { opacity: 0.7, backgroundColor: theme.colors.border },
         ]}
       >
@@ -159,7 +159,7 @@ export default function SmallNumberStepper({
   );
 }
 
-const SHADOW_STYLE = {
+const DISABLED_SHADOW_STYLE = {
   elevation: 2,
   shadowColor: "#000",
   shadowOffset: { width: 0, height: 1 },

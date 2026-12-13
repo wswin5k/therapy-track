@@ -10,7 +10,7 @@ import {
   Pressable,
 } from "react-native";
 import { useTheme } from "@react-navigation/native";
-import { PRESSABLE_HEIGHT } from "../commonStyles";
+import { PRESSABLE_HEIGHT, SHADOW_STYLE } from "../commonStyles";
 
 interface FloatingActionButtonProps {
   actions: {
@@ -157,14 +157,6 @@ export function FloatingActionButton({
   );
 }
 
-const SHADOW_PROPS = {
-  elevation: 3,
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.25,
-  shadowRadius: 3,
-};
-
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
@@ -201,7 +193,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
-    ...SHADOW_PROPS,
+    ...SHADOW_STYLE,
   },
   mainIcon: {
     fontSize: 24,
@@ -218,7 +210,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     justifyContent: "center",
     alignItems: "center",
-    ...SHADOW_PROPS,
+    ...SHADOW_STYLE,
   },
   actionButtonText: {
     fontSize: 18,

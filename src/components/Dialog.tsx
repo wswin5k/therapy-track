@@ -17,6 +17,7 @@ import {
 } from "../commonStyles";
 import { Portal } from "@gorhom/portal";
 import { applyNavigationBarTheme, floatToHexColor } from "../navigation/utils";
+import { DefaultKeyboardAvoidingView } from "./DefaultKeyboardAvoidingView";
 
 const TRANSPARENCY_ALPHA = 0.8;
 const TRANSPARENCY_ALPHA_HEX = floatToHexColor(TRANSPARENCY_ALPHA);
@@ -84,68 +85,75 @@ export function Dialog({
       <ThemeContext value={theme}>
         <View style={styles.overlay}>
           <Pressable style={styles.overlayTouchable} onPress={onCancel} />
-          <View style={[styles.modal, { maxHeight: maxModalHeight }]}>
-            <View
-              style={[
-                styles.dialog,
-                {
-                  backgroundColor: theme.colors.background,
-                  borderColor: theme.colors.border,
-                },
-              ]}
-            >
-              {showCloseButton && (
-                <TouchableOpacity onPress={onCancel} style={styles.closeButton}>
-                  <Text
-                    style={[
-                      styles.closeButtonText,
-                      { color: theme.colors.textSecondary },
-                    ]}
-                  >
-                    ✕
-                  </Text>
-                </TouchableOpacity>
-              )}
-              <Text style={[styles.title, { color: theme.colors.text }]}>
-                {title}
-              </Text>
-
-              {enableContentScroll ? (
-                <ScrollView
-                  persistentScrollbar={true}
-                  style={styles.dialogContent}
-                >
-                  {children}
-                </ScrollView>
-              ) : (
-                <View style={styles.dialogContent}>{children}</View>
-              )}
-
-              <View style={styles.buttonContainer}>
-                {buttons.map((bc, idx) => (
+          <DefaultKeyboardAvoidingView style={{}}>
+            <View style={[styles.modal, { maxHeight: maxModalHeight }]}>
+              <View
+                style={[
+                  styles.dialog,
+                  {
+                    backgroundColor: theme.colors.background,
+                    borderColor: theme.colors.border,
+                  },
+                ]}
+              >
+                {showCloseButton && (
                   <TouchableOpacity
-                    style={[
-                      styles.button,
-                      {
-                        backgroundColor: bc.backgroundColor,
-                        borderColor: bc.borderColor,
-                        borderWidth:
-                          (bc.borderWidth ?? bc.borderColor)
-                            ? DEFAULT_BUTTON_BORDER
-                            : undefined,
-                      },
-                    ]}
-                    onPress={bc.onPress}
-                    key={idx}
+                    onPress={onCancel}
+                    style={styles.closeButton}
                   >
-                    <Text style={[styles.buttonText, { color: bc.textColor }]}>
-                      {bc.text}
+                    <Text
+                      style={[
+                        styles.closeButtonText,
+                        { color: theme.colors.textSecondary },
+                      ]}
+                    >
+                      ✕
                     </Text>
                   </TouchableOpacity>
-                ))}
+                )}
+                <Text style={[styles.title, { color: theme.colors.text }]}>
+                  {title}
+                </Text>
+
+                {enableContentScroll ? (
+                  <ScrollView
+                    persistentScrollbar={true}
+                    style={styles.dialogContent}
+                  >
+                    {children}
+                  </ScrollView>
+                ) : (
+                  <View style={styles.dialogContent}>{children}</View>
+                )}
+
+                <View style={styles.buttonContainer}>
+                  {buttons.map((bc, idx) => (
+                    <TouchableOpacity
+                      style={[
+                        styles.button,
+                        {
+                          backgroundColor: bc.backgroundColor,
+                          borderColor: bc.borderColor,
+                          borderWidth:
+                            (bc.borderWidth ?? bc.borderColor)
+                              ? DEFAULT_BUTTON_BORDER
+                              : undefined,
+                        },
+                      ]}
+                      onPress={bc.onPress}
+                      key={idx}
+                    >
+                      <Text
+                        style={[styles.buttonText, { color: bc.textColor }]}
+                      >
+                        {bc.text}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
             </View>
-          </View>
+          </DefaultKeyboardAvoidingView>
         </View>
       </ThemeContext>
     </Portal>

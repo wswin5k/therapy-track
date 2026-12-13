@@ -1,7 +1,4 @@
-import {
-  baseUnitShorFormPlural,
-  ingredientAmountUnitEnumToDisplayForm,
-} from "../navigation/enumMappings";
+import { baseUnitShorFormPlural } from "../navigation/enumMappings";
 import { Frequency } from "./Frequency";
 
 export enum BaseUnit {
@@ -18,43 +15,41 @@ export enum BaseUnit {
   Gram = "Gram",
   Suppository = "Suppository",
   Gummy = "Gummy",
+  Lozenge = "Lozenge",
+  Patch = "Patch",
   Dose = "Dose",
 }
 
-export enum IngredientAmountUnit {
-  Milligram = "Milligram",
-  Gram = "Gram",
-  Microgram = "Microgram",
-  InternationalUnit = "InternationalUnit",
-  Unit = "Unit",
-}
+export const IAU_MILLIGRAM = "mg";
+export const IAU_GRAM = "g";
+export const IAU_MICROGRAM = "µg";
+export const IAU_INTERNATIONAL_UNIT = "IU";
 
-export function weightUnitToGramsMultiplier(
-  unit: IngredientAmountUnit,
-): number {
+export const PREDEFINED_INGREDIENT_AMOUNT_UNITS = [
+  IAU_MILLIGRAM,
+  IAU_GRAM,
+  IAU_MICROGRAM,
+  IAU_INTERNATIONAL_UNIT,
+];
+
+export function weightUnitToGramsMultiplier(unit: string): number {
   switch (unit) {
-    case IngredientAmountUnit.Gram:
+    case IAU_GRAM:
       return 1_000_000;
-    case IngredientAmountUnit.Milligram:
+    case IAU_MILLIGRAM:
       return 1_000;
-    case IngredientAmountUnit.Microgram:
+    case IAU_MICROGRAM:
       return 1;
     default:
       throw Error(`${unit} is not a weight unit.`);
   }
 }
 
-export function isWeightUnit(unit: IngredientAmountUnit): boolean {
-  return [
-    IngredientAmountUnit.Gram,
-    IngredientAmountUnit.Milligram,
-    IngredientAmountUnit.Microgram,
-  ].includes(unit);
+export function isWeightUnit(unit: string): boolean {
+  return ["g", "mg", "µg"].includes(unit);
 }
 
-export function maxWeightUnit(
-  units: IngredientAmountUnit[],
-): IngredientAmountUnit {
+export function maxWeightUnit(units: string[]): string {
   return [...units].sort(
     (a, b) => weightUnitToGramsMultiplier(b) - weightUnitToGramsMultiplier(a),
   )[0];
@@ -72,7 +67,7 @@ export class ActiveIngredient {
   constructor(
     public name: string,
     public amount: number,
-    public unit: IngredientAmountUnit,
+    public unit: string,
   ) {}
 
   getLabel(baseUnitLabel: string): string {
@@ -82,7 +77,7 @@ export class ActiveIngredient {
     return `${this.name}${ACTIVE_INGREDIENT_SUFFIX}`;
   }
   getUnitLabel(): string {
-    return ingredientAmountUnitEnumToDisplayForm(this.unit);
+    return this.unit;
   }
 }
 
@@ -97,8 +92,7 @@ export class Medicine {
 
   activeIngredientsString(): string[] {
     return this.activeIngredients.map(
-      (ai) =>
-        `${ai.name} ${ai.amount}${ingredientAmountUnitEnumToDisplayForm(ai.unit)}`,
+      (ai) => `${ai.name} ${ai.amount}${ai.unit}`,
     );
   }
 

@@ -1,5 +1,5 @@
 import i18next from "i18next";
-import { BaseUnit, IngredientAmountUnit } from "../models/MedicineSchedule";
+import { BaseUnit } from "../models/MedicineSchedule";
 import { ValueType } from "../models/AssessmentSchedule";
 import { capitalizeFirstLetter } from "./utils";
 
@@ -17,6 +17,8 @@ export const baseUnitToSingularShortForm: { [key: string]: string } = {
   Gram: "gram",
   Suppository: "suppository",
   Gummy: "gummy",
+  Lozenge: "lozenge",
+  Patch: "patch",
   Dose: "dose",
 };
 
@@ -34,6 +36,8 @@ export const baseUnitToSingularLongForm: { [key: string]: string } = {
   Gram: "gram (g)",
   Suppository: "suppository",
   Gummy: "gummy",
+  Lozenge: "lozenge",
+  Patch: "patch",
   Dose: "dose",
 };
 
@@ -51,10 +55,12 @@ const baseUnitToFormDesignation: { [key: string]: string } = {
   Gram: "in grams",
   Suppository: "in suppositories",
   Gummy: "in gummies",
+  Lozenge: "in lozenges",
+  Patch: "in patches",
   Dose: "in doses",
 };
 
-export function baseUnitToUnitSelectionLabel(key: BaseUnit) {
+export function baseUnitToUnitSelectionLabel(key: BaseUnit): string {
   return capitalizeFirstLetter(baseUnitToSingularLongForm[key]);
 }
 
@@ -72,26 +78,13 @@ export function baseUnitFormDesignation(key: BaseUnit): string {
   return i18next.t(baseUnitToFormDesignation[key]);
 }
 
-export function assessmentTypeToDisplayForm(key: ValueType) {
+export function assessmentTypeToDisplayForm(key: ValueType): string {
   const mapping = {
     Numeric: "Number",
     Boolean: "Yes/No",
     SingleSelect: "Single select",
     MultiSelect: "Multiple select",
     Text: "Text",
-  };
-  return mapping[key];
-}
-
-export function ingredientAmountUnitEnumToDisplayForm(
-  key: IngredientAmountUnit,
-) {
-  const mapping = {
-    Milligram: "mg",
-    Gram: "g",
-    Microgram: "µg",
-    InternationalUnit: "IU",
-    Unit: "unit",
   };
   return mapping[key];
 }
