@@ -209,7 +209,7 @@ export function EditSingleMeasurementScreen() {
       date: dataValidated.date,
       assessmentId: assessmentId,
       value: dataValidated.value,
-      group: groupIdx !== null ? groups[groupIdx].dbId : null,
+      group: groupIdx !== -1 ? groups[groupIdx].dbId : null,
     });
 
     navigation.popToTop();

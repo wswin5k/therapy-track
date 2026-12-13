@@ -124,7 +124,7 @@ export function EditSingleDosageScreen() {
       date: dataValidated.date,
       medicineId: medicineId,
       dosageAmount: dataValidated.dosageAmount,
-      group: groupIdx !== null ? groups[groupIdx].dbId : null,
+      group: groupIdx !== -1 ? groups[groupIdx].dbId : null,
     });
 
     navigation.popToTop();
