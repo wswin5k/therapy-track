@@ -286,7 +286,7 @@ export function SettingsScreen() {
             {themeSelection && (
               <DropdownPicker
                 options={Object.values(ThemeSelection)}
-                initialValue={themeSelection}
+                value={themeSelection}
                 onValueChange={handleThemeSelectionChange}
                 getLabel={themeSelectionToLabel}
                 pressableStyle={{

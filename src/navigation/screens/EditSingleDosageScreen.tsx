@@ -54,7 +54,7 @@ export function EditSingleDosageScreen() {
   const [isDatePickerOpened, setIsDatePickerOpened] =
     React.useState<boolean>(false);
   const [amount, setAmount] = React.useState<number>(1);
-  const groupIdxRef = React.useRef<number | null>(null);
+  const [groupIdx, setGroupIdx] = React.useState<number>(-1);
 
   const [medicine, setMedicine] = React.useState<MedicineParam | null>(null);
   const [groups, setGroups] = React.useState<Group[]>([]);
@@ -124,8 +124,7 @@ export function EditSingleDosageScreen() {
       date: dataValidated.date,
       medicineId: medicineId,
       dosageAmount: dataValidated.dosageAmount,
-      group:
-        groupIdxRef.current !== null ? groups[groupIdxRef.current].dbId : null,
+      group: groupIdx !== -1 ? groups[groupIdx].dbId : null,
     });
 
     navigation.popToTop();
@@ -135,8 +134,8 @@ export function EditSingleDosageScreen() {
     setAmount(value);
   };
 
-  const handleGroupChange = (groupIdx: number) => {
-    groupIdxRef.current = groupIdx === -1 ? null : groupIdx;
+  const handleGroupChange = (value: number) => {
+    setGroupIdx(value);
   };
 
   const doseHeader = medicine
@@ -205,7 +204,7 @@ export function EditSingleDosageScreen() {
               options={[-1].concat(
                 Array.from({ length: groups.length }, (_, i) => i),
               )}
-              initialValue={-1}
+              value={groupIdx}
               onValueChange={handleGroupChange}
               getLabel={(idx) => (idx === -1 ? "None" : groups[idx].name)}
               placeholder="group"

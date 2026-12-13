@@ -145,7 +145,7 @@ function ActiveIngredientRow({
       <View style={{ flex: 1.2 }}>
         <DropdownPicker
           options={[...PREDEFINED_INGREDIENT_AMOUNT_UNITS, CUSTOM_UNIT_LABEL]}
-          initialValue={activeIngredientInfo.unit ?? IAU_MILLIGRAM}
+          value={activeIngredientInfo.unit ?? IAU_MILLIGRAM}
           onValueChange={handleIngredientUnitPicker}
           getLabel={(label) => (label === CUSTOM_UNIT_LABEL ? "..." : label)}
           placeholder={t("Unit")}
@@ -380,13 +380,11 @@ export function EditMedicineScreen() {
       unit: string;
     }>,
   ) => {
-    setActiveIngredientInfos((current) => {
-      const next = current.map((ing) =>
+    setActiveIngredientInfos((current) =>
+      current.map((ing) =>
         ing.index === index ? { ...ing, ...updates } : ing,
-      );
-      console.log(next, current, next === current);
-      return next;
-    });
+      ),
+    );
   };
 
   const handleCustomIngredientUnitSave = (value: string) => {

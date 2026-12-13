@@ -464,7 +464,7 @@ export function EditAssessmentScheduleScreen() {
                 <View style={[styles.measurementGroupPickerContainer]}>
                   <DropdownPicker
                     options={groupsIds}
-                    initialValue={gId ?? -1}
+                    value={gId ?? -1}
                     onValueChange={createGroupInputHandler(mIdx)}
                     getLabel={(gIdx) =>
                       gIdx === -1 ? "None" : (groupsMap.get(gIdx)?.name ?? "")
