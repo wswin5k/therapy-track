@@ -18,42 +18,37 @@ import type { MedicineWithIdParam, RootStackParamList } from "../index";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   BaseUnit,
-  IngredientAmountUnit,
   ActiveIngredient,
+  PREDEFINED_INGREDIENT_AMOUNT_UNITS,
+  IAU_MILLIGRAM,
 } from "../../models/MedicineSchedule";
 import { NAME_MAX_LENGTH, VALID_NAME } from "../../validationConstants";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { dbInsertMedicine, dbUpdateMedicine } from "../../models/dbAccess";
 import { useSQLiteContext } from "expo-sqlite";
 import { DropdownPicker } from "../../components/DropdownPicker";
-import {
-  baseUnitToUnitSelectionLabel,
-  ingredientAmountUnitEnumToDisplayForm,
-} from "../enumMappings";
+import { baseUnitToUnitSelectionLabel } from "../enumMappings";
 import { ModalPicker } from "../../components/ModalPicker";
-import { ERROR_BORDER_WIDTH } from "../../commonStyles";
+import {
+  ERROR_BORDER_WIDTH,
+  SECONDARY_PRESSABLE_HEIGHT,
+} from "../../commonStyles";
 import { isEqualLowerCase } from "../utils";
 import { DEFAULT_BORDER_RADIUS, eStyles } from "../../commonStyles";
 import { DefaultKeyboardAvoidingView } from "../../components/DefaultKeyboardAvoidingView";
 import { getExistingMedicineAndAssessmentNames } from "../../models/dbRecordsService";
+import { CustomUnitDialog } from "../../components/CustomUnitDialog";
+import { t } from "i18next";
+
+const CUSTOM_UNIT_LABEL = "custom";
 
 class ActiveIngredientInfo {
-  name: string | null;
-  amount: string | null;
-  unit: IngredientAmountUnit | null;
-  elementKey: number;
-
   constructor(
-    elementKey: number,
-    name: string | null = null,
-    amount: string | null = null,
-    unit: IngredientAmountUnit = IngredientAmountUnit.Milligram,
-  ) {
-    this.elementKey = elementKey;
-    this.name = name;
-    this.amount = amount;
-    this.unit = unit;
-  }
+    public index: number,
+    public name: string | null = null,
+    public amount: string | null = null,
+    public unit: string = IAU_MILLIGRAM,
+  ) {}
 }
 
 type ActiveIngedientRowProps = {
@@ -63,10 +58,11 @@ type ActiveIngedientRowProps = {
     updates: Partial<{
       name: string | null;
       amount: string | null;
-      unit: IngredientAmountUnit | null;
+      unit: string;
     }>,
   ) => void;
   removeButton: boolean;
+  openCustomIngredientUnitDialog: (index: number) => void;
   errors?: { name?: boolean; weight?: boolean };
   theme: ReactNavigation.Theme;
 };
@@ -76,11 +72,20 @@ function ActiveIngredientRow({
   updateCallback,
   removeCallback,
   removeButton,
+  openCustomIngredientUnitDialog,
   errors,
   theme,
 }: ActiveIngedientRowProps) {
   const handleRemove = () => {
     removeCallback();
+  };
+
+  const handleIngredientUnitPicker = (unit: string) => {
+    if (unit === CUSTOM_UNIT_LABEL) {
+      openCustomIngredientUnitDialog(activeIngredientInfo.index);
+    } else {
+      updateCallback({ unit });
+    }
   };
 
   return (
@@ -139,15 +144,11 @@ function ActiveIngredientRow({
       </View>
       <View style={{ flex: 1.2 }}>
         <DropdownPicker
-          options={Object.values(IngredientAmountUnit)}
-          initialValue={
-            activeIngredientInfo.unit ?? IngredientAmountUnit.Milligram
-          }
-          onValueChange={(unit: IngredientAmountUnit) => {
-            updateCallback({ unit });
-          }}
-          getLabel={(unit) => ingredientAmountUnitEnumToDisplayForm(unit)}
-          placeholder="Unit"
+          options={[...PREDEFINED_INGREDIENT_AMOUNT_UNITS, CUSTOM_UNIT_LABEL]}
+          initialValue={activeIngredientInfo.unit ?? IAU_MILLIGRAM}
+          onValueChange={handleIngredientUnitPicker}
+          getLabel={(label) => (label === CUSTOM_UNIT_LABEL ? "..." : label)}
+          placeholder={t("Unit")}
           pressableStyle={{
             ...styles.ingredientPickerContainer,
             borderColor: theme.colors.border,
@@ -205,6 +206,8 @@ export function EditMedicineScreen() {
   >([]);
 
   const [existingNames, setExistingNames] = React.useState<string[]>([]);
+  const [customIngredientUnitDialog, setCustomIngredientUnitDialog] =
+    React.useState<number | null>(null);
 
   const loadMedicineNames = React.useCallback(async () => {
     const existingNames = await getExistingMedicineAndAssessmentNames(db);
@@ -256,7 +259,7 @@ export function EditMedicineScreen() {
     const nameSameAsInitial = isEqualLowerCase(nameValidated, initialName);
     if (
       nameValidated &&
-      ((nameValidated.length < NAME_MAX_LENGTH &&
+      ((nameValidated.length <= NAME_MAX_LENGTH &&
         !existingNames.includes(nameValidated.toLowerCase()) &&
         VALID_NAME.test(nameValidated)) ||
         (nameIsOkWhenNotChanged && nameSameAsInitial))
@@ -292,7 +295,7 @@ export function EditMedicineScreen() {
       }
 
       if (Object.keys(errors).length > 0) {
-        newIngredientErrors[ing.elementKey] = errors;
+        newIngredientErrors[ing.index] = errors;
       }
     });
     setIngredientErrors(newIngredientErrors);
@@ -364,28 +367,44 @@ export function EditMedicineScreen() {
   const handleRemoveActiveIngredient = (elementKey: number) => {
     return () => {
       setActiveIngredientInfos((current) =>
-        current.filter((ing) => ing.elementKey !== elementKey),
+        current.filter((ing) => ing.index !== elementKey),
       );
     };
   };
 
   const updateActiveIngredient = (
-    elementKey: number,
+    index: number,
     updates: Partial<{
       name: string | null;
       amount: string | null;
-      unit: IngredientAmountUnit | null;
+      unit: string;
     }>,
   ) => {
-    setActiveIngredientInfos((current) =>
-      current.map((ing) =>
-        ing.elementKey === elementKey ? { ...ing, ...updates } : ing,
-      ),
-    );
+    setActiveIngredientInfos((current) => {
+      const next = current.map((ing) =>
+        ing.index === index ? { ...ing, ...updates } : ing,
+      );
+      console.log(next, current, next === current);
+      return next;
+    });
+  };
+
+  const handleCustomIngredientUnitSave = (value: string) => {
+    // always not null, if it's null there wouldn't be a dialog
+    if (customIngredientUnitDialog !== null) {
+      updateActiveIngredient(customIngredientUnitDialog, { unit: value });
+      setCustomIngredientUnitDialog(null);
+    }
   };
 
   return (
     <DefaultMainContainer>
+      {customIngredientUnitDialog !== null && (
+        <CustomUnitDialog
+          onSave={handleCustomIngredientUnitSave}
+          onCancel={() => setCustomIngredientUnitDialog(null)}
+        />
+      )}
       <DefaultKeyboardAvoidingView>
         <ScrollView
           style={eStyles.mainScrollContainer}
@@ -438,14 +457,15 @@ export function EditMedicineScreen() {
           <View>
             {activeIngredientInfos.map((ing) => (
               <ActiveIngredientRow
-                key={ing.elementKey}
+                key={ing.index}
                 activeIngredientInfo={ing}
                 updateCallback={(updates) =>
-                  updateActiveIngredient(ing.elementKey, updates)
+                  updateActiveIngredient(ing.index, updates)
                 }
-                removeCallback={handleRemoveActiveIngredient(ing.elementKey)}
+                removeCallback={handleRemoveActiveIngredient(ing.index)}
                 removeButton={activeIngredientInfos.length === 1 ? false : true}
-                errors={ingredientErrors[ing.elementKey]}
+                openCustomIngredientUnitDialog={setCustomIngredientUnitDialog}
+                errors={ingredientErrors[ing.index]}
                 theme={theme}
               />
             ))}
@@ -458,7 +478,7 @@ export function EditMedicineScreen() {
             <Text
               style={[styles.addButtonText, { color: theme.colors.primary }]}
             >
-              + Add Ingredient
+              {"+ " + t("Add Ingredient")}
             </Text>
           </TouchableOpacity>
         </ScrollView>
@@ -486,7 +506,7 @@ export function EditMedicineScreen() {
   );
 }
 
-const ING_HEIGHT: number = 50;
+const ING_HEIGHT: number = SECONDARY_PRESSABLE_HEIGHT;
 const ING_FONT_SIZE: number = 17;
 
 const styles = StyleSheet.create({
@@ -551,7 +571,7 @@ const styles = StyleSheet.create({
     marginRight: 30,
   },
   addButtonText: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "600",
   },
 });

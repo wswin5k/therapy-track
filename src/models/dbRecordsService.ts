@@ -10,10 +10,7 @@ import {
   dbGetUnscheduledDosageRecords,
   dbGetUnscheduledMeasurementRecords,
 } from "./dbAccess";
-import {
-  baseUnitFormDesignation,
-  ingredientAmountUnitEnumToDisplayForm,
-} from "../navigation/enumMappings";
+import { baseUnitFormDesignation } from "../navigation/enumMappings";
 import { Metric, SourceType } from "./Gauge";
 import {
   Assessment,
@@ -30,7 +27,6 @@ import {
   UnscheduledMeasurementRecord,
 } from "./Records";
 import {
-  IngredientAmountUnit,
   isWeightUnit,
   maxWeightUnit,
   Medicine,
@@ -212,7 +208,7 @@ export async function getAssessmentRecords(
 
 function applyActiveIngredientWeightUnits(
   dayToLabelToValue: Map<string, Map<string, number>>,
-  labelToWeightUnits: Map<string, Set<IngredientAmountUnit>>,
+  labelToWeightUnits: Map<string, Set<string>>,
 ): Map<string, string> {
   // 1. Calculates appropriate weight unit.
   // 2. Updates the record data mapping (dayToLabelToValue) with new amounts.
@@ -235,9 +231,8 @@ function applyActiveIngredientWeightUnits(
   for (const [label, weightUnits] of labelToWeightUnits) {
     const weightUnit = maxWeightUnit([...weightUnits]);
     const weightUnitMultiplier = weightUnitToGramsMultiplier(weightUnit);
-    const weightUnitDisplay = ingredientAmountUnitEnumToDisplayForm(weightUnit);
 
-    labelToUnit.set(label, weightUnitDisplay);
+    labelToUnit.set(label, weightUnit);
 
     for (const labelToValues of dayToLabelToValue.values()) {
       updateRow(labelToValues, label, weightUnitMultiplier);
@@ -295,10 +290,7 @@ export async function getMedicineRecords(
   const fullLabelToShortLabel = new Map<string, string>();
   const shortLabelCounts = new Map<string, number>();
 
-  const activeIngredientLabelToWeightUnits = new Map<
-    string,
-    Set<IngredientAmountUnit>
-  >();
+  const activeIngredientLabelToWeightUnits = new Map<string, Set<string>>();
   const newColumnConfigs = new Map<string, NewColumnConfig>();
 
   const labelToUnit = new Map();

@@ -9,6 +9,14 @@ export const SECONDARY_PRESSABLE_HEIGHT: number = 50;
 export const TERTIARY_PRESSABLE_HEIGHT: number = 46;
 export const DEFAULT_PRESSABLE_WIDTH: number = 150;
 
+export const SHADOW_STYLE = {
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.15,
+  shadowRadius: 3,
+  elevation: 4,
+};
+
 //styles for edit screens
 export const eStyles = StyleSheet.create({
   mainScrollContainer: {
@@ -23,6 +31,7 @@ export const eStyles = StyleSheet.create({
     fontWeight: "500",
   },
   pressableText: {
+    flexShrink: 1,
     fontSize: 18,
     fontWeight: "400",
   },
@@ -92,7 +101,7 @@ export const eStyles = StyleSheet.create({
 });
 
 // styles for select screens
-const SELECT_PRESSABLE_HEIGHT: number = 54;
+const SELECT_PRESSABLE_HEIGHT: number = PRESSABLE_HEIGHT;
 
 export const sStyles = StyleSheet.create({
   selectMainContainer: {

@@ -11,7 +11,11 @@ import {
   TextStyle,
 } from "react-native";
 import { useFocusEffect, useTheme } from "@react-navigation/native";
-import { DEFAULT_BORDER_RADIUS, ERROR_BORDER_WIDTH } from "../commonStyles";
+import {
+  DEFAULT_BORDER_RADIUS,
+  ERROR_BORDER_WIDTH,
+  SHADOW_STYLE,
+} from "../commonStyles";
 import { eStyles } from "../commonStyles";
 import { Portal } from "@gorhom/portal";
 
@@ -68,7 +72,7 @@ export function DropdownPicker<T>({
   }
 
   const handleSelect = (value: T) => {
-    setSelectedValue(value);
+    //setSelectedValue(value);
     onValueChange(value);
     setModalVisible(false);
   };
@@ -255,12 +259,8 @@ const styles = StyleSheet.create({
   dropdownContainer: {
     borderWidth: 1,
     borderRadius: DEFAULT_BORDER_RADIUS,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 4,
     overflow: "hidden",
+    ...SHADOW_STYLE,
   },
   optionItem: {
     paddingHorizontal: 12,
