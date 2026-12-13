@@ -1398,6 +1398,7 @@ export async function dbUpdateGauge(
 }
 
 export async function dbDeleteGauge(db: SQLiteDatabase, id: number) {
+  await db.runAsync("DELETE FROM gauges_records WHERE gauge = ?", id);
   await db.runAsync("DELETE FROM gauges WHERE id = ?", id);
 }
 
