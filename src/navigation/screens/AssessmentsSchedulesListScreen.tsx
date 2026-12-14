@@ -22,7 +22,10 @@ import { frequencyToDisplayForm, getWeekdays } from "./ScheduleScreens/common";
 import { AssessmentSchedule } from "../../models/AssessmentSchedule";
 import { capitalizeFirstLetter } from "../utils";
 import { lStyles } from "../../commonStyles";
-import { seperateAndSortSchedules } from "./MedicineSchedulesListScreen";
+import {
+  SeparatorHeader,
+  seperateAndSortSchedules,
+} from "./MedicineSchedulesListScreen";
 
 type EditMedicineScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -271,26 +274,18 @@ export function AssessmentSchedulesListScreen() {
     schedules: AssessmentSchedule[],
     label: string,
     idxOffset: number,
+    renderLeftLine: boolean = true,
+    renderRightLine: boolean = true,
   ) => {
     return (
       schedules.length > 0 && (
         <>
-          <View style={lStyles.seperatorContainer}>
-            <View
-              style={[
-                lStyles.separtorLine,
-                { backgroundColor: theme.colors.textSecondary },
-              ]}
-            />
-            <Text
-              style={[
-                lStyles.separatorText,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              {label}
-            </Text>
-          </View>
+          <SeparatorHeader
+            label={label}
+            renderLeftLine={renderLeftLine}
+            renderRightLine={renderRightLine}
+          />
+
           {schedules.map((s, idxLocal) => {
             const idx = idxLocal + idxOffset;
             return (
@@ -343,11 +338,19 @@ export function AssessmentSchedulesListScreen() {
           {noSchedules && renderEmptyState()}
 
           {renderGroup(ongoningSchedules, "Ongoing", 0)}
-          {renderGroup(futureSchedules, "Future", ongoningSchedules.length)}
+          {renderGroup(
+            futureSchedules,
+            "Future",
+            ongoningSchedules.length,
+            true,
+            false,
+          )}
           {renderGroup(
             finishedSchedules,
             "Finished",
             ongoningSchedules.length + futureSchedules.length,
+            false,
+            true,
           )}
 
           <TouchableOpacity
