@@ -113,6 +113,7 @@ export function AssessmentInput({
             max={valueDomain.max}
             fractionalStepsBelowZero={false}
             onChange={handleValueChange}
+            error={valueError}
           />
         ) : (
           <NumericKeyboardInput

@@ -28,9 +28,9 @@ import HistoryTable, { TableData } from "./HistoryTable";
 import {
   deserializeDateOnly,
   getShiftedDateOnly,
-  isLessDateOnly,
   serializeDateOnly,
 } from "../../../dateOnlyUtils";
+import { isLessDate } from "../../utils";
 import { getDisplayDirectoryName, transpose2DArray } from "../../utils";
 import {
   ColumnConfig,
@@ -81,26 +81,26 @@ const filterDateRangeAndPage = (
   let endIdx = rowHeadersAll.length - 1;
   if (dateRange.startDate !== null) {
     while (
-      isLessDateOnly(rowHeadersAll[endIdx], dateRange.startDate) &&
+      isLessDate(rowHeadersAll[endIdx], dateRange.startDate) &&
       endIdx > 0
     ) {
       endIdx -= 1;
     }
     endIdx += 1;
-    if (isLessDateOnly(rowHeadersAll[0], dateRange.startDate)) {
+    if (isLessDate(rowHeadersAll[0], dateRange.startDate)) {
       endIdx = 0;
     }
   }
   let startIdx = 0;
   if (dateRange.endDate !== null) {
     while (
-      isLessDateOnly(dateRange.endDate, rowHeadersAll[startIdx]) &&
+      isLessDate(dateRange.endDate, rowHeadersAll[startIdx]) &&
       startIdx < rowHeadersAll.length - 1
     ) {
       startIdx += 1;
     }
     if (
-      isLessDateOnly(dateRange.endDate, rowHeadersAll[rowHeadersAll.length - 1])
+      isLessDate(dateRange.endDate, rowHeadersAll[rowHeadersAll.length - 1])
     ) {
       startIdx = rowHeadersAll.length;
     }

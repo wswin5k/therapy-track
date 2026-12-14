@@ -29,6 +29,7 @@ export const eStyles = StyleSheet.create({
   labelText: {
     fontSize: 17,
     fontWeight: "500",
+    flexShrink: 1,
   },
   pressableText: {
     flexShrink: 1,
