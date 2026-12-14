@@ -32,6 +32,8 @@ const resources = {
       gram_other: "grams",
       "gram (g)_other": "grams",
       gummy_other: "gummies",
+      lozenge_other: "lozenges",
+      patch_other: "patches",
       suppository_other: "suppositories",
       dose_other: "doses",
 
