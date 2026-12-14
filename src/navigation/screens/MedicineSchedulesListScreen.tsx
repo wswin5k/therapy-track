@@ -25,6 +25,44 @@ import { lStyles } from "../../commonStyles";
 import { getTodayDateOnly } from "../../dateOnlyUtils";
 import { AssessmentSchedule } from "../../models/AssessmentSchedule";
 
+export function SeparatorHeader({
+  label,
+  renderLeftLine = true,
+  renderRightLine = true,
+}: {
+  label: string;
+  renderLeftLine: boolean;
+  renderRightLine: boolean;
+}) {
+  const theme = useTheme();
+
+  return (
+    <View style={lStyles.seperatorContainer}>
+      {renderLeftLine && (
+        <View
+          style={[
+            lStyles.separtorLine,
+            { backgroundColor: theme.colors.textSecondary },
+          ]}
+        />
+      )}
+      <Text
+        style={[lStyles.separatorText, { color: theme.colors.textSecondary }]}
+      >
+        {label}
+      </Text>
+      {renderRightLine && (
+        <View
+          style={[
+            lStyles.separtorLine,
+            { backgroundColor: theme.colors.textSecondary },
+          ]}
+        />
+      )}
+    </View>
+  );
+}
+
 type EditMedicineScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
   "EditMedicineScheduleScreen"
@@ -305,26 +343,17 @@ export function MedicineSchedulesListScreen() {
     schedules: MedicineSchedule[],
     label: string,
     idxOffset: number,
+    renderLeftLine: boolean = true,
+    renderRightLine: boolean = true,
   ) => {
     return (
       schedules.length > 0 && (
         <>
-          <View style={lStyles.seperatorContainer}>
-            <View
-              style={[
-                lStyles.separtorLine,
-                { backgroundColor: theme.colors.textSecondary },
-              ]}
-            />
-            <Text
-              style={[
-                lStyles.separatorText,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              {label}
-            </Text>
-          </View>
+          <SeparatorHeader
+            label={label}
+            renderLeftLine={renderLeftLine}
+            renderRightLine={renderRightLine}
+          />
           {schedules.map((s, idxLocal) => {
             const idx = idxLocal + idxOffset;
 
@@ -378,11 +407,19 @@ export function MedicineSchedulesListScreen() {
           {noSchedules && renderEmptyState()}
 
           {renderGroup(ongoningSchedules, "Ongoing", 0)}
-          {renderGroup(futureSchedules, "Future", ongoningSchedules.length)}
+          {renderGroup(
+            futureSchedules,
+            "Future",
+            ongoningSchedules.length,
+            false,
+            true,
+          )}
           {renderGroup(
             finishedSchedules,
             "Finished",
             ongoningSchedules.length + futureSchedules.length,
+            true,
+            false,
           )}
 
           <TouchableOpacity
