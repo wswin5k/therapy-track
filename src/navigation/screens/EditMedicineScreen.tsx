@@ -22,7 +22,11 @@ import {
   PREDEFINED_INGREDIENT_AMOUNT_UNITS,
   IAU_MILLIGRAM,
 } from "../../models/MedicineSchedule";
-import { NAME_MAX_LENGTH, VALID_NAME } from "../../validationConstants";
+import {
+  NAME_MAX_LENGTH,
+  VALID_INGREDIENT_NAME,
+  VALID_NAME,
+} from "../../validationConstants";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { dbInsertMedicine, dbUpdateMedicine } from "../../models/dbAccess";
 import { useSQLiteContext } from "expo-sqlite";
@@ -90,7 +94,7 @@ function ActiveIngredientRow({
 
   return (
     <View style={styles.ingredientRow}>
-      <View style={{ flex: 2.2 }}>
+      <View style={{ flex: 2.3 }}>
         <TextInput
           onChangeText={(text: string) => {
             updateCallback({ name: text });
@@ -115,7 +119,7 @@ function ActiveIngredientRow({
           autoCapitalize="none"
         />
       </View>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 0.9 }}>
         <TextInput
           onChangeText={(amountStr: string) => {
             updateCallback({
@@ -200,7 +204,7 @@ export function EditMedicineScreen() {
     Record<number, { name?: boolean; weight?: boolean }>
   >({});
 
-  const elementKeyCounter = React.useRef<number>(1);
+  const activeIngredientCounterRef = React.useRef<number>(1);
   const [activeIngredientInfos, setActiveIngredientInfos] = React.useState<
     ActiveIngredientInfo[]
   >([]);
@@ -243,8 +247,11 @@ export function EditMedicineScreen() {
               ),
           ),
         );
+        activeIngredientCounterRef.current =
+          medicineInit.activeIngredients.length;
       } else {
         setActiveIngredientInfos([new ActiveIngredientInfo(0)]);
+        activeIngredientCounterRef.current = 1;
       }
       loadMedicineNames();
     }, [route.params, loadMedicineNames]),
@@ -285,7 +292,12 @@ export function EditMedicineScreen() {
     > = {};
     activeIngredientInfos.forEach((ing) => {
       const errors: { name?: boolean; weight?: boolean } = {};
-      if (!ing.name || !ing.name.trim() || !VALID_NAME.test(ing.name.trim())) {
+      const ingNameTrimmed = ing.name && ing.name.trim();
+      if (
+        !ingNameTrimmed ||
+        !VALID_INGREDIENT_NAME.test(ingNameTrimmed) ||
+        ingNameTrimmed.length > NAME_MAX_LENGTH
+      ) {
         errors.name = true;
         medicineValidated = false;
       }
@@ -359,9 +371,9 @@ export function EditMedicineScreen() {
   const handleAddActiveIngredient = () => {
     setActiveIngredientInfos((current) => [
       ...current,
-      new ActiveIngredientInfo(elementKeyCounter.current),
+      new ActiveIngredientInfo(activeIngredientCounterRef.current),
     ]);
-    elementKeyCounter.current += 1;
+    activeIngredientCounterRef.current += 1;
   };
 
   const handleRemoveActiveIngredient = (elementKey: number) => {
