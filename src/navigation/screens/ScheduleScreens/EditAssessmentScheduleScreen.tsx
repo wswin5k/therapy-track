@@ -53,21 +53,6 @@ import {
   checkForGroupConflictsWithSchedules,
 } from "../groupConflictCheckers";
 
-export function checkForRecordConflicts(
-  existingUnscheduledRecords: UnscheduledMeasurementRecord[],
-  groupId: number | null,
-  date: Date,
-): boolean {
-  let conflict = false;
-  for (const r of existingUnscheduledRecords) {
-    if (r.date === date && r.groupId === groupId) {
-      conflict = true;
-    }
-  }
-
-  return conflict;
-}
-
 type EditAssessmentScheduleScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
   "EditAssessmentScheduleScreen"

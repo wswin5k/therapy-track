@@ -4,7 +4,7 @@ import {
   getWeekday,
 } from "../../dateOnlyUtils";
 import { IntervalUnit } from "../../models/Frequency";
-import { isLessOrEqualDate } from "../utils";
+import { isLessDate, isLessOrEqualDate } from "../utils";
 
 class ArithmeticProgression {
   constructor(
@@ -71,6 +71,10 @@ export function checkForConflictsWithRecords(
     if (endDate !== null && !isLessOrEqualDate(r.date, endDate)) {
       continue;
     }
+    if (isLessDate(r.date, startDate)) {
+      continue;
+    }
+
     for (const m of measurements) {
       if (m.groupId !== r.groupId) {
         continue;

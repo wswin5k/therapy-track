@@ -336,3 +336,25 @@ test("overlapping record with schedule, every two weeks, offset: 2", () => {
 
   expect(areSetsEqual(conflicitngGroupIds, new Set([groupId]))).toBe(true);
 });
+
+test("nonoverlapping record with schedule, outside of timerange", () => {
+  // schedule: 2, 16, 30
+  const groupId = null;
+  const record1 = {
+    date: new Date(2026, 10, 8),
+    groupId: groupId,
+  };
+
+  const conflicitngGroupIds = checkForConflictsWithRecords(
+    [record1],
+    {
+      intervalUnit: IntervalUnit.week,
+      intervalLength: 2,
+    },
+    [{ groupId: groupId, offset: 2 }],
+    new Date(2026, 11, 1),
+    new Date(2026, 11, 16),
+  );
+
+  expect(areSetsEqual(conflicitngGroupIds, new Set([]))).toBe(true);
+});
