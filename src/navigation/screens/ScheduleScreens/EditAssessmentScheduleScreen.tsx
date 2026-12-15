@@ -37,14 +37,10 @@ import { DropdownPicker } from "../../../components/DropdownPicker";
 import { ModalPicker } from "../../../components/ModalPicker";
 import { assingDefaultGroups, frequencySelectionMap } from "./common";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import {
-  AssessmentSchedule,
-  Measurement,
-} from "../../../models/AssessmentSchedule";
+import { AssessmentSchedule } from "../../../models/AssessmentSchedule";
 import { UnscheduledMeasurementRecord } from "../../../models/Records";
 import { ERROR_BORDER_WIDTH } from "../../../commonStyles";
 import {
-  dayDifference,
   getTodayDateOnly,
   getWeekday,
   toDisplayConcise,
@@ -52,159 +48,9 @@ import {
 import { eStyles, PRESSABLE_HEIGHT } from "../../../commonStyles";
 import { frequencySelectionToPickerLabels } from "./common";
 import { DefaultKeyboardAvoidingView } from "../../../components/DefaultKeyboardAvoidingView";
-import { gcd, isLessOrEqualDate } from "../../utils";
-
-class ArithmeticProgression {
-  constructor(
-    public start: number,
-    public end: number | null,
-    public interval: number,
-  ) {}
-}
-
-function getSmallerDateSafe(a: Date | null, b: Date | null): Date | null {
-  if (a === null && b === null) {
-    return null;
-  } else if (a === null) {
-    return b;
-  } else if (b === null) {
-    return a;
-  } else {
-    return isLessOrEqualDate(a, b) ? a : b;
-  }
-}
-
-export function checkForGroupConflictsWithSchedules(
-  existingSchedules: AssessmentSchedule[],
-  freq: Frequency,
-  measurements: { groupId: number | null; offset: number }[],
-  startDate: Date,
-  endDate: Date | null,
-): Set<number | null> {
-  const matchingSchedules = existingSchedules.filter((es) => {
-    //const esGroupIds = new Set(es.measurements.map((m) => m.groupId));
-    //const commonGroupIds = esGroupIds.intersection(groupIds);
-    if (
-      // closed intervals overlap
-      (endDate !== null &&
-        es.endDate !== null &&
-        isLessOrEqualDate(es.startDate, endDate) &&
-        isLessOrEqualDate(startDate, es.endDate)) ||
-      // closed interval with open interval overlap
-      (endDate !== null &&
-        es.endDate === null &&
-        isLessOrEqualDate(es.startDate, endDate)) ||
-      (endDate === null &&
-        es.endDate !== null &&
-        isLessOrEqualDate(startDate, es.endDate)) ||
-      // both open intervals always overlap
-      (endDate === null && es.endDate === null)
-    ) {
-      return true;
-    }
-  });
-
-  const aIntervalLengthInDays =
-    freq.intervalUnit === IntervalUnit.week
-      ? freq.intervalLength * 7
-      : freq.intervalLength;
-  const arithemticProgressionPairs: {
-    infinite: boolean;
-    groupId: number | null;
-    aAP: ArithmeticProgression;
-    bAP: ArithmeticProgression;
-  }[] = [];
-
-  matchingSchedules.forEach((es) => {
-    const earlierEnd = getSmallerDateSafe(endDate, es.endDate);
-
-    let aStartBaseline = null;
-    let bStartBaseline = null;
-
-    let abEnd = null;
-    const bIntervalLengthInDays =
-      es.freq.intervalUnit === IntervalUnit.week
-        ? es.freq.intervalLength * 7
-        : freq.intervalLength;
-
-    if (isLessOrEqualDate(startDate, es.startDate)) {
-      // a's startDate is 0 point
-      bStartBaseline = dayDifference(startDate, es.startDate);
-      aStartBaseline = 0;
-
-      if (earlierEnd !== null) {
-        abEnd = dayDifference(startDate, earlierEnd);
-      }
-    } else {
-      // b's startDate is 0 point
-      bStartBaseline = 0;
-      aStartBaseline = dayDifference(startDate, es.startDate);
-
-      if (earlierEnd !== null) {
-        abEnd = dayDifference(es.startDate, earlierEnd);
-      }
-    }
-
-    for (const aMeasurement of es.measurements) {
-      for (const bMeasurement of measurements) {
-        if (aMeasurement.groupId !== bMeasurement.groupId) {
-          continue;
-        }
-
-        arithemticProgressionPairs.push({
-          infinite: abEnd === null,
-          groupId: aMeasurement.groupId,
-          aAP: new ArithmeticProgression(
-            aStartBaseline + aMeasurement.offset,
-            abEnd,
-            aIntervalLengthInDays,
-          ),
-          bAP: new ArithmeticProgression(
-            bStartBaseline + bMeasurement.offset,
-            abEnd,
-            bIntervalLengthInDays,
-          ),
-        });
-      }
-    }
-  });
-
-  const conflicitngGroupIds: Set<number | null> = new Set();
-
-  for (const { infinite, aAP, bAP, groupId } of arithemticProgressionPairs) {
-    if (!infinite) {
-      const aDays = new Set();
-      const bDays = new Set();
-      let aDay = aAP.start;
-      while (aDay <= aAP.end!) {
-        aDays.add(aDay);
-        aDay += aAP.interval;
-      }
-
-      let bDay = bAP.start;
-      while (bDay <= bAP.end!) {
-        bDays.add(bDay);
-        bDay += bAP.interval;
-      }
-
-      const abDays = aDays.intersection(bDays);
-      if (abDays.size > 0) {
-        conflicitngGroupIds.add(groupId);
-      }
-    } else {
-      if (
-        Math.abs(aAP.start - bAP.start) % gcd(aAP.interval, bAP.interval) ===
-        0
-      ) {
-        conflicitngGroupIds.add(groupId);
-      }
-    }
-  }
-  return conflicitngGroupIds;
-}
+import { checkForGroupConflictsWithSchedules } from "../groupConflictCheckers";
 
 export function checkForRecordConflicts(
-  existingSchedules: AssessmentSchedule[],
   existingUnscheduledRecords: UnscheduledMeasurementRecord[],
   groupId: number | null,
   date: Date,
@@ -216,11 +62,7 @@ export function checkForRecordConflicts(
     }
   }
 
-  // probably iterate until date and check the conflict
-  for (const s of existingSchedules) {
-  }
-
-  return true;
+  return conflict;
 }
 
 type EditAssessmentScheduleScreenNavigationProp = NativeStackNavigationProp<

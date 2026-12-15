@@ -117,6 +117,14 @@ export function compareDate(a: Date, b: Date): number {
   return b.getTime() - a.getTime();
 }
 
+export function isLessOrEqualDate(first: Date, second: Date): boolean {
+  return first.getTime() <= second.getTime();
+}
+
+export function isLessDate(first: Date, second: Date): boolean {
+  return first.getTime() < second.getTime();
+}
+
 interface HasCreatedAt {
   createdAt: Date;
 }
@@ -191,22 +199,4 @@ export function transpose2DArray(array: string[][]) {
     out[j] = col;
   }
   return out;
-}
-
-export function isLessOrEqualDate(first: Date, second: Date): boolean {
-  return first.getTime() <= second.getTime();
-}
-export function isLessDate(first: Date, second: Date): boolean {
-  return first.getTime() < second.getTime();
-}
-
-export function gcd(a: number, b: number) {
-  a = Math.abs(a);
-  b = Math.abs(b);
-
-  while (b !== 0) {
-    [a, b] = [b, a % b];
-  }
-
-  return a;
 }
