@@ -44,11 +44,14 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   deserializeDateOnly,
   getTodayDateOnly,
-  isEqualDateOnly,
   toDisplayConcise,
 } from "../../dateOnlyUtils";
 import { eStyles } from "../../commonStyles";
 import { ERROR_BORDER_WIDTH } from "../../commonStyles";
+import {
+  checkForRecordsWithRecordConflicts,
+  checkForRecordsWithSchedulesConflicts,
+} from "./groupConflictCheckers";
 
 type EditSingleMeasurementScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -71,12 +74,11 @@ export function EditSingleMeasurementScreen() {
   const [groupIdx, setGroupIdx] = React.useState<number>(-1);
 
   const [groupError, setGroupError] = React.useState<boolean>(false);
-  const [existingAssessmentSchedules, setExistingAssessmentSchedules] =
-    React.useState<AssessmentSchedule[]>([]);
-  const [
-    existingUnscheduledMeasurementRecords,
-    setExistingUnscheduledMeasurementRecords,
-  ] = React.useState<UnscheduledMeasurementRecord[]>([]);
+
+  const existingAssessmentSchedulesRef = React.useRef<AssessmentSchedule[]>([]);
+  const existingUnscheduledMeasurementRecordsRef = React.useRef<
+    UnscheduledMeasurementRecord[]
+  >([]);
 
   const [assessment, setAssessment] = React.useState<AssessmentParam | null>(
     null,
@@ -100,24 +102,19 @@ export function EditSingleMeasurementScreen() {
         const groups = await dbGetGroups(db);
         setGroups(groups);
 
-        const newExistingAssessmentSchedules = (
+        existingAssessmentSchedulesRef.current = (
           await dbGetAssessmentSchedules(db)
         ).filter(
           (a) =>
             params.assessment.dbId !== undefined &&
             a.assessment.dbId === params.assessment.dbId,
         );
-        setExistingAssessmentSchedules(newExistingAssessmentSchedules);
-
-        const newExistingUnscheduledMeasurementRecords = (
+        existingUnscheduledMeasurementRecordsRef.current = (
           await dbGetUnscheduledMeasurementRecords(db)
         ).filter(
           (a) =>
             params.assessment.dbId !== undefined &&
             a.assessmentId === params.assessment.dbId,
-        );
-        setExistingUnscheduledMeasurementRecords(
-          newExistingUnscheduledMeasurementRecords,
         );
       };
       setData();
@@ -153,25 +150,22 @@ export function EditSingleMeasurementScreen() {
           ) {
             const groupId = groupIdx === -1 ? null : groups[groupIdx].dbId;
 
-            const existingAssessemtnSchedulesWithinDate =
-              existingAssessmentSchedules.filter(
-                (ea) =>
-                  date &&
-                  ea.startDate <= date &&
-                  (ea.endDate === null || date <= ea.endDate),
+            const conflictingSchedulesGroupIds =
+              checkForRecordsWithSchedulesConflicts(
+                [{ date, groupId }],
+                existingAssessmentSchedulesRef.current,
               );
-            const existingUnscheduledMeasurementRecordsWithinDate =
-              existingUnscheduledMeasurementRecords.filter(
-                (mr) => date !== null && isEqualDateOnly(date, mr.date),
+
+            const conflictingRecordsGroupIds =
+              checkForRecordsWithRecordConflicts(
+                existingUnscheduledMeasurementRecordsRef.current,
+                { date, groupId },
               );
-            if (
-              !existingAssessemtnSchedulesWithinDate.some((as) =>
-                as.measurements.some((m) => m.groupId === groupId),
-              ) &&
-              !existingUnscheduledMeasurementRecordsWithinDate.some(
-                (mr) => mr.groupId === groupId,
-              )
-            ) {
+            const conflictingGroupIds = conflictingSchedulesGroupIds.union(
+              conflictingRecordsGroupIds,
+            );
+
+            if (!conflictingGroupIds.has(groupId)) {
               return { date, assessment, value };
             } else {
               setGroupError(true);
@@ -216,6 +210,7 @@ export function EditSingleMeasurementScreen() {
   };
 
   const handleGroupChange = (value: number) => {
+    setGroupError(false);
     setGroupIdx(value);
   };
 

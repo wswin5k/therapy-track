@@ -125,6 +125,10 @@ export function isLessDate(first: Date, second: Date): boolean {
   return first.getTime() < second.getTime();
 }
 
+export function isEqualDate(first: Date, second: Date): boolean {
+  return first.getTime() === second.getTime();
+}
+
 interface HasCreatedAt {
   createdAt: Date;
 }

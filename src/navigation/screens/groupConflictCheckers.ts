@@ -3,6 +3,7 @@ import {
   getShiftedDateOnly,
   getWeekday,
 } from "../../dateOnlyUtils";
+import { isEqualDate } from "../utils";
 import { IntervalUnit } from "../../models/Frequency";
 import { isLessDate, isLessOrEqualDate } from "../utils";
 
@@ -59,41 +60,40 @@ interface RecordI {
   groupId: number | null;
 }
 
-export function checkForConflictsWithRecords(
-  existingUnscheduledRecords: RecordI[],
-  freq: FrequencyI,
-  measurements: MeasurementI[],
-  startDate: Date,
-  endDate: Date | null,
+export function checkForRecordsWithSchedulesConflicts(
+  records: RecordI[],
+  schedules: ScheduleI[],
 ): Set<number | null> {
   const conflicitngGroupIds: Set<number | null> = new Set();
-  for (const r of existingUnscheduledRecords) {
-    if (endDate !== null && !isLessOrEqualDate(r.date, endDate)) {
-      continue;
-    }
-    if (isLessDate(r.date, startDate)) {
-      continue;
-    }
-
-    for (const m of measurements) {
-      if (m.groupId !== r.groupId) {
+  for (const s of schedules) {
+    for (const r of records) {
+      if (s.endDate !== null && !isLessOrEqualDate(r.date, s.endDate)) {
+        continue;
+      }
+      if (isLessDate(r.date, s.startDate)) {
         continue;
       }
 
-      if (freq.intervalUnit === IntervalUnit.day) {
-        const dayDiff = dayDifference(r.date, startDate);
-        if (dayDiff % freq.intervalLength === 0) {
-          conflicitngGroupIds.add(m.groupId);
+      for (const m of s.measurements) {
+        if (m.groupId !== r.groupId) {
+          continue;
         }
-      } else if (freq.intervalUnit === IntervalUnit.week) {
-        const startDayWeekday = getWeekday(startDate);
-        const startDayWeekStart = getShiftedDateOnly(
-          startDate,
-          -startDayWeekday,
-        );
-        const dayDiff = dayDifference(r.date, startDayWeekStart);
-        if ((dayDiff - m.offset) % (7 * freq.intervalLength) === 0) {
-          conflicitngGroupIds.add(m.groupId);
+
+        if (s.freq.intervalUnit === IntervalUnit.day) {
+          const dayDiff = dayDifference(r.date, s.startDate);
+          if (dayDiff % s.freq.intervalLength === 0) {
+            conflicitngGroupIds.add(m.groupId);
+          }
+        } else if (s.freq.intervalUnit === IntervalUnit.week) {
+          const startDayWeekday = getWeekday(s.startDate);
+          const startDayWeekStart = getShiftedDateOnly(
+            s.startDate,
+            -startDayWeekday,
+          );
+          const dayDiff = dayDifference(r.date, startDayWeekStart);
+          if ((dayDiff - m.offset) % (7 * s.freq.intervalLength) === 0) {
+            conflicitngGroupIds.add(m.groupId);
+          }
         }
       }
     }
@@ -102,7 +102,7 @@ export function checkForConflictsWithRecords(
   return conflicitngGroupIds;
 }
 
-export function checkForGroupConflictsWithSchedules(
+export function checkForSchedulesWithScheduleConflicts(
   existingSchedules: ScheduleI[],
   freq: FrequencyI,
   measurements: MeasurementI[],
@@ -244,4 +244,16 @@ export function checkForGroupConflictsWithSchedules(
     }
   }
   return conflicitngGroupIds;
+}
+
+export function checkForRecordsWithRecordConflicts(
+  existingRecords: RecordI[],
+  record: RecordI,
+): Set<number | null> {
+  for (const r of existingRecords) {
+    if (isEqualDate(r.date, record.date) && record.groupId === r.groupId) {
+      return new Set([record.groupId]);
+    }
+  }
+  return new Set();
 }

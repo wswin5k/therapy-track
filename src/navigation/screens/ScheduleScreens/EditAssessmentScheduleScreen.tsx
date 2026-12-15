@@ -49,8 +49,8 @@ import { eStyles, PRESSABLE_HEIGHT } from "../../../commonStyles";
 import { frequencySelectionToPickerLabels } from "./common";
 import { DefaultKeyboardAvoidingView } from "../../../components/DefaultKeyboardAvoidingView";
 import {
-  checkForConflictsWithRecords,
-  checkForGroupConflictsWithSchedules,
+  checkForRecordsWithSchedulesConflicts,
+  checkForSchedulesWithScheduleConflicts,
 } from "../groupConflictCheckers";
 
 type EditAssessmentScheduleScreenNavigationProp = NativeStackNavigationProp<
@@ -318,19 +318,17 @@ export function EditAssessmentScheduleScreen() {
     }
 
     if (isDataValid && freqRef.current && startDate) {
-      const schedulesConflictingGroupIds = checkForGroupConflictsWithSchedules(
-        existingAssessmentSchedulesRef.current,
-        freqRef.current,
-        measurements,
-        startDate,
-        endDate,
-      );
-      const recordsConflictingGroupIds = checkForConflictsWithRecords(
+      const schedulesConflictingGroupIds =
+        checkForSchedulesWithScheduleConflicts(
+          existingAssessmentSchedulesRef.current,
+          freqRef.current,
+          measurements,
+          startDate,
+          endDate,
+        );
+      const recordsConflictingGroupIds = checkForRecordsWithSchedulesConflicts(
         existingUnscheduledMeasurementRecordsRef.current,
-        freqRef.current,
-        measurements,
-        startDate,
-        endDate,
+        [{ freq: freqRef.current, measurements, startDate, endDate }],
       );
 
       const conflictingGroupIds = schedulesConflictingGroupIds.union(

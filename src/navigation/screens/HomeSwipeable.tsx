@@ -21,9 +21,9 @@ import {
 import {
   dayDifference,
   deserializeDateOnly,
-  isEqualDateOnly,
   serializeDateOnly,
 } from "../../dateOnlyUtils";
+import { isEqualDate } from "../utils";
 import { getTodayDateOnly } from "../../dateOnlyUtils";
 import { FloatingActionButton } from "../../components/FloatingActionButton";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
@@ -220,7 +220,7 @@ export function HomeSwipeable() {
         <Home
           date={date}
           groupIdFromNotification={
-            dateFromNotification && isEqualDateOnly(dateFromNotification, date)
+            dateFromNotification && isEqualDate(dateFromNotification, date)
               ? groupIdFromNotification
               : undefined
           }
