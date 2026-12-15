@@ -109,6 +109,8 @@ export class Dosage {
   constructor(
     public amount: number,
     public index: number,
+    // offset applies only to IntervalUnit.week and means weekday
+    // where Mon = 0 ... Sun = 6
     public offset: number,
     public groupId: number | null = null,
     public dbId: number,

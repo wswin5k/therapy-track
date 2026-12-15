@@ -1,4 +1,8 @@
-import { dayDifference } from "../../dateOnlyUtils";
+import {
+  dayDifference,
+  getShiftedDateOnly,
+  getWeekday,
+} from "../../dateOnlyUtils";
 import { IntervalUnit } from "../../models/Frequency";
 import { isLessOrEqualDate } from "../utils";
 
@@ -50,6 +54,50 @@ function getSmallerDateSafe(a: Date | null, b: Date | null): Date | null {
   }
 }
 
+interface RecordI {
+  date: Date;
+  groupId: number | null;
+}
+
+export function checkForConflictsWithRecords(
+  existingUnscheduledRecords: RecordI[],
+  freq: FrequencyI,
+  measurements: MeasurementI[],
+  startDate: Date,
+  endDate: Date | null,
+): Set<number | null> {
+  const conflicitngGroupIds: Set<number | null> = new Set();
+  for (const r of existingUnscheduledRecords) {
+    if (endDate !== null && !isLessOrEqualDate(r.date, endDate)) {
+      continue;
+    }
+    for (const m of measurements) {
+      if (m.groupId !== r.groupId) {
+        continue;
+      }
+
+      if (freq.intervalUnit === IntervalUnit.day) {
+        const dayDiff = dayDifference(r.date, startDate);
+        if (dayDiff % freq.intervalLength === 0) {
+          conflicitngGroupIds.add(m.groupId);
+        }
+      } else if (freq.intervalUnit === IntervalUnit.week) {
+        const startDayWeekday = getWeekday(startDate);
+        const startDayWeekStart = getShiftedDateOnly(
+          startDate,
+          -startDayWeekday,
+        );
+        const dayDiff = dayDifference(r.date, startDayWeekStart);
+        if ((dayDiff - m.offset) % (7 * freq.intervalLength) === 0) {
+          conflicitngGroupIds.add(m.groupId);
+        }
+      }
+    }
+  }
+
+  return conflicitngGroupIds;
+}
+
 export function checkForGroupConflictsWithSchedules(
   existingSchedules: ScheduleI[],
   freq: FrequencyI,
@@ -58,8 +106,6 @@ export function checkForGroupConflictsWithSchedules(
   endDate: Date | null,
 ): Set<number | null> {
   const matchingSchedules = existingSchedules.filter((es) => {
-    //const esGroupIds = new Set(es.measurements.map((m) => m.groupId));
-    //const commonGroupIds = esGroupIds.intersection(groupIds);
     if (
       // closed intervals overlap
       (endDate !== null &&
@@ -126,17 +172,34 @@ export function checkForGroupConflictsWithSchedules(
         if (aMeasurement.groupId !== bMeasurement.groupId) {
           continue;
         }
+        // measurement's offset is a weekday
+        let bActualOffset = 0;
+        if (es.freq.intervalUnit === IntervalUnit.week) {
+          const startDayWeekday = getWeekday(es.startDate);
+          bActualOffset = bMeasurement.offset - startDayWeekday;
+          if (bActualOffset < 0) {
+            bActualOffset += 7;
+          }
+        }
+        let aActualOffset = 0;
+        if (freq.intervalUnit === IntervalUnit.week) {
+          const startDayWeekday = getWeekday(startDate);
+          aActualOffset = aMeasurement.offset - startDayWeekday;
+          if (aActualOffset < 0) {
+            aActualOffset += 7;
+          }
+        }
 
         arithemticProgressionPairs.push({
           infinite: abEnd === null,
           groupId: aMeasurement.groupId,
           aAP: new ArithmeticProgression(
-            aStartBaseline + aMeasurement.offset,
+            aStartBaseline + aActualOffset,
             abEnd,
             aIntervalLengthInDays,
           ),
           bAP: new ArithmeticProgression(
-            bStartBaseline + bMeasurement.offset,
+            bStartBaseline + bActualOffset,
             abEnd,
             bIntervalLengthInDays,
           ),

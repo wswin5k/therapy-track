@@ -48,7 +48,10 @@ import {
 import { eStyles, PRESSABLE_HEIGHT } from "../../../commonStyles";
 import { frequencySelectionToPickerLabels } from "./common";
 import { DefaultKeyboardAvoidingView } from "../../../components/DefaultKeyboardAvoidingView";
-import { checkForGroupConflictsWithSchedules } from "../groupConflictCheckers";
+import {
+  checkForConflictsWithRecords,
+  checkForGroupConflictsWithSchedules,
+} from "../groupConflictCheckers";
 
 export function checkForRecordConflicts(
   existingUnscheduledRecords: UnscheduledMeasurementRecord[],
@@ -330,18 +333,31 @@ export function EditAssessmentScheduleScreen() {
     }
 
     if (isDataValid && freqRef.current && startDate) {
-      const conflictingGroupIds = checkForGroupConflictsWithSchedules(
+      const schedulesConflictingGroupIds = checkForGroupConflictsWithSchedules(
         existingAssessmentSchedulesRef.current,
         freqRef.current,
         measurements,
         startDate,
         endDate,
       );
-      console.log(conflictingGroupIds);
+      const recordsConflictingGroupIds = checkForConflictsWithRecords(
+        existingUnscheduledMeasurementRecordsRef.current,
+        freqRef.current,
+        measurements,
+        startDate,
+        endDate,
+      );
+
+      const conflictingGroupIds = schedulesConflictingGroupIds.union(
+        recordsConflictingGroupIds,
+      );
 
       const newGroupsErros: boolean[] = [];
-      for (const groupId of measurementIdxToGroupId) {
-        if (conflictingGroupIds.has(groupId)) {
+      for (const [idx, groupId] of measurementIdxToGroupId.entries()) {
+        if (
+          conflictingGroupIds.has(groupId) ||
+          measurementIdxToGroupId.slice(0, idx).includes(groupId)
+        ) {
           newGroupsErros.push(true);
         } else {
           newGroupsErros.push(false);

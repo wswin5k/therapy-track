@@ -52,6 +52,8 @@ export class Assessment {
 export class Measurement {
   constructor(
     public index: number,
+    // offset applies only to IntervalUnit.week and means weekday
+    // where Mon = 0 ... Sun = 6
     public offset: number,
     public groupId: number | null,
     public dbId: number,
