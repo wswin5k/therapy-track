@@ -1,8 +1,9 @@
 import { test, expect } from "@jest/globals";
 import { IntervalUnit } from "../src/models/Frequency";
 import {
-  checkForConflictsWithRecords,
-  checkForGroupConflictsWithSchedules,
+  checkForRecordsWithRecordConflicts,
+  checkForRecordsWithSchedulesConflicts,
+  checkForSchedulesWithScheduleConflicts,
 } from "../src/navigation/screens/groupConflictCheckers";
 
 function areSetsEqual<T>(a: Set<T>, b: Set<T>): boolean {
@@ -25,7 +26,7 @@ test("overlapping infinite schedules: every one day, offset 0, every 4 days, off
     measurements: [{ groupId: groupId, offset: 0 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -51,7 +52,7 @@ test("overlapping infinite schedules: every 8 days, offset 4, every 4 days, offs
     measurements: [{ groupId: groupId, offset: 0 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -79,7 +80,7 @@ test("overlapping infinite schedules: every saturday, every 4 days", () => {
     measurements: [{ groupId: groupId, offset: 5 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -107,7 +108,7 @@ test("overlapping finite schedules: every one week, offset 0, every 4 days, offs
     measurements: [{ groupId: groupId, offset: 0 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -135,7 +136,7 @@ test("non-overlapping infinite schedules: every seven days, offset 0, every one 
     measurements: [{ groupId: groupId, offset: 0 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.week,
@@ -163,7 +164,7 @@ test("overlapping finite schedules: every saturday, every 4 days", () => {
     measurements: [{ groupId: groupId, offset: 5 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -191,7 +192,7 @@ test("overlapping finite schedules: every tuesday, every 4 days", () => {
     measurements: [{ groupId: groupId, offset: 1 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -219,7 +220,7 @@ test("non-overlapping finite schedules: every tuesday, every 4 days", () => {
     measurements: [{ groupId: groupId, offset: 1 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -247,7 +248,7 @@ test("non-overlapping finite schedules: every one week, offset 0, every 4 days, 
     measurements: [{ groupId: groupId, offset: 1 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -272,7 +273,7 @@ test("overlapping infinite schedules, but different groupId: every one day, offs
     measurements: [{ groupId: 0, offset: 0 }],
   };
 
-  const conflicitngGroupIds = checkForGroupConflictsWithSchedules(
+  const conflicitngGroupIds = checkForSchedulesWithScheduleConflicts(
     [es],
     {
       intervalUnit: IntervalUnit.day,
@@ -297,15 +298,19 @@ test("overlapping record with schedule, every 4 days", () => {
     groupId: groupId,
   };
 
-  const conflicitngGroupIds = checkForConflictsWithRecords(
+  const conflicitngGroupIds = checkForRecordsWithSchedulesConflicts(
     [record],
-    {
-      intervalUnit: IntervalUnit.day,
-      intervalLength: 4,
-    },
-    [{ groupId: groupId, offset: 0 }],
-    new Date(2026, 11, 15),
-    null,
+    [
+      {
+        freq: {
+          intervalUnit: IntervalUnit.day,
+          intervalLength: 4,
+        },
+        measurements: [{ groupId: groupId, offset: 0 }],
+        startDate: new Date(2026, 11, 15),
+        endDate: null,
+      },
+    ],
   );
 
   expect(areSetsEqual(conflicitngGroupIds, new Set([groupId]))).toBe(true);
@@ -323,21 +328,25 @@ test("overlapping record with schedule, every two weeks, offset: 2", () => {
     groupId: groupId,
   };
 
-  const conflicitngGroupIds = checkForConflictsWithRecords(
+  const conflicitngGroupIds = checkForRecordsWithSchedulesConflicts(
     [record1, record2],
-    {
-      intervalUnit: IntervalUnit.week,
-      intervalLength: 2,
-    },
-    [{ groupId: groupId, offset: 2 }],
-    new Date(2026, 11, 1),
-    null,
+    [
+      {
+        freq: {
+          intervalUnit: IntervalUnit.week,
+          intervalLength: 2,
+        },
+        measurements: [{ groupId: groupId, offset: 2 }],
+        startDate: new Date(2026, 11, 1),
+        endDate: null,
+      },
+    ],
   );
 
   expect(areSetsEqual(conflicitngGroupIds, new Set([groupId]))).toBe(true);
 });
 
-test("nonoverlapping record with schedule, outside of timerange", () => {
+test("non-overlapping record with schedule, outside of timerange", () => {
   // schedule: 2, 16, 30
   const groupId = null;
   const record1 = {
@@ -345,16 +354,68 @@ test("nonoverlapping record with schedule, outside of timerange", () => {
     groupId: groupId,
   };
 
-  const conflicitngGroupIds = checkForConflictsWithRecords(
+  const conflicitngGroupIds = checkForRecordsWithSchedulesConflicts(
     [record1],
-    {
-      intervalUnit: IntervalUnit.week,
-      intervalLength: 2,
-    },
-    [{ groupId: groupId, offset: 2 }],
-    new Date(2026, 11, 1),
-    new Date(2026, 11, 16),
+    [
+      {
+        freq: {
+          intervalUnit: IntervalUnit.week,
+          intervalLength: 2,
+        },
+        measurements: [{ groupId: groupId, offset: 2 }],
+        startDate: new Date(2026, 11, 1),
+        endDate: new Date(2026, 11, 16),
+      },
+    ],
   );
+
+  expect(areSetsEqual(conflicitngGroupIds, new Set([]))).toBe(true);
+});
+
+// --------------------------------------
+// - checkForRecordsWithRecordConflicts -
+// --------------------------------------
+
+test("checkForRecordsWithRecordConflicts: same date and group id", () => {
+  const groupId = null;
+  const record1 = {
+    date: new Date(2026, 10, 8),
+    groupId: groupId,
+  };
+
+  const conflicitngGroupIds = checkForRecordsWithRecordConflicts([record1], {
+    date: new Date(2026, 10, 8),
+    groupId: groupId,
+  });
+
+  expect(areSetsEqual(conflicitngGroupIds, new Set([groupId]))).toBe(true);
+});
+
+test("checkForRecordsWithRecordConflicts: different date and same group id", () => {
+  const groupId = 2;
+  const record1 = {
+    date: new Date(2026, 10, 9),
+    groupId: groupId,
+  };
+
+  const conflicitngGroupIds = checkForRecordsWithRecordConflicts([record1], {
+    date: new Date(2026, 10, 8),
+    groupId: groupId,
+  });
+
+  expect(areSetsEqual(conflicitngGroupIds, new Set([]))).toBe(true);
+});
+
+test("checkForRecordsWithRecordConflicts: different date and group id", () => {
+  const record1 = {
+    date: new Date(2026, 10, 1),
+    groupId: 3,
+  };
+
+  const conflicitngGroupIds = checkForRecordsWithRecordConflicts([record1], {
+    date: new Date(2026, 10, 8),
+    groupId: 2,
+  });
 
   expect(areSetsEqual(conflicitngGroupIds, new Set([]))).toBe(true);
 });
