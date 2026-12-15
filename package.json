@@ -9,7 +9,7 @@
     "ios": "expo run:ios",
     "lint": "eslint .",
     "lintfix": "eslint --fix .",
-    "format": "prettier --write src",
+    "format": "prettier --write src __tests__",
     "test": "jest"
   },
   "jest": {
@@ -42,8 +42,6 @@
     "expo-splash-screen": "~58.0.10",
     "expo-sqlite": "~58.0.13",
     "i18next": "^26.6.0",
-    "jest": "~30.5.2",
-    "jest-expo": "~58.0.16",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^17.1.10",
