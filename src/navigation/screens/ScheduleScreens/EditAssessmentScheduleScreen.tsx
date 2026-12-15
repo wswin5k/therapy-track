@@ -48,6 +48,10 @@ import {
 import { eStyles, PRESSABLE_HEIGHT } from "../../../commonStyles";
 import { frequencySelectionToPickerLabels } from "./common";
 import { DefaultKeyboardAvoidingView } from "../../../components/DefaultKeyboardAvoidingView";
+import {
+  checkForConflictsWithRecords,
+  checkForGroupConflictsWithSchedules,
+} from "../groupConflictCheckers";
 
 type EditAssessmentScheduleScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -104,12 +108,10 @@ export function EditAssessmentScheduleScreen() {
   );
   const [groupsErrors, setGroupsErrors] = React.useState<boolean[]>([]);
 
-  const [existingAssessmentSchedules, setExistingAssessmentSchedules] =
-    React.useState<AssessmentSchedule[]>([]);
-  const [
-    existingUnscheduledMeasurementRecords,
-    setExistingUnscheduledMeasurementRecords,
-  ] = React.useState<UnscheduledMeasurementRecord[]>([]);
+  const existingAssessmentSchedulesRef = React.useRef<AssessmentSchedule[]>([]);
+  const existingUnscheduledMeasurementRecordsRef = React.useRef<
+    UnscheduledMeasurementRecord[]
+  >([]);
 
   const weekdays = React.useMemo(() => {
     return getWeekdays(i18n.resolvedLanguage || i18n.language);
@@ -173,23 +175,19 @@ export function EditAssessmentScheduleScreen() {
       navigation.setParams({ customFrequency: undefined });
     }
 
-    const newExistingAssessmentSchedules = (
+    existingAssessmentSchedulesRef.current = (
       await dbGetAssessmentSchedules(db)
     ).filter(
       (a) =>
         params.assessment.dbId !== undefined &&
         a.assessment.dbId === params.assessment.dbId,
     );
-    setExistingAssessmentSchedules(newExistingAssessmentSchedules);
-    const newExistingUnscheduledMeasurementRecords = (
+    existingUnscheduledMeasurementRecordsRef.current = (
       await dbGetUnscheduledMeasurementRecords(db)
     ).filter(
       (a) =>
         params.assessment.dbId !== undefined &&
         a.assessmentId === params.assessment.dbId,
-    );
-    setExistingUnscheduledMeasurementRecords(
-      newExistingUnscheduledMeasurementRecords,
     );
   }, [
     db,
@@ -319,36 +317,43 @@ export function EditAssessmentScheduleScreen() {
       }
     }
 
-    const existingAssessemtnSchedulesWithinDate =
-      existingAssessmentSchedules.filter(
-        (ea) =>
-          !(
-            (endDate !== null && endDate <= ea.startDate) ||
-            (startDate !== null &&
-              ea.endDate !== null &&
-              ea.endDate <= startDate)
-          ),
+    if (isDataValid && freqRef.current && startDate) {
+      const schedulesConflictingGroupIds = checkForGroupConflictsWithSchedules(
+        existingAssessmentSchedulesRef.current,
+        freqRef.current,
+        measurements,
+        startDate,
+        endDate,
       );
-    const existingUnscheduledMeasurementRecordsWithinDate =
-      existingUnscheduledMeasurementRecords.filter(
-        (mr) =>
-          startDate !== null &&
-          startDate <= mr.date &&
-          (endDate === null || mr.date < endDate),
+      const recordsConflictingGroupIds = checkForConflictsWithRecords(
+        existingUnscheduledMeasurementRecordsRef.current,
+        freqRef.current,
+        measurements,
+        startDate,
+        endDate,
       );
-    const newGroupsErros = measurements.map(
-      ({ groupId }) =>
-        existingAssessemtnSchedulesWithinDate.some((as) =>
-          as.measurements.some((m) => m.groupId === groupId),
-        ) ||
-        existingUnscheduledMeasurementRecordsWithinDate.some(
-          (mr) => mr.groupId === groupId,
-        ),
-    );
-    if (newGroupsErros.some(Boolean)) {
-      isDataValid = false;
+
+      const conflictingGroupIds = schedulesConflictingGroupIds.union(
+        recordsConflictingGroupIds,
+      );
+
+      const newGroupsErros: boolean[] = [];
+      for (const [idx, groupId] of measurementIdxToGroupId.entries()) {
+        if (
+          conflictingGroupIds.has(groupId) ||
+          measurementIdxToGroupId.slice(0, idx).includes(groupId)
+        ) {
+          newGroupsErros.push(true);
+        } else {
+          newGroupsErros.push(false);
+        }
+      }
+
+      if (newGroupsErros.some(Boolean)) {
+        isDataValid = false;
+      }
+      setGroupsErrors(newGroupsErros);
     }
-    setGroupsErrors(newGroupsErros);
 
     if (isDataValid && freqRef.current && startDate) {
       return {
@@ -358,6 +363,7 @@ export function EditAssessmentScheduleScreen() {
         measurements,
       };
     }
+
     return null;
   };
 
@@ -390,6 +396,9 @@ export function EditAssessmentScheduleScreen() {
 
   const createGroupInputHandler = (idx: number) => {
     return (newGroupId: number) => {
+      setGroupsErrors((prev) =>
+        prev.map((e, eIdx) => (eIdx === idx ? false : e)),
+      );
       const newGroupIdNormalized = newGroupId === -1 ? null : newGroupId;
       setMeasurementIdxToGroupId((current) =>
         current.map((gId, mIdx) => (mIdx === idx ? newGroupIdNormalized : gId)),

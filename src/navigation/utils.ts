@@ -113,12 +113,24 @@ export function getDisplayDirectoryName(uri: string): string | null {
   return null;
 }
 
+export function compareDate(a: Date, b: Date): number {
+  return b.getTime() - a.getTime();
+}
+
+export function isLessOrEqualDate(first: Date, second: Date): boolean {
+  return first.getTime() <= second.getTime();
+}
+
+export function isLessDate(first: Date, second: Date): boolean {
+  return first.getTime() < second.getTime();
+}
+
 interface HasCreatedAt {
   createdAt: Date;
 }
 
 export function sortByCreatedAtDesc(list: HasCreatedAt[]) {
-  list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  list.sort((a, b) => compareDate(a.createdAt, b.createdAt));
 }
 
 interface HasName {
