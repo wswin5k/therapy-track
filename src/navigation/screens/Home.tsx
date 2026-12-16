@@ -62,6 +62,10 @@ import {
   ScheduledMeasurementBottomSheet,
   ScheduledMeasurementInfo,
 } from "./Home/ScheduledMeasurementBottomSheet";
+import {
+  UnscheduledMeasurementBottomSheet,
+  UnscheduledMeasurementInfo,
+} from "./Home/UnscheduledMeasurementBottomSheet";
 
 class UnscheduledDosageInfo {
   constructor(
@@ -70,15 +74,6 @@ class UnscheduledDosageInfo {
     public amount: number,
     public dosageRecordId: number,
     public recordDate: Date | null = null,
-  ) {}
-}
-
-class UnscheduledMeasurementInfo {
-  constructor(
-    public assessmentName: string,
-    public value: AssessmentValue,
-    public valueDomain: ValueDomain,
-    public measurementRecordId: number,
   ) {}
 }
 
@@ -206,11 +201,14 @@ function UnscheduledDosage({
 function UnscheduledMeasurement({
   measurement,
   loadUnscheduledRecords,
+  handleLongPress,
   isDisabled,
 }: {
   measurement: UnscheduledMeasurementInfo;
   bottomBorder: boolean;
   loadUnscheduledRecords: () => void;
+  handleLongPress: (measurement: UnscheduledMeasurementInfo) => void;
+
   isDisabled: boolean;
 }) {
   const { t } = useTranslation();
@@ -283,7 +281,7 @@ function UnscheduledMeasurement({
           if (isDisabled) {
             e.stopPropagation();
           } else {
-            handleOptionsToggle();
+            handleLongPress(measurement);
           }
         }}
       >
@@ -387,7 +385,6 @@ function ScheduledMeasurement({
   bottomBorder: boolean;
   handleClick: (measurement: ScheduledMeasurementInfo) => void;
   handleLongPress: (measurement: ScheduledMeasurementInfo) => void;
-
   isDisabled: boolean;
 }) {
   const theme = useTheme();
@@ -706,10 +703,12 @@ export function Home({
       if (a) {
         groupDosages.push(
           new UnscheduledMeasurementInfo(
-            a?.name,
+            a.name,
+            a.type,
             mr.value,
             a.valueDomain,
             mr.dbId,
+            mr.recordDatetime,
           ),
         );
         newIsEmpty = false;
@@ -962,6 +961,8 @@ export function Home({
                   measurement={di}
                   bottomBorder={idx !== measurements.length - 1}
                   loadUnscheduledRecords={loadUnscheduledMeasurementRecords}
+                  handleLongPress={handleEntryLongPress}
+
                   isDisabled={isFuture}
                 />
                 {idx < measurements.length - 1 && (
@@ -993,9 +994,18 @@ export function Home({
   };
 
   const renderBottomSheet = () => {
-    if (openedEntry instanceof ScheduledMeasurementInfo) {
+    if (openedEntry === null) {
+      return "";
+    } else if (openedEntry instanceof ScheduledMeasurementInfo) {
       return (
         <ScheduledMeasurementBottomSheet
+          measurement={openedEntry}
+          onClose={handleBottomSheetClose}
+        />
+      );
+    } else if (openedEntry instanceof UnscheduledMeasurementInfo) {
+      return (
+        <UnscheduledMeasurementBottomSheet
           measurement={openedEntry}
           onClose={handleBottomSheetClose}
         />
