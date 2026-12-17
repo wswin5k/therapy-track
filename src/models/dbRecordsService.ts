@@ -458,3 +458,24 @@ export async function getExistingMedicineAndAssessmentNames(
 
   return medicineNames.concat(assessmentNames);
 }
+
+export const WEIGHT_UNIT_TOKEN = "<weight unit>";
+
+export async function getActiveIngredientLabelToUnitMap(
+  db: SQLiteDatabase,
+): Promise<Map<string, string>> {
+  const medicines = await dbGetMedicines(db);
+
+  const activeIngredientNames: Map<string, string> = new Map();
+
+  for (const m of medicines) {
+    for (const ai of m.activeIngredients) {
+      if (isWeightUnit(ai.unit)) {
+        activeIngredientNames.set(ai.getLabelWithoutUnit(), WEIGHT_UNIT_TOKEN);
+      } else {
+        activeIngredientNames.set(ai.getLabelWithoutUnit(), ai.unit);
+      }
+    }
+  }
+  return activeIngredientNames;
+}

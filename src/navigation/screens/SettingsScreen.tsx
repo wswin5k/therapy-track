@@ -85,6 +85,7 @@ export function SettingsScreen() {
     await dbUpdateSettings(db, { theme: selection });
     const colorScheme = themeSelectionToColorSchemeName(selection);
     Appearance.setColorScheme(colorScheme);
+    setThemeSelection(selection);
   };
 
   const handleCreateBackupFile = async (): Promise<void> => {
@@ -283,7 +284,7 @@ export function SettingsScreen() {
             </Text>
           </View>
           <View style={styles.themeSelectionPickerContainer}>
-            {themeSelection && (
+            {themeSelection !== null && (
               <DropdownPicker
                 options={Object.values(ThemeSelection)}
                 value={themeSelection}
@@ -293,7 +294,7 @@ export function SettingsScreen() {
                   borderColor: theme.colors.border,
                   backgroundColor: theme.colors.surface,
                 }}
-              ></DropdownPicker>
+              />
             )}
           </View>
         </View>
