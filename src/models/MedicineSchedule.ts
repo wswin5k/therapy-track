@@ -24,6 +24,11 @@ export const IAU_MILLIGRAM = "mg";
 export const IAU_GRAM = "g";
 export const IAU_MICROGRAM = "µg";
 export const IAU_INTERNATIONAL_UNIT = "IU";
+export const IAU_CENTIGRAM = "cg";
+export const IAU_DECIGRAM = "dg";
+export const IAU_DECAGRAM = "dag";
+export const IAU_HEKTOGRAM = "hg";
+export const IAU_KILOGRAM = "kg";
 
 export const PREDEFINED_INGREDIENT_AMOUNT_UNITS = [
   IAU_MILLIGRAM,
@@ -34,8 +39,18 @@ export const PREDEFINED_INGREDIENT_AMOUNT_UNITS = [
 
 export function weightUnitToGramsMultiplier(unit: string): number {
   switch (unit) {
+    case IAU_KILOGRAM:
+      return 1_000_000_000;
+    case IAU_HEKTOGRAM:
+      return 100_000_000;
+    case IAU_DECAGRAM:
+      return 10_000_000;
     case IAU_GRAM:
       return 1_000_000;
+    case IAU_DECIGRAM:
+      return 100_000;
+    case IAU_CENTIGRAM:
+      return 10_000;
     case IAU_MILLIGRAM:
       return 1_000;
     case IAU_MICROGRAM:
@@ -46,7 +61,16 @@ export function weightUnitToGramsMultiplier(unit: string): number {
 }
 
 export function isWeightUnit(unit: string): boolean {
-  return ["g", "mg", "µg"].includes(unit);
+  return [
+    IAU_MICROGRAM,
+    IAU_MILLIGRAM,
+    IAU_CENTIGRAM,
+    IAU_DECIGRAM,
+    IAU_GRAM,
+    IAU_DECAGRAM,
+    IAU_HEKTOGRAM,
+    IAU_KILOGRAM,
+  ].includes(unit);
 }
 
 export function maxWeightUnit(units: string[]): string {
