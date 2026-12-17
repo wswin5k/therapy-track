@@ -40,7 +40,7 @@ export class ScheduledMeasurementInfo {
     public assessmentScheduleId: number,
     public measurementRecordId: number | null,
     public groupId: number | null,
-    public recordedDatetime: Date | null,
+    public recordDatetime: Date | null,
   ) {}
 }
 
@@ -96,7 +96,7 @@ export function ScheduledMeasurementBottomSheet({
             </Text>
             <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
               {formatDatetime(
-                measurement.recordedDatetime,
+                measurement.recordDatetime,
                 i18n.resolvedLanguage,
               )}
             </Text>

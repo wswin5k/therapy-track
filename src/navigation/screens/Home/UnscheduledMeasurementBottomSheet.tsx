@@ -38,19 +38,7 @@ export class UnscheduledMeasurementInfo {
     public value: AssessmentValue,
     public valueDomain: ValueDomain,
     public measurementRecordId: number,
-    public recordedDatetime: Date | null,
-  ) {}
-}
-
-export class ScheduledMeasurementInfo {
-  constructor(
-    public assessmentName: string,
-    public value: AssessmentValue | null,
-    public valueDomain: ValueDomain,
-    public index: number,
-    public assessmentScheduleId: number,
-    public measurementRecordId: number | null,
-    public groupId: number | null,
+    public recordDatetime: Date | null,
   ) {}
 }
 
@@ -65,7 +53,7 @@ export function UnscheduledMeasurementBottomSheet({
   const theme = useTheme();
 
   return (
-    <BottomSheetModal title={t("One-off Measurement")} onClose={onClose}>
+    <BottomSheetModal title={t("One-time Measurement")} onClose={onClose}>
       <View
         style={[
           bsStyles.mainContainer,
@@ -155,7 +143,7 @@ export function UnscheduledMeasurementBottomSheet({
             </Text>
             <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
               {formatDatetime(
-                measurement.recordedDatetime,
+                measurement.recordDatetime,
                 i18n.resolvedLanguage,
               )}
             </Text>
