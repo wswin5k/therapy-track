@@ -143,14 +143,12 @@ export default function HistoryTable({
     Array.from({ length: td.cells.length }, () => 0),
   );
 
-  const [columnWidthsFromHeaderLayout, setColumnWidthsFromHeaderLayout] =
-    React.useState<(ColumnFitWidths | null)[]>(
-      Array.from({ length: td.headers.length }, () => null),
-    );
-  const [columnWidthsFromCellLayout, setColumnWidthsFromCellLayout] =
-    React.useState<(number | null)[]>(
-      Array.from({ length: td.headers.length }, () => null),
-    );
+  const columnWidthsFromHeaderLayoutRef = React.useRef<
+    (ColumnFitWidths | null)[]
+  >(Array.from({ length: td.headers.length }, () => null));
+  const columnWidthsFromCellLayoutRef = React.useRef<(number | null)[]>(
+    Array.from({ length: td.headers.length }, () => null),
+  );
   const columnWidthsCycles = React.useRef(
     Array.from({ length: td.headers.length }, () => cycle([MID_CELL_WIDTH])),
   );
@@ -420,19 +418,18 @@ export default function HistoryTable({
   ) => {
     // called on initial mount
     const multiSelectFitWidth = calculateMultiSelectFitWidth(columnIndex);
-    setColumnWidthsFromHeaderLayout((current) => {
-      const newValue = current.map((el, idx) => {
-        if (columnIndex === idx) {
-          if (el !== null && el.headerFit > headerFitWidth) {
-            return el;
-          }
-          return new ColumnFitWidths(headerFitWidth, multiSelectFitWidth);
-        } else {
-          return el;
-        }
-      });
-      return newValue;
-    });
+
+    const currentValue = columnWidthsFromHeaderLayoutRef.current[columnIndex];
+
+    columnWidthsFromHeaderLayoutRef.current[columnIndex] =
+      currentValue !== null && currentValue.headerFit > headerFitWidth
+        ? currentValue
+        : new ColumnFitWidths(headerFitWidth, multiSelectFitWidth);
+
+    calculateColumnWidths(
+      columnWidthsFromHeaderLayoutRef.current,
+      columnWidthsFromCellLayoutRef.current,
+    );
   };
 
   const handleMinCellTextLayout = (
@@ -444,15 +441,17 @@ export default function HistoryTable({
     // if the content does not fit in 6 lines adds MID_CELL_WIDTH as one
     // of the columns widths
 
-    setColumnWidthsFromCellLayout((current) =>
-      current.map((el, idx) => {
-        const elOrMin = el ?? MIN_CELL_WIDTH;
-        return columnIndex === idx
-          ? linesLength < 6
-            ? elOrMin
-            : Math.max(elOrMin, MID_CELL_WIDTH)
-          : el;
-      }),
+    const currentValueOrMin =
+      columnWidthsFromCellLayoutRef.current[columnIndex] ?? MIN_CELL_WIDTH;
+
+    columnWidthsFromCellLayoutRef.current[columnIndex] =
+      linesLength < 6
+        ? currentValueOrMin
+        : Math.max(currentValueOrMin, MID_CELL_WIDTH);
+
+    calculateColumnWidths(
+      columnWidthsFromHeaderLayoutRef.current,
+      columnWidthsFromCellLayoutRef.current,
     );
   };
 
@@ -613,19 +612,6 @@ export default function HistoryTable({
       setIntermediateColumnsWidths(newColumnWidths);
     },
     [td.headers, settingsColumnWidths],
-  );
-
-  useFocusEffect(
-    React.useCallback(() => {
-      calculateColumnWidths(
-        columnWidthsFromHeaderLayout,
-        columnWidthsFromCellLayout,
-      );
-    }, [
-      calculateColumnWidths,
-      columnWidthsFromHeaderLayout,
-      columnWidthsFromCellLayout,
-    ]),
   );
 
   const handleCellPress = (rowIndex: number, columnDataIndex: number) => {
@@ -885,7 +871,7 @@ export default function HistoryTable({
                   const width =
                     Math.ceil(event.nativeEvent.layout.width) +
                     COLUMN_HEADER_PADDING * 2 +
-                    10;
+                    6;
                   handleHiddenColumnHeaderLayout(columnIndex, width);
                 }}
               >
@@ -899,7 +885,7 @@ export default function HistoryTable({
                     const width =
                       Math.ceil(event.nativeEvent.layout.width) +
                       COLUMN_HEADER_PADDING * 2 +
-                      10;
+                      6;
                     handleHiddenColumnHeaderLayout(columnIndex, width);
                   }}
                 >
