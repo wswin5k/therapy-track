@@ -11,7 +11,10 @@ import {
 import { uses24HourClock } from "react-native-localize";
 import { useTheme } from "@react-navigation/native";
 
-function formatDatetime(datetime: Date | null, language: string | undefined) {
+export function formatRecordDatetime(
+  datetime: Date | null,
+  language: string | undefined,
+) {
   if (datetime) {
     return (
       new Intl.DateTimeFormat(language, {
@@ -95,7 +98,7 @@ export function ScheduledMeasurementBottomSheet({
               {t("Recorded")}
             </Text>
             <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
-              {formatDatetime(
+              {formatRecordDatetime(
                 measurement.recordDatetime,
                 i18n.resolvedLanguage,
               )}

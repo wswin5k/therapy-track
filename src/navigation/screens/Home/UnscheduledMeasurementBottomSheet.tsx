@@ -10,7 +10,7 @@ import {
 } from "../../../models/AssessmentSchedule";
 import { uses24HourClock } from "react-native-localize";
 import { useTheme } from "@react-navigation/native";
-import Ionicons from "@react-native-vector-icons/ionicons/static";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
 function formatDatetime(datetime: Date | null, language: string | undefined) {
   if (datetime) {
@@ -44,9 +44,13 @@ export class UnscheduledMeasurementInfo {
 
 export function UnscheduledMeasurementBottomSheet({
   measurement,
+  onChangeValue,
+  onDelete,
   onClose,
 }: {
   measurement: UnscheduledMeasurementInfo;
+  onChangeValue: () => void;
+  onDelete: () => void;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -82,9 +86,10 @@ export function UnscheduledMeasurementBottomSheet({
                   borderColor: theme.colors.primary,
                 },
               ]}
+              onPress={onChangeValue}
             >
-              <Ionicons
-                name="ellipse"
+              <MaterialDesignIcons
+                name="pencil"
                 style={bsStyles.buttonModifyIcon}
                 color={theme.colors.textTertiary}
               />
@@ -105,9 +110,10 @@ export function UnscheduledMeasurementBottomSheet({
                   borderColor: theme.colors.primary,
                 },
               ]}
+              onPress={onDelete}
             >
-              <Ionicons
-                name="close-circle"
+              <MaterialDesignIcons
+                name="delete-empty"
                 style={bsStyles.buttonModifyIcon}
                 color={theme.colors.error}
               />

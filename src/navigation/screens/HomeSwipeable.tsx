@@ -104,7 +104,7 @@ export function HomeSwipeable() {
       }
       navigation.setOptions({ title: getTitle(newDate) });
     },
-    [formatDate, navigation],
+    [navigation, getTitle],
   );
 
   React.useEffect(() => {
@@ -177,7 +177,7 @@ export function HomeSwipeable() {
         });
       }
       navigation.setOptions({ title: getTitle(selectedDate) });
-    }, [navigation, formatDate, currentIndex]),
+    }, [navigation, currentIndex, getTitle]),
   );
 
   const handleMomentumScrollEnd = (
