@@ -41,6 +41,8 @@ import { Metric } from "../models/Gauge";
 import { EmptyTreatment, OperationAny } from "../models/Gauge";
 import { CustomDrawerContent } from "./CustomDrawerContent";
 
+const HEADER_TITLE_FONT_SIZE = 20;
+
 const TopTab = createMaterialTopTabNavigator();
 
 function SchedulesTabs() {
@@ -115,6 +117,7 @@ function DrawerNavigator() {
   return (
     <Drawer.Navigator
       drawerContent={CustomDrawerContent}
+
       screenOptions={({ theme, navigation }) => ({
         drawerActiveTintColor: theme.colors.primary,
         drawerInactiveTintColor: theme.colors.text,
@@ -132,6 +135,10 @@ function DrawerNavigator() {
         },
 
         headerTintColor: theme.colors.text,
+
+        headerTitleStyle: {
+          fontSize: HEADER_TITLE_FONT_SIZE,
+        },
 
         headerLeft: () => (
           <TouchableOpacity
@@ -309,6 +316,10 @@ export type RootStackParamList = {
 
 const RootStack = createNativeStackNavigator({
   screenOptions: ({ theme }) => ({
+    headerTitleStyle: {
+      fontSize: HEADER_TITLE_FONT_SIZE,
+    },
+
     headerStyle: {
       backgroundColor: theme.colors.card,
     },
