@@ -21,6 +21,7 @@ import {
   ActiveIngredient,
   PREDEFINED_INGREDIENT_AMOUNT_UNITS,
   IAU_MILLIGRAM,
+  isWeightUnit,
 } from "../../models/MedicineSchedule";
 import {
   NAME_MAX_LENGTH,
@@ -28,8 +29,12 @@ import {
   VALID_NAME,
 } from "../../validationConstants";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
-import { dbInsertMedicine, dbUpdateMedicine } from "../../models/dbAccess";
-import { useSQLiteContext } from "expo-sqlite";
+import {
+  dbGetMedicines,
+  dbInsertMedicine,
+  dbUpdateMedicine,
+} from "../../models/dbAccess";
+import { SQLiteDatabase, useSQLiteContext } from "expo-sqlite";
 import { DropdownPicker } from "../../components/DropdownPicker";
 import { baseUnitToUnitSelectionLabel } from "../enumMappings";
 import { ModalPicker } from "../../components/ModalPicker";
@@ -67,7 +72,7 @@ type ActiveIngedientRowProps = {
   ) => void;
   removeButton: boolean;
   openCustomIngredientUnitDialog: (index: number) => void;
-  errors?: { name?: boolean; weight?: boolean };
+  errors?: { name?: boolean; weight?: boolean; unit?: boolean };
   theme: ReactNavigation.Theme;
 };
 
@@ -159,6 +164,7 @@ function ActiveIngredientRow({
             backgroundColor: theme.colors.surface,
           }}
           pressableTextStyle={styles.ingredientPickerText}
+          error={errors?.unit}
         />
       </View>
       {removeButton ? (
@@ -172,6 +178,27 @@ function ActiveIngredientRow({
       )}
     </View>
   );
+}
+
+const WEIGHT_UNIT_TOKEN = "<weight unit>";
+
+function getUnitType(unit: string): string {
+  return isWeightUnit(unit) ? WEIGHT_UNIT_TOKEN : unit;
+}
+
+async function getActiveIngredientLabelToUnitMap(
+  db: SQLiteDatabase,
+): Promise<Map<string, string>> {
+  const medicines = await dbGetMedicines(db);
+
+  const activeIngredientNames: Map<string, string> = new Map();
+
+  for (const m of medicines) {
+    for (const ai of m.activeIngredients) {
+      activeIngredientNames.set(ai.name, getUnitType(ai.unit));
+    }
+  }
+  return activeIngredientNames;
 }
 
 interface MedicineValidated {
@@ -210,12 +237,21 @@ export function EditMedicineScreen() {
   >([]);
 
   const [existingNames, setExistingNames] = React.useState<string[]>([]);
+  const existingIngredientsToUnitMapRef = React.useRef<Map<string, string>>(
+    new Map(),
+  );
+
   const [customIngredientUnitDialog, setCustomIngredientUnitDialog] =
     React.useState<number | null>(null);
 
   const loadMedicineNames = React.useCallback(async () => {
     const existingNames = await getExistingMedicineAndAssessmentNames(db);
     setExistingNames(existingNames);
+  }, [db]);
+
+  const loadIngredientUnits = React.useCallback(async () => {
+    existingIngredientsToUnitMapRef.current =
+      await getActiveIngredientLabelToUnitMap(db);
   }, [db]);
 
   const [mode, setMode] = React.useState<
@@ -253,8 +289,10 @@ export function EditMedicineScreen() {
         setActiveIngredientInfos([new ActiveIngredientInfo(0)]);
         activeIngredientCounterRef.current = 1;
       }
+
       loadMedicineNames();
-    }, [route.params, loadMedicineNames]),
+      loadIngredientUnits();
+    }, [route.params, loadMedicineNames, loadIngredientUnits]),
   );
 
   const validate = (
@@ -291,7 +329,7 @@ export function EditMedicineScreen() {
       { name?: boolean; weight?: boolean }
     > = {};
     activeIngredientInfos.forEach((ing) => {
-      const errors: { name?: boolean; weight?: boolean } = {};
+      const errors: { name?: boolean; weight?: boolean; unit?: boolean } = {};
       const ingNameTrimmed = ing.name && ing.name.trim();
       if (
         !ingNameTrimmed ||
@@ -304,6 +342,17 @@ export function EditMedicineScreen() {
       if (ing.amount === null || isNaN(parseFloat(ing.amount))) {
         errors.weight = true;
         medicineValidated = false;
+      }
+      if (ingNameTrimmed) {
+        const existingIngredientUnit =
+          existingIngredientsToUnitMapRef.current.get(ingNameTrimmed);
+        if (
+          existingIngredientUnit !== undefined &&
+          existingIngredientUnit !== getUnitType(ing.unit)
+        ) {
+          errors.unit = true;
+          medicineValidated = false;
+        }
       }
 
       if (Object.keys(errors).length > 0) {

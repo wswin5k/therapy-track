@@ -204,7 +204,6 @@ export function DropdownPicker<T>({
               >
                 {options.map((option, index) => {
                   const isSelected =
-                    selectedValue &&
                     getValueKey(option) === getValueKey(selectedValue);
                   return (
                     <TouchableOpacity
