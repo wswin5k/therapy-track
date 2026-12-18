@@ -74,6 +74,14 @@ export function HomeSwipeable() {
     [i18n.language],
   );
 
+  const getTitle = (date: Date): string => {
+    let title = formatDate(date);
+    if (isEqualDate(date, getTodayDateOnly())) {
+      title = "Today";
+    }
+    return title;
+  };
+
   const moveToDate = React.useCallback(
     (newDate: Date) => {
       const today = getTodayDateOnly();
@@ -94,9 +102,9 @@ export function HomeSwipeable() {
           viewPosition: 0.5,
         });
       }
-      navigation.setOptions({ title: formatDate(newDate) });
+      navigation.setOptions({ title: getTitle(newDate) });
     },
-    [formatDate, navigation],
+    [navigation, getTitle],
   );
 
   React.useEffect(() => {
@@ -168,8 +176,8 @@ export function HomeSwipeable() {
           viewPosition: 0,
         });
       }
-      navigation.setOptions({ title: formatDate(selectedDate) });
-    }, [navigation, formatDate, currentIndex]),
+      navigation.setOptions({ title: getTitle(selectedDate) });
+    }, [navigation, currentIndex, getTitle]),
   );
 
   const handleMomentumScrollEnd = (
@@ -181,7 +189,7 @@ export function HomeSwipeable() {
 
     const newDate = getDate(landedIndex - INIITIAL_INDEX);
 
-    navigation.setOptions({ title: formatDate(newDate) });
+    navigation.setOptions({ title: getTitle(newDate) });
   };
 
   const handleDatePick = (_: DateTimePickerChangeEvent, newDate?: Date) => {

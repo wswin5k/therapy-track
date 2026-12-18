@@ -11,7 +11,10 @@ import {
 import { uses24HourClock } from "react-native-localize";
 import { useTheme } from "@react-navigation/native";
 
-function formatDatetime(datetime: Date | null, language: string | undefined) {
+export function formatRecordDatetime(
+  datetime: Date | null,
+  language: string | undefined,
+) {
   if (datetime) {
     return (
       new Intl.DateTimeFormat(language, {
@@ -40,7 +43,7 @@ export class ScheduledMeasurementInfo {
     public assessmentScheduleId: number,
     public measurementRecordId: number | null,
     public groupId: number | null,
-    public recordedDatetime: Date | null,
+    public recordDatetime: Date | null,
   ) {}
 }
 
@@ -95,8 +98,8 @@ export function ScheduledMeasurementBottomSheet({
               {t("Recorded")}
             </Text>
             <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
-              {formatDatetime(
-                measurement.recordedDatetime,
+              {formatRecordDatetime(
+                measurement.recordDatetime,
                 i18n.resolvedLanguage,
               )}
             </Text>

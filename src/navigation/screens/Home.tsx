@@ -28,11 +28,7 @@ import {
 } from "../../models/dbAccess";
 import { useSQLiteContext } from "expo-sqlite";
 import { useTranslation } from "react-i18next";
-import {
-  BaseUnit,
-  Medicine,
-  MedicineSchedule,
-} from "../../models/MedicineSchedule";
+import { Medicine, MedicineSchedule } from "../../models/MedicineSchedule";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import { Group, IntervalUnit } from "../../models/Frequency";
 import {
@@ -46,7 +42,6 @@ import {
 } from "../../models/Records";
 import {
   Assessment,
-  ValueDomain,
   AssessmentSchedule,
 } from "../../models/AssessmentSchedule";
 import { AssessmentInputDialog } from "../../components/AssessmentInputDialog";
@@ -62,38 +57,18 @@ import {
   ScheduledMeasurementBottomSheet,
   ScheduledMeasurementInfo,
 } from "./Home/ScheduledMeasurementBottomSheet";
-
-class UnscheduledDosageInfo {
-  constructor(
-    public medicineName: string,
-    public medicineBaseUnit: BaseUnit,
-    public amount: number,
-    public dosageRecordId: number,
-    public recordDate: Date | null = null,
-  ) {}
-}
-
-class UnscheduledMeasurementInfo {
-  constructor(
-    public assessmentName: string,
-    public value: AssessmentValue,
-    public valueDomain: ValueDomain,
-    public measurementRecordId: number,
-  ) {}
-}
-
-class ScheduledDosageInfo {
-  constructor(
-    public medicineName: string,
-    public medicineBaseUnit: BaseUnit,
-    public amount: number,
-    public index: number,
-    public scheduleId: number,
-    public dosageRecordId: number | null = null,
-    public groupId: number | null,
-    public recordDate: Date | null = null,
-  ) {}
-}
+import {
+  UnscheduledMeasurementBottomSheet,
+  UnscheduledMeasurementInfo,
+} from "./Home/UnscheduledMeasurementBottomSheet";
+import {
+  ScheduledDosageBottomSheet,
+  ScheduledDosageInfo,
+} from "./Home/ScheduledDosageBottomSheet";
+import {
+  UnscheduledDosageBottomSheet,
+  UnscheduledDosageInfo,
+} from "./Home/UnscheduledDosageBottomSheet";
 
 const pair = (a: number, b: number): number => {
   return 0.5 * (a + b) * (a + b + 1) + b;
@@ -102,81 +77,34 @@ const pair = (a: number, b: number): number => {
 function UnscheduledDosage({
   dosage,
   loadUnscheduledRecords,
+  handleLongPress,
   isDisabled,
 }: {
   dosage: UnscheduledDosageInfo;
   bottomBorder: boolean;
   loadUnscheduledRecords: () => void;
+  handleLongPress: (dosage: UnscheduledDosageInfo) => void;
   isDisabled: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const db = useSQLiteContext();
 
-  const [optionsOpened, setOptionsOpened] = React.useState<boolean>(false);
-
-  const handleOptionsToggle = () => {
-    setOptionsOpened(!optionsOpened);
-  };
-
   const handleDelete = async () => {
     await dbDeleteUnscheduledDosageRecord(db, dosage.dosageRecordId);
     loadUnscheduledRecords();
   };
 
-  const renderOptions = () => (
-    <TouchableOpacity
-      style={[styles.optionsOverlay, { zIndex: 1, position: "absolute" }]}
-      onPress={handleOptionsToggle}
-    >
-      <TouchableOpacity
-        style={[styles.optionsButton, { backgroundColor: theme.colors.error }]}
-        onPress={handleDelete}
-      >
-        <Text
-          style={[
-            styles.optionsButtonText,
-            { color: theme.colors.textOnPrimary },
-          ]}
-        >
-          {t("Delete")}
-        </Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={[
-          styles.optionsButton,
-          { backgroundColor: theme.colors.primary },
-        ]}
-        onPress={handleOptionsToggle}
-      >
-        <Text
-          style={[
-            styles.optionsButtonText,
-            { color: theme.colors.textOnPrimary },
-          ]}
-        >
-          {t("Cancel")}
-        </Text>
-      </TouchableOpacity>
-    </TouchableOpacity>
-  );
-
   return (
     <View>
-      {optionsOpened && renderOptions()}
       <TouchableOpacity
         key={dosage.dosageRecordId}
-        style={[
-          styles.scheduleItem,
-          {
-            filter: optionsOpened ? "blur(4px), opacity(50%)" : "",
-          },
-        ]}
+        style={[styles.scheduleItem]}
         onLongPress={(e) => {
           if (isDisabled) {
             e.stopPropagation();
           } else {
-            handleOptionsToggle();
+            handleLongPress(dosage);
           }
         }}
       >
@@ -206,11 +134,14 @@ function UnscheduledDosage({
 function UnscheduledMeasurement({
   measurement,
   loadUnscheduledRecords,
+  handleLongPress,
   isDisabled,
 }: {
   measurement: UnscheduledMeasurementInfo;
   bottomBorder: boolean;
   loadUnscheduledRecords: () => void;
+  handleLongPress: (measurement: UnscheduledMeasurementInfo) => void;
+
   isDisabled: boolean;
 }) {
   const { t } = useTranslation();
@@ -283,7 +214,7 @@ function UnscheduledMeasurement({
           if (isDisabled) {
             e.stopPropagation();
           } else {
-            handleOptionsToggle();
+            handleLongPress(measurement);
           }
         }}
       >
@@ -387,7 +318,6 @@ function ScheduledMeasurement({
   bottomBorder: boolean;
   handleClick: (measurement: ScheduledMeasurementInfo) => void;
   handleLongPress: (measurement: ScheduledMeasurementInfo) => void;
-
   isDisabled: boolean;
 }) {
   const theme = useTheme();
@@ -671,7 +601,13 @@ export function Home({
       const m = medicinesMap.get(dr.medicineId);
       if (m) {
         groupDosages.push(
-          new UnscheduledDosageInfo(m?.name, m.baseUnit, dr.amount, dr.dbId),
+          new UnscheduledDosageInfo(
+            m?.name,
+            m.baseUnit,
+            dr.amount,
+            dr.dbId,
+            dr.recordDatetime,
+          ),
         );
         newIsEmpty = false;
         if (dr.groupId !== null) {
@@ -706,10 +642,12 @@ export function Home({
       if (a) {
         groupDosages.push(
           new UnscheduledMeasurementInfo(
-            a?.name,
+            a.name,
+            a.type,
             mr.value,
             a.valueDomain,
             mr.dbId,
+            mr.recordDatetime,
           ),
         );
         newIsEmpty = false;
@@ -935,6 +873,7 @@ export function Home({
                   dosage={di}
                   bottomBorder={idx !== dosages.length - 1}
                   loadUnscheduledRecords={loadUnscheduledDosageRecords}
+                  handleLongPress={handleEntryLongPress}
                   isDisabled={isFuture}
                 />
                 {idx < dosages.length - 1 && (
@@ -962,6 +901,7 @@ export function Home({
                   measurement={di}
                   bottomBorder={idx !== measurements.length - 1}
                   loadUnscheduledRecords={loadUnscheduledMeasurementRecords}
+                  handleLongPress={handleEntryLongPress}
                   isDisabled={isFuture}
                 />
                 {idx < measurements.length - 1 && (
@@ -992,11 +932,42 @@ export function Home({
     setOpenedEntry(null);
   };
 
+  const handleBottomSheetDeleteRequest = () => {};
+
+  const handleBottomSheetChanageValueRequest = () => {};
+
   const renderBottomSheet = () => {
-    if (openedEntry instanceof ScheduledMeasurementInfo) {
+    if (openedEntry === null) {
+      return "";
+    } else if (openedEntry instanceof ScheduledMeasurementInfo) {
       return (
         <ScheduledMeasurementBottomSheet
           measurement={openedEntry}
+          onClose={handleBottomSheetClose}
+        />
+      );
+    } else if (openedEntry instanceof UnscheduledMeasurementInfo) {
+      return (
+        <UnscheduledMeasurementBottomSheet
+          measurement={openedEntry}
+          onChangeValue={handleBottomSheetChanageValueRequest}
+          onDelete={handleBottomSheetDeleteRequest}
+          onClose={handleBottomSheetClose}
+        />
+      );
+    } else if (openedEntry instanceof ScheduledDosageInfo) {
+      return (
+        <ScheduledDosageBottomSheet
+          dosage={openedEntry}
+          onClose={handleBottomSheetClose}
+        />
+      );
+    } else if (openedEntry instanceof UnscheduledDosageInfo) {
+      return (
+        <UnscheduledDosageBottomSheet
+          dosage={openedEntry}
+          onChangeValue={handleBottomSheetChanageValueRequest}
+          onDelete={handleBottomSheetDeleteRequest}
           onClose={handleBottomSheetClose}
         />
       );
