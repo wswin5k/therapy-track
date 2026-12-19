@@ -4,14 +4,16 @@ import { bsStyles } from "../../../commonStyles";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@react-navigation/native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
-import { formatRecordDatetime } from "./ScheduledMeasurementBottomSheet";
 import { BaseUnit } from "../../../models/MedicineSchedule";
 import { baseUnitToDoseHeader } from "../../enumMappings";
+import { formatRecordDatetime } from "./ScheduledDosageBottomSheet";
 
 export class UnscheduledDosageInfo {
   constructor(
+    public medicineId: number,
     public medicineName: string,
     public medicineBaseUnit: BaseUnit,
+    public groupId: number | null,
     public amount: number,
     public dosageRecordId: number,
     public recordDatetime: Date | null,
@@ -62,6 +64,18 @@ export function UnscheduledDosageBottomSheet({
             </Text>
           </View>
 
+          <View style={bsStyles.row}>
+            <Text style={[bsStyles.labelText, { color: theme.colors.text }]}>
+              {t("Recorded")}
+            </Text>
+            <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
+              {formatRecordDatetime(
+                dosage.recordDatetime,
+                i18n.resolvedLanguage,
+              )}
+            </Text>
+          </View>
+
           <View style={bsStyles.rowModifyButtons}>
             <TouchableOpacity
               style={[
@@ -84,7 +98,7 @@ export function UnscheduledDosageBottomSheet({
                   { color: theme.colors.textSecondary },
                 ]}
               >
-                {t("Change value")}
+                {t("Change Value")}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -108,22 +122,11 @@ export function UnscheduledDosageBottomSheet({
                   { color: theme.colors.textSecondary },
                 ]}
               >
-                {t("Delete")}
+                {t("Delete Record")}
               </Text>
             </TouchableOpacity>
           </View>
 
-          <View style={bsStyles.row}>
-            <Text style={[bsStyles.labelText, { color: theme.colors.text }]}>
-              {t("Recorded")}
-            </Text>
-            <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
-              {formatRecordDatetime(
-                dosage.recordDatetime,
-                i18n.resolvedLanguage,
-              )}
-            </Text>
-          </View>
           <View style={bsStyles.rowGoToButtons}>
             <TouchableOpacity
               style={[

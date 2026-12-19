@@ -5,7 +5,34 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "@react-navigation/native";
 import { BaseUnit } from "../../../models/MedicineSchedule";
 import { baseUnitToDoseHeader } from "../../enumMappings";
-import { formatRecordDatetime } from "./ScheduledMeasurementBottomSheet";
+import { uses24HourClock } from "react-native-localize";
+
+export function formatRecordDatetime(
+  datetime: Date | null,
+  language: string | undefined,
+) {
+  if (datetime) {
+    let time = new Intl.DateTimeFormat(language, {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: !uses24HourClock(),
+    }).format(datetime);
+
+    if (time[0] === "0") {
+      time = time.slice(1);
+    }
+    return (
+      time +
+      " on " +
+      new Intl.DateTimeFormat(language, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(datetime)
+    );
+  }
+  return "...";
+}
 
 export class ScheduledDosageInfo {
   constructor(
@@ -29,7 +56,6 @@ export function ScheduledDosageBottomSheet({
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  console.log("here");
 
   return (
     <BottomSheetModal title={t("Scheduled Dosage")} onClose={onClose}>

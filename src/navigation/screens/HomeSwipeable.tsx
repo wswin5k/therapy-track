@@ -74,13 +74,16 @@ export function HomeSwipeable() {
     [i18n.language],
   );
 
-  const getTitle = (date: Date): string => {
-    let title = formatDate(date);
-    if (isEqualDate(date, getTodayDateOnly())) {
-      title = "Today";
-    }
-    return title;
-  };
+  const getTitle = React.useCallback(
+    (date: Date): string => {
+      let title = formatDate(date);
+      if (isEqualDate(date, getTodayDateOnly())) {
+        title = "Today";
+      }
+      return title;
+    },
+    [formatDate],
+  );
 
   const moveToDate = React.useCallback(
     (newDate: Date) => {

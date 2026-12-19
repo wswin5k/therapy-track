@@ -8,30 +8,8 @@ import {
   ValueDomain,
   ValueType,
 } from "../../../models/AssessmentSchedule";
-import { uses24HourClock } from "react-native-localize";
 import { useTheme } from "@react-navigation/native";
-
-export function formatRecordDatetime(
-  datetime: Date | null,
-  language: string | undefined,
-) {
-  if (datetime) {
-    return (
-      new Intl.DateTimeFormat(language, {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: !uses24HourClock(),
-      }).format(datetime) +
-      " on " +
-      new Intl.DateTimeFormat(language, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }).format(datetime)
-    );
-  }
-  return "...";
-}
+import { formatRecordDatetime } from "./ScheduledDosageBottomSheet";
 
 export class ScheduledMeasurementInfo {
   constructor(
@@ -83,14 +61,23 @@ export function ScheduledMeasurementBottomSheet({
               {t("Value")}
             </Text>
           </View>
-
-          <View style={bsStyles.rowAssessmentValue}>
-            <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
-              {formatAssessmentValue(
-                measurement.value,
-                measurement.assessmentType,
-              )}
-            </Text>
+          <View style={bsStyles.rowCentered}>
+            <View
+              style={[
+                bsStyles.assessmentValueBox,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
+                {formatAssessmentValue(
+                  measurement.value,
+                  measurement.assessmentType,
+                )}
+              </Text>
+            </View>
           </View>
 
           <View style={bsStyles.row}>

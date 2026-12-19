@@ -351,10 +351,21 @@ export const bsStyles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 500,
   },
-  rowAssessmentValue: {
+  rowCentered: {
     flexDirection: "row",
     justifyContent: "center",
-    width: "100%",
     marginBottom: 20,
+  },
+  assessmentValueBox: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+    borderRadius: DEFAULT_BORDER_RADIUS,
+    minHeight: SECONDARY_PRESSABLE_HEIGHT,
+    minWidth: SECONDARY_PRESSABLE_HEIGHT,
+    paddingVertical: 8,
+    paddingHorizontal: 20,
+    borderWidth: 1,
   },
 });
