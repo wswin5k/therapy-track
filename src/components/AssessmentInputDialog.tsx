@@ -61,7 +61,7 @@ export function AssessmentInputDialog({
     ),
   ];
 
-  if (initialValue !== null && onClear) {
+  if (initialValue !== null && onClear !== null) {
     buttons.unshift(
       new ButtonConfiguration(
         t("Clear"),
