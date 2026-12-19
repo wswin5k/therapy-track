@@ -142,7 +142,6 @@ function UnscheduledMeasurement({
   bottomBorder: boolean;
   loadUnscheduledRecords: () => void;
   handleLongPress: (measurement: UnscheduledMeasurementInfo) => void;
-
   isDisabled: boolean;
 }) {
   const { t } = useTranslation();
@@ -163,6 +162,7 @@ function UnscheduledMeasurement({
     loadUnscheduledRecords();
   };
 
+  // todo: remove
   const renderOptions = () => (
     <TouchableOpacity
       style={[styles.optionsOverlay, { zIndex: 1, position: "absolute" }]}
@@ -410,13 +410,12 @@ export function Home({
     Map<number | null, ScheduledMeasurementInfo[]>
   >(new Map());
 
-  const [modifyMeasurementEntryOpen, setModifyMeasurementEntryOpen] =
-    React.useState<
-      | ScheduledMeasurementInfo
-      | UnscheduledMeasurementInfo
-      | UnscheduledDosageInfo
-      | null
-    >(null);
+  const [valueInputOpen, setValueInputOpen] = React.useState<
+    | ScheduledMeasurementInfo
+    | UnscheduledMeasurementInfo
+    | UnscheduledDosageInfo
+    | null
+  >(null);
 
   const [isScheduledEmpty, setIsScheduledEmpty] = React.useState<boolean>(true);
   const [isUnscheduledEmpty, setIsUnscheduledEmpty] =
@@ -746,101 +745,101 @@ export function Home({
     setOpenedEntry(entryInfo);
   };
 
-  const handleMeasurementClick = (measurement: ScheduledMeasurementInfo) => {
-    setModifyMeasurementEntryOpen(measurement);
+  const handleScheduledMeasurementClick = (
+    measurement: ScheduledMeasurementInfo,
+  ) => {
+    setValueInputOpen(measurement);
   };
 
-  const handleMeasurementInputCancel = () => {
-    setModifyMeasurementEntryOpen(null);
+  const handleValueInputCancel = () => {
+    setValueInputOpen(null);
   };
 
-  const handleMeasurementInputSave = async (value: AssessmentValue) => {
-    if (modifyMeasurementEntryOpen instanceof ScheduledMeasurementInfo) {
-      if (modifyMeasurementEntryOpen.measurementRecordId) {
+  const handleValueInputSave = async (value: AssessmentValue | number) => {
+    if (valueInputOpen instanceof ScheduledMeasurementInfo) {
+      if (valueInputOpen.measurementRecordId) {
         await dbDeleteScheduledMeasurementRecord(
           db,
-          modifyMeasurementEntryOpen.measurementRecordId,
+          valueInputOpen.measurementRecordId,
         );
       }
-      sortArrayMeasurementValue(value, modifyMeasurementEntryOpen.valueDomain);
+      sortArrayMeasurementValue(value, valueInputOpen.valueDomain);
       const { dbId, recordDatetime } = await dbInsertScheduledMeasurementRecord(
         db,
         {
           date,
-          assessmentScheduleId: modifyMeasurementEntryOpen.assessmentScheduleId,
-          measurementIndex: modifyMeasurementEntryOpen.index,
+          assessmentScheduleId: valueInputOpen.assessmentScheduleId,
+          measurementIndex: valueInputOpen.index,
           value,
         },
       );
       setOpenedEntry(
         new ScheduledMeasurementInfo(
-          modifyMeasurementEntryOpen.assessmentName,
-          modifyMeasurementEntryOpen.assessmentType,
+          valueInputOpen.assessmentName,
+          valueInputOpen.assessmentType,
           value,
-          modifyMeasurementEntryOpen.valueDomain,
-          modifyMeasurementEntryOpen.index,
-          modifyMeasurementEntryOpen.assessmentScheduleId,
+          valueInputOpen.valueDomain,
+          valueInputOpen.index,
+          valueInputOpen.assessmentScheduleId,
           dbId,
-          modifyMeasurementEntryOpen.groupId,
+          valueInputOpen.groupId,
           recordDatetime,
         ),
       );
       await loadScheduledMeasurements();
-    } else if (
-      modifyMeasurementEntryOpen instanceof UnscheduledMeasurementInfo
-    ) {
-      if (modifyMeasurementEntryOpen.measurementRecordId) {
+    } else if (valueInputOpen instanceof UnscheduledMeasurementInfo) {
+      if (valueInputOpen.measurementRecordId) {
         await dbDeleteUnscheduledMeasurementRecord(
           db,
-          modifyMeasurementEntryOpen.measurementRecordId,
+          valueInputOpen.measurementRecordId,
         );
       }
-      sortArrayMeasurementValue(value, modifyMeasurementEntryOpen.valueDomain);
+      sortArrayMeasurementValue(value, valueInputOpen.valueDomain);
       const { dbId, recordDatetime } =
         await dbInsertUnscheduledMeasurementRecord(db, {
           date,
-          assessmentId: modifyMeasurementEntryOpen.assessmentId,
+          assessmentId: valueInputOpen.assessmentId,
           value,
-          group: modifyMeasurementEntryOpen.groupId,
+          group: valueInputOpen.groupId,
         });
       setOpenedEntry(
         new UnscheduledMeasurementInfo(
-          modifyMeasurementEntryOpen.assessmentId,
-          modifyMeasurementEntryOpen.assessmentName,
-          modifyMeasurementEntryOpen.assessmentType,
-          modifyMeasurementEntryOpen.groupId,
+          valueInputOpen.assessmentId,
+          valueInputOpen.assessmentName,
+          valueInputOpen.assessmentType,
+          valueInputOpen.groupId,
           value,
-          modifyMeasurementEntryOpen.valueDomain,
+          valueInputOpen.valueDomain,
           dbId,
           recordDatetime,
         ),
       );
       await loadUnscheduledMeasurementRecords();
     } else if (
-      modifyMeasurementEntryOpen instanceof UnscheduledDosageInfo &&
+      valueInputOpen instanceof UnscheduledDosageInfo &&
       typeof value === "number"
     ) {
-      if (modifyMeasurementEntryOpen.dosageRecordId) {
+      if (valueInputOpen.dosageRecordId) {
         await dbDeleteUnscheduledDosageRecord(
           db,
-          modifyMeasurementEntryOpen.dosageRecordId,
+          valueInputOpen.dosageRecordId,
         );
       }
       const { dbId, recordDatetime } = await dbInsertUnscheduledDosageRecord(
         db,
         {
           date,
-          medicineId: modifyMeasurementEntryOpen.medicineId,
+          medicineId: valueInputOpen.medicineId,
           dosageAmount: value,
-          group: modifyMeasurementEntryOpen.groupId,
+          group: valueInputOpen.groupId,
         },
       );
       setOpenedEntry(
         new UnscheduledDosageInfo(
-          modifyMeasurementEntryOpen.medicineId,
-          modifyMeasurementEntryOpen.medicineName,
-          modifyMeasurementEntryOpen.medicineBaseUnit,
-          modifyMeasurementEntryOpen.groupId,
+          valueInputOpen.medicineId,
+          valueInputOpen.medicineName,
+          valueInputOpen.medicineBaseUnit,
+          valueInputOpen.groupId,
           value,
           dbId,
           recordDatetime,
@@ -848,20 +847,20 @@ export function Home({
       );
       await loadUnscheduledDosageRecords();
     }
-    setModifyMeasurementEntryOpen(null);
+    setValueInputOpen(null);
   };
 
-  const handleMeasurementInputClear = async () => {
-    if (modifyMeasurementEntryOpen instanceof ScheduledMeasurementInfo) {
-      if (modifyMeasurementEntryOpen.measurementRecordId) {
+  const handleValueInputClear = async () => {
+    if (valueInputOpen instanceof ScheduledMeasurementInfo) {
+      if (valueInputOpen.measurementRecordId) {
         await dbDeleteScheduledMeasurementRecord(
           db,
-          modifyMeasurementEntryOpen.measurementRecordId,
+          valueInputOpen.measurementRecordId,
         );
       }
       await loadScheduledMeasurements();
     }
-    setModifyMeasurementEntryOpen(null);
+    setValueInputOpen(null);
   };
 
   const getScheduledDosages = (groupId?: number) =>
@@ -916,7 +915,7 @@ export function Home({
                   measurement={mi}
                   isDone={mi.value !== null}
                   bottomBorder={idx !== measurements.length - 1}
-                  handleClick={handleMeasurementClick}
+                  handleClick={handleScheduledMeasurementClick}
                   handleLongPress={handleEntryLongPress}
                   isDisabled={isFuture}
                 />
@@ -1047,7 +1046,7 @@ export function Home({
       openedEntry instanceof UnscheduledDosageInfo ||
       openedEntry instanceof UnscheduledMeasurementInfo
     ) {
-      setModifyMeasurementEntryOpen(openedEntry);
+      setValueInputOpen(openedEntry);
     }
   };
 
@@ -1091,7 +1090,7 @@ export function Home({
   };
 
   const renderValueInputDialog = () => {
-    if (modifyMeasurementEntryOpen === null) {
+    if (valueInputOpen === null) {
       return "";
     }
 
@@ -1101,28 +1100,28 @@ export function Home({
     let initialValue = null;
 
     if (
-      modifyMeasurementEntryOpen instanceof UnscheduledMeasurementInfo ||
-      modifyMeasurementEntryOpen instanceof ScheduledMeasurementInfo
+      valueInputOpen instanceof UnscheduledMeasurementInfo ||
+      valueInputOpen instanceof ScheduledMeasurementInfo
     ) {
-      title = modifyMeasurementEntryOpen.assessmentName;
-      valueDomain = modifyMeasurementEntryOpen.valueDomain;
-      initialValue = modifyMeasurementEntryOpen.value;
-      valueType = modifyMeasurementEntryOpen.assessmentType;
-    } else if (modifyMeasurementEntryOpen instanceof UnscheduledDosageInfo) {
-      title = baseUnitToDoseHeader(modifyMeasurementEntryOpen.medicineBaseUnit);
+      title = valueInputOpen.assessmentName;
+      valueDomain = valueInputOpen.valueDomain;
+      initialValue = valueInputOpen.value;
+      valueType = valueInputOpen.assessmentType;
+    } else if (valueInputOpen instanceof UnscheduledDosageInfo) {
+      title = baseUnitToDoseHeader(valueInputOpen.medicineBaseUnit);
       valueDomain = new NumericValueDomain(
         0.1,
         100,
         true,
         NumericInputType.Stepper,
       );
-      initialValue = modifyMeasurementEntryOpen.amount;
+      initialValue = valueInputOpen.amount;
       valueType = ValueType.Numeric;
     }
 
     let handleClear = null;
-    if (modifyMeasurementEntryOpen instanceof ScheduledMeasurementInfo) {
-      handleClear = handleMeasurementInputClear;
+    if (valueInputOpen instanceof ScheduledMeasurementInfo) {
+      handleClear = handleValueInputClear;
     }
 
     return (
@@ -1131,8 +1130,8 @@ export function Home({
         valueType={valueType}
         valueDomain={valueDomain}
         initialValue={initialValue}
-        onCancel={handleMeasurementInputCancel}
-        onSave={handleMeasurementInputSave}
+        onCancel={handleValueInputCancel}
+        onSave={handleValueInputSave}
         onClear={handleClear}
       />
     );
