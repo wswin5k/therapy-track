@@ -634,17 +634,19 @@ export async function dbDeleteMedicineSchedule(db: SQLiteDatabase, id: number) {
 export async function dbInsertScheduledDosageRecord(
   db: SQLiteDatabase,
   record: { medicineScheduleId: number; date: Date; dosageIndex: number },
-): Promise<number> {
+): Promise<{ dbId: number; recordDatetime: Date }> {
+  const recordDatetime = new Date();
+
   const result = await db.runAsync(
     `INSERT INTO scheduled_dosage_records 
     (record_datetime, date, medicine_schedule, dosage_index) 
     VALUES (?, ?, ?, ?)`,
-    serializeDatetime(new Date()),
+    serializeDatetime(recordDatetime),
     serializeDateOnly(record.date),
     record.medicineScheduleId,
     record.dosageIndex,
   );
-  return result.lastInsertRowId;
+  return { dbId: result.lastInsertRowId, recordDatetime };
 }
 
 export async function dbDeleteScheduledDosageRecord(
@@ -721,18 +723,20 @@ export async function dbInsertUnscheduledDosageRecord(
     dosageAmount: number;
     group: number | null;
   },
-): Promise<number> {
+): Promise<{ dbId: number; recordDatetime: Date }> {
+  const recordDatetime = new Date();
+
   const result = await db.runAsync(
     `INSERT INTO unscheduled_dosage_records 
     (record_datetime, date, medicine, dosage_amount, group_) 
     VALUES (?, ?, ?, ?, ?)`,
-    serializeDatetime(new Date()),
+    serializeDatetime(recordDatetime),
     serializeDateOnly(record.date),
     record.medicineId,
     record.dosageAmount,
     record.group,
   );
-  return result.lastInsertRowId;
+  return { dbId: result.lastInsertRowId, recordDatetime };
 }
 
 export async function dbDeleteUnscheduledDosageRecord(
@@ -986,20 +990,21 @@ export async function dbInsertUnscheduledMeasurementRecord(
     value: AssessmentValue;
     group: number | null;
   },
-): Promise<number> {
+): Promise<{ dbId: number; recordDatetime: Date }> {
   // array values should be sorted according to value domain order
   const valueStr = serializeAssessmentValue(record.value);
+  const recordDatetime = new Date();
   const result = await db.runAsync(
     `INSERT INTO unscheduled_measurement_records 
     (record_datetime, date, assessment, value, group_) 
     VALUES (?, ?, ?, ?, ?)`,
-    serializeDatetime(new Date()),
+    serializeDatetime(recordDatetime),
     serializeDateOnly(record.date),
     record.assessmentId,
     valueStr,
     record.group,
   );
-  return result.lastInsertRowId;
+  return { dbId: result.lastInsertRowId, recordDatetime };
 }
 
 export async function dbGetUnscheduledMeasurementRecords(
@@ -1038,21 +1043,23 @@ export async function dbInsertScheduledMeasurementRecord(
     measurementIndex: number;
     value: AssessmentValue;
   },
-): Promise<number> {
+): Promise<{ dbId: number; recordDatetime: Date }> {
   // array values should be sorted according to value domain order
   const valueStr = serializeAssessmentValue(record.value);
+
+  const recordDatetime = new Date();
 
   const result = await db.runAsync(
     `INSERT INTO scheduled_measurement_records 
     (record_datetime, date, assessment_schedule, measurement_index, value) 
     VALUES (?, ?, ?, ?, ?)`,
-    serializeDatetime(new Date()),
+    serializeDatetime(recordDatetime),
     serializeDateOnly(record.date),
     record.assessmentScheduleId,
     record.measurementIndex,
     valueStr,
   );
-  return result.lastInsertRowId;
+  return { dbId: result.lastInsertRowId, recordDatetime };
 }
 
 export async function dbDeleteScheduledMeasurementRecord(

@@ -350,11 +350,12 @@ export function GaugesListScreen() {
         title={t("What is a Gauge?")}
         message={t(
           `Gauges allow you to apply a selected aggregation to numeric or boolean records over a specified period.
-The displayed value doesn't include records from the current day.
 
 For example:
 • Percentage of days on which you exercised.
 • Average daily intake of a pain medication over the last week.
+
+The displayed value doesn't include records from the current day.
 `,
         )}
         closeText={t("Close")}

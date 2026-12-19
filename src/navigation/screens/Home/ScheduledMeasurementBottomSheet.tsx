@@ -8,27 +8,8 @@ import {
   ValueDomain,
   ValueType,
 } from "../../../models/AssessmentSchedule";
-import { uses24HourClock } from "react-native-localize";
 import { useTheme } from "@react-navigation/native";
-
-function formatDatetime(datetime: Date | null, language: string | undefined) {
-  if (datetime) {
-    return (
-      new Intl.DateTimeFormat(language, {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: !uses24HourClock(),
-      }).format(datetime) +
-      " on " +
-      new Intl.DateTimeFormat(language, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }).format(datetime)
-    );
-  }
-  return "...";
-}
+import { formatRecordDatetime } from "./ScheduledDosageBottomSheet";
 
 export class ScheduledMeasurementInfo {
   constructor(
@@ -40,7 +21,7 @@ export class ScheduledMeasurementInfo {
     public assessmentScheduleId: number,
     public measurementRecordId: number | null,
     public groupId: number | null,
-    public recordedDatetime: Date | null,
+    public recordDatetime: Date | null,
   ) {}
 }
 
@@ -80,14 +61,23 @@ export function ScheduledMeasurementBottomSheet({
               {t("Value")}
             </Text>
           </View>
-
-          <View style={bsStyles.rowAssessmentValue}>
-            <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
-              {formatAssessmentValue(
-                measurement.value,
-                measurement.assessmentType,
-              )}
-            </Text>
+          <View style={bsStyles.rowCentered}>
+            <View
+              style={[
+                bsStyles.assessmentValueBox,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
+                {formatAssessmentValue(
+                  measurement.value,
+                  measurement.assessmentType,
+                )}
+              </Text>
+            </View>
           </View>
 
           <View style={bsStyles.row}>
@@ -95,8 +85,8 @@ export function ScheduledMeasurementBottomSheet({
               {t("Recorded")}
             </Text>
             <Text style={[bsStyles.valueText, { color: theme.colors.text }]}>
-              {formatDatetime(
-                measurement.recordedDatetime,
+              {formatRecordDatetime(
+                measurement.recordDatetime,
                 i18n.resolvedLanguage,
               )}
             </Text>

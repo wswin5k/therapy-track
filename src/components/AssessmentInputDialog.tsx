@@ -14,17 +14,17 @@ import { ButtonConfiguration, Dialog } from "./Dialog";
 
 interface AssessmentInputDialogProps {
   title: string;
-  assessmentType: ValueType;
+  valueType: ValueType;
   initialValue: AssessmentValue | null;
   valueDomain: ValueDomain;
   onSave: (value: AssessmentValue) => void;
   onCancel: () => void;
-  onClear: () => void;
+  onClear: (() => void) | null;
 }
 
 export function AssessmentInputDialog({
   title,
-  assessmentType,
+  valueType,
   initialValue,
   valueDomain,
   onSave,
@@ -34,7 +34,7 @@ export function AssessmentInputDialog({
   const theme = useTheme();
   const { t } = useTranslation();
   const [value, setValue] = React.useState<AssessmentValue | null>(
-    initialValue !== null ? initialValue : getDefaultValue(assessmentType),
+    initialValue !== null ? initialValue : getDefaultValue(valueType),
   );
   const [valueError, setValueError] = React.useState<boolean>(false);
 
@@ -61,7 +61,7 @@ export function AssessmentInputDialog({
     ),
   ];
 
-  if (initialValue !== null) {
+  if (initialValue !== null && onClear !== null) {
     buttons.unshift(
       new ButtonConfiguration(
         t("Clear"),
@@ -84,7 +84,7 @@ export function AssessmentInputDialog({
       <View style={styles.contentContainer}>
         <AssessmentInput
           value={value}
-          type={assessmentType}
+          type={valueType}
           handleValueChange={setValue}
           valueDomain={valueDomain}
           valueError={valueError}
