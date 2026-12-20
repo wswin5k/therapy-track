@@ -34,11 +34,11 @@ import {
   UnscheduledMeasurementRecord,
 } from "../../models/Records";
 import {
-  AssessmentInput,
+  ValueInput,
   getDefaultValue,
   isNumericValueInvalid,
   isTextValueInvalid,
-} from "../../components/AssessmentInput";
+} from "../../components/ValueInput";
 import { AssessmentSchedule, ValueType } from "../../models/AssessmentSchedule";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
@@ -226,8 +226,8 @@ export function EditSingleMeasurementScreen() {
               <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
                 {assessment?.name}
               </Text>
-              <View style={[styles.halfAssessmentInputContainer]}>
-                <AssessmentInput
+              <View style={[styles.halfValueInputContainer]}>
+                <ValueInput
                   type={assessment?.type}
                   valueDomain={assessment?.valueDomain}
                   value={value}
@@ -244,7 +244,7 @@ export function EditSingleMeasurementScreen() {
                 </Text>
               </View>
 
-              <AssessmentInput
+              <ValueInput
                 type={assessment?.type}
                 valueDomain={assessment?.valueDomain}
                 value={value}
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 32,
   },
-  halfAssessmentInputContainer: {
+  halfValueInputContainer: {
     flexDirection: "row",
     justifyContent: "flex-end",
     width: "50%",

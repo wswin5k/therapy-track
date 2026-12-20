@@ -365,7 +365,7 @@ export const bsStyles = StyleSheet.create({
     minHeight: SECONDARY_PRESSABLE_HEIGHT,
     minWidth: SECONDARY_PRESSABLE_HEIGHT,
     paddingVertical: 8,
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     borderWidth: 1,
   },
 });
