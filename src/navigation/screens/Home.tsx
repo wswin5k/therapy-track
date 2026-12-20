@@ -52,7 +52,7 @@ import {
   NumericValueDomain,
   ValueType,
 } from "../../models/AssessmentSchedule";
-import { AssessmentInputDialog } from "../../components/AssessmentInputDialog";
+import { ValueInputDialog } from "../../components/ValueInputDialog";
 import {
   dayDifference,
   getShiftedDateOnly,
@@ -764,28 +764,12 @@ export function Home({
         );
       }
       sortArrayMeasurementValue(value, valueInputOpen.valueDomain);
-      const { dbId, recordDatetime } = await dbInsertScheduledMeasurementRecord(
-        db,
-        {
-          date,
-          assessmentScheduleId: valueInputOpen.assessmentScheduleId,
-          measurementIndex: valueInputOpen.index,
-          value,
-        },
-      );
-      setOpenedEntry(
-        new ScheduledMeasurementInfo(
-          valueInputOpen.assessmentName,
-          valueInputOpen.assessmentType,
-          value,
-          valueInputOpen.valueDomain,
-          valueInputOpen.index,
-          valueInputOpen.assessmentScheduleId,
-          dbId,
-          valueInputOpen.groupId,
-          recordDatetime,
-        ),
-      );
+      await dbInsertScheduledMeasurementRecord(db, {
+        date,
+        assessmentScheduleId: valueInputOpen.assessmentScheduleId,
+        measurementIndex: valueInputOpen.index,
+        value,
+      });
       await loadScheduledMeasurements();
     } else if (valueInputOpen instanceof UnscheduledMeasurementInfo) {
       if (valueInputOpen.measurementRecordId) {
@@ -1099,6 +1083,8 @@ export function Home({
     let valueType = ValueType.Numeric;
     let initialValue = null;
 
+    let numberStepperAllowFractions = false;
+
     if (
       valueInputOpen instanceof UnscheduledMeasurementInfo ||
       valueInputOpen instanceof ScheduledMeasurementInfo
@@ -1117,6 +1103,7 @@ export function Home({
       );
       initialValue = valueInputOpen.amount;
       valueType = ValueType.Numeric;
+      numberStepperAllowFractions = true;
     }
 
     let handleClear = null;
@@ -1125,7 +1112,7 @@ export function Home({
     }
 
     return (
-      <AssessmentInputDialog
+      <ValueInputDialog
         title={title}
         valueType={valueType}
         valueDomain={valueDomain}
@@ -1133,6 +1120,7 @@ export function Home({
         onCancel={handleValueInputCancel}
         onSave={handleValueInputSave}
         onClear={handleClear}
+        numberStepperAllowFractions={numberStepperAllowFractions}
       />
     );
   };

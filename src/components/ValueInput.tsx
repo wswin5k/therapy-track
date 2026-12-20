@@ -76,18 +76,20 @@ export function getDefaultValue(assessementType: ValueType): AssessmentValue {
   }
 }
 
-export function AssessmentInput({
+export function ValueInput({
   type,
   value,
   valueDomain,
   handleValueChange,
   valueError,
+  numberStepperAllowFractions = false,
 }: {
   type: ValueType;
   value: AssessmentValue | null;
   valueDomain: ValueDomain;
   handleValueChange: (value: AssessmentValue) => void;
   valueError: boolean;
+  numberStepperAllowFractions?: boolean;
 }) {
   const theme = useTheme();
 
@@ -111,7 +113,7 @@ export function AssessmentInput({
             initialValue={value}
             min={valueDomain.min}
             max={valueDomain.max}
-            fractionalStepsBelowZero={false}
+            fractionalStepsBelowZero={numberStepperAllowFractions}
             onChange={handleValueChange}
             error={valueError}
           />
@@ -148,11 +150,10 @@ export function AssessmentInput({
         handleValueChange(text);
       }
     };
-
     return (
       <View style={styles.textInputContainer}>
         <TextInput
-          value={value}
+          defaultValue={value}
           onChangeText={handleChangeText}
           multiline={true}
           style={[
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   },
   textInputContainer: {
     width: "100%",
-    height: 120,
+    height: 145,
     flexShrink: 1,
     justifyContent: "center",
     alignSelf: "center",

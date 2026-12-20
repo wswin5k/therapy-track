@@ -5,14 +5,14 @@ import { ValueType, ValueDomain } from "../models/AssessmentSchedule";
 import { useTranslation } from "react-i18next";
 import { AssessmentValue } from "../models/Records";
 import {
-  AssessmentInput,
+  ValueInput,
   getDefaultValue,
   isNumericValueInvalid,
   isTextValueInvalid,
-} from "./AssessmentInput";
+} from "./ValueInput";
 import { ButtonConfiguration, Dialog } from "./Dialog";
 
-interface AssessmentInputDialogProps {
+interface ValueInputDialogProps {
   title: string;
   valueType: ValueType;
   initialValue: AssessmentValue | null;
@@ -20,9 +20,10 @@ interface AssessmentInputDialogProps {
   onSave: (value: AssessmentValue) => void;
   onCancel: () => void;
   onClear: (() => void) | null;
+  numberStepperAllowFractions?: boolean;
 }
 
-export function AssessmentInputDialog({
+export function ValueInputDialog({
   title,
   valueType,
   initialValue,
@@ -30,7 +31,8 @@ export function AssessmentInputDialog({
   onSave,
   onCancel,
   onClear,
-}: AssessmentInputDialogProps) {
+  numberStepperAllowFractions = false,
+}: ValueInputDialogProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [value, setValue] = React.useState<AssessmentValue | null>(
@@ -82,12 +84,13 @@ export function AssessmentInputDialog({
       enableContentScroll={false}
     >
       <View style={styles.contentContainer}>
-        <AssessmentInput
+        <ValueInput
           value={value}
           type={valueType}
           handleValueChange={setValue}
           valueDomain={valueDomain}
           valueError={valueError}
+          numberStepperAllowFractions={numberStepperAllowFractions}
         />
       </View>
     </Dialog>
