@@ -138,13 +138,7 @@ export function SmallNumberStepper({
           keyboardType={keyboardType}
           defaultValue={isFinite(value) ? value.toString() : ""}
           onChangeText={handleChangeText}
-          style={[
-            styles.valueText,
-            allowKeyboard && {
-              textDecorationLine: "underline",
-            },
-            { color: theme.colors.text },
-          ]}
+          style={[styles.valueText, { color: theme.colors.text }]}
           editable={!disabled && allowKeyboard}
         />
       </View>
