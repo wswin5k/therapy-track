@@ -81,10 +81,9 @@ export function NumericKeyboardInput({
 
 const styles = StyleSheet.create({
   inputContainer: {
-    width: 80,
     paddingHorizontal: 6,
   },
   textInput: {
-    width: "100%",
+    minWidth: 80,
   },
 });

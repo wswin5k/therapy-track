@@ -188,12 +188,16 @@ function getUnitType(unit: string): string {
 
 async function getActiveIngredientLabelToUnitMap(
   db: SQLiteDatabase,
+  currentMedicineId: number | null,
 ): Promise<Map<string, string>> {
   const medicines = await dbGetMedicines(db);
 
   const activeIngredientNames: Map<string, string> = new Map();
 
   for (const m of medicines) {
+    if (currentMedicineId !== null && m.dbId === currentMedicineId) {
+      continue;
+    }
     for (const ai of m.activeIngredients) {
       activeIngredientNames.set(ai.name, getUnitType(ai.unit));
     }
@@ -251,8 +255,8 @@ export function EditMedicineScreen() {
 
   const loadIngredientUnits = React.useCallback(async () => {
     existingIngredientsToUnitMapRef.current =
-      await getActiveIngredientLabelToUnitMap(db);
-  }, [db]);
+      await getActiveIngredientLabelToUnitMap(db, medicineId);
+  }, [db, medicineId]);
 
   const [mode, setMode] = React.useState<
     "save-and-go-back" | "schedule" | "one-time"

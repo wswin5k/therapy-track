@@ -7,6 +7,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  Pressable,
 } from "react-native";
 import {
   useRoute,
@@ -18,7 +19,10 @@ import type { AssessmentWithIdParam, RootStackParamList } from "../index";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   NAME_MAX_LENGTH,
+  NUMERIC_MAX,
+  NUMERIC_MIN,
   SELECT_VALUE_MAX_LENGTH,
+  TEXT_MAX_LENGTH,
   VALID_NAME,
 } from "../../validationConstants";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
@@ -36,7 +40,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { dbInsertAssessment, dbUpdateAssessment } from "../../models/dbAccess";
 import { DISABLED_OPACITY, ERROR_BORDER_WIDTH } from "../../commonStyles";
 import { useTranslation } from "react-i18next";
-import SmallNumberStepper from "../../components/SmallNumberStepper";
+import { SmallNumberStepper } from "../../components/SmallNumberStepper";
 import { isEqualLowerCase } from "../utils";
 import {
   DEFAULT_BORDER_RADIUS,
@@ -48,11 +52,8 @@ import { getExistingMedicineAndAssessmentNames } from "../../models/dbRecordsSer
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import { NumericKeyboardInput } from "../../components/NumericValueInput";
 
-export const TEXT_MAX_LENGTH = 200;
 const DEFAULT_NUMERIC_MAX = 10;
 const DEFAULT_NUMERIC_MIN = 0;
-const NUMERIC_MAX = 1_000_000;
-const NUMERIC_MIN = -1_000_000;
 
 export function getDefaultValueDomain(type: ValueType): ValueDomain | null {
   switch (type) {
@@ -186,58 +187,80 @@ function NumericValueDomainConfiguration({
             : "radio-button-off"
         }
         style={[eStyles.radioButton, { color: theme.colors.text }]}
-        onPress={() => handelInputTypeChange(type)}
       />
     );
   };
 
   return (
     <View>
-      <View style={styles.rowNumericContainer}>
+      <View style={styles.rowNumericLabelContainer}>
         <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
           {t("Input type")}
         </Text>
       </View>
       <View style={styles.rowNumericContainer}>
-        <View style={styles.columnNumericTypeOption}>
+        <Pressable
+          style={[
+            styles.columnNumericTypeOption,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+            },
+            {
+              opacity:
+                valueDomain.inputType === NumericInputType.Keypad
+                  ? 1.0
+                  : INACTIVE_OPACITY,
+            },
+          ]}
+          onPress={() => handelInputTypeChange(NumericInputType.Keypad)}
+        >
           {renderRadioButton(NumericInputType.Keypad)}
           <NumericKeyboardInput
             initialValue={123}
             onChange={() => {}}
             disabled={true}
             style={{
-              opacity:
-                valueDomain.inputType === NumericInputType.Keypad
-                  ? INACTIVE_OPACITY
-                  : DISABLED_OPACITY,
+              opacity: INACTIVE_OPACITY,
             }}
           />
           <Text
             style={[
               styles.labelSecondary,
               {
-                color:
-                  valueDomain.inputType === NumericInputType.Keypad
-                    ? theme.colors.text
-                    : theme.colors.textTertiary,
+                color: theme.colors.text,
               },
             ]}
           >
             {t("Keypad")}
           </Text>
-        </View>
-        <View style={styles.columnNumericTypeOption}>
+        </Pressable>
+        <Pressable
+          onPress={() => handelInputTypeChange(NumericInputType.Stepper)}
+          style={[
+            styles.columnNumericTypeOption,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+            },
+            {
+              opacity:
+                valueDomain.inputType === NumericInputType.Stepper
+                  ? 1.0
+                  : INACTIVE_OPACITY,
+            },
+          ]}
+        >
           {renderRadioButton(NumericInputType.Stepper)}
           <View style={styles.stepperExample}>
             <SmallNumberStepper
-              initialValue={123}
+              value={123}
+              min={123}
+              max={123}
               disabled={true}
               onChange={() => {}}
               style={{
-                opacity:
-                  valueDomain.inputType === NumericInputType.Stepper
-                    ? INACTIVE_OPACITY
-                    : DISABLED_OPACITY,
+                opacity: INACTIVE_OPACITY,
               }}
             />
           </View>
@@ -246,16 +269,13 @@ function NumericValueDomainConfiguration({
             style={[
               styles.labelSecondary,
               {
-                color:
-                  valueDomain.inputType === NumericInputType.Stepper
-                    ? theme.colors.text
-                    : theme.colors.textTertiary,
+                color: theme.colors.text,
               },
             ]}
           >
             {t("Stepper")}
           </Text>
-        </View>
+        </Pressable>
       </View>
       <View style={styles.rowNumericLimitsSwitch}>
         <Text style={[eStyles.labelText, { color: theme.colors.text }]}>
@@ -432,8 +452,10 @@ export function EditAssessmentScreen() {
       }
     } else if (assessmentType === ValueType.Numeric) {
       if (valueDomain && valueDomain instanceof NumericValueDomain) {
-        const maxError = !isFinite(valueDomain.max);
-        const minError = !isFinite(valueDomain.min);
+        const maxError =
+          !isFinite(valueDomain.max) || valueDomain.max > NUMERIC_MAX;
+        const minError =
+          !isFinite(valueDomain.min) || valueDomain.min < NUMERIC_MIN;
         newNumericValueDomainErrors = { minimum: minError, maximum: maxError };
 
         if (!maxError && !minError) {
@@ -691,6 +713,7 @@ export function EditAssessmentScreen() {
           </View>
           <View style={styles.rowPickerContainer}>
             <ModalPicker
+              placeholder={t("Select Type")}
               values={Object.values(ValueType)}
               selectedValue={assessmentType}
               onValueChange={handleAssessmentTypePick}
@@ -739,19 +762,28 @@ const styles = StyleSheet.create({
   rowPickerContainer: {
     marginBottom: 32,
   },
+  rowNumericLabelContainer: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    marginBottom: 10,
+  },
   rowNumericContainer: {
     width: "100%",
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "space-around",
     alignItems: "center",
     marginBottom: 10,
   },
   columnNumericTypeOption: {
-    width: "50%",
+    width: 150,
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
+    padding: 12,
+    borderRadius: DEFAULT_BORDER_RADIUS,
+    borderWidth: 1,
   },
   stepperExample: {
     width: 130,

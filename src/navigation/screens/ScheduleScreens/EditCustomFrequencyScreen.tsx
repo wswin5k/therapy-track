@@ -10,13 +10,17 @@ import { useNavigation, useTheme } from "@react-navigation/native";
 import { DefaultMainContainer } from "../../../components/DefaultMainContainer";
 import { DISABLED_OPACITY, ERROR_BORDER_WIDTH } from "../../../commonStyles";
 import { useTranslation } from "react-i18next";
-import SmallNumberStepper from "../../../components/SmallNumberStepper";
+import { SmallNumberStepper } from "../../../components/SmallNumberStepper";
 import { mixColors } from "../../utils";
 import { eStyles } from "../../../commonStyles";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import { Frequency, IntervalUnit } from "../../../models/Frequency";
 import { getWeekdays } from "./common";
-import { MAX_DOEASUREMENTS } from "../../../validationConstants";
+import {
+  MAX_DOEASUREMENTS,
+  MAX_EVERY_X_DAYS,
+  MAX_EVERY_X_WEEKS,
+} from "../../../validationConstants";
 import { DefaultKeyboardAvoidingView } from "../../../components/DefaultKeyboardAvoidingView";
 
 export enum CustomFrequencyType {
@@ -150,9 +154,10 @@ export function EditCustomFrequencyScreen() {
             >
               <View style={styles.xTimesStepperContainer}>
                 <SmallNumberStepper
-                  initialValue={timesADay}
+                  value={timesADay}
                   onChange={(value) => setTimesADay(value)}
                   fractionalStepsBelowZero={false}
+                  allowKeyboard={false}
                   min={1}
                   max={MAX_DOEASUREMENTS}
                   disabled={frequencyType !== CustomFrequencyType.XTimesADay}
@@ -179,11 +184,12 @@ export function EditCustomFrequencyScreen() {
               </Text>
               <View style={styles.everyXStepperContainer}>
                 <SmallNumberStepper
-                  initialValue={daysNumber}
+                  value={daysNumber}
                   onChange={(value) => setDaysNumber(value)}
                   fractionalStepsBelowZero={false}
+                  allowKeyboard={false}
                   min={1}
-                  max={1000}
+                  max={MAX_EVERY_X_DAYS}
                   disabled={frequencyType !== CustomFrequencyType.EveryXDays}
                 />
               </View>
@@ -207,11 +213,12 @@ export function EditCustomFrequencyScreen() {
               </Text>
               <View style={styles.everyXStepperContainer}>
                 <SmallNumberStepper
-                  initialValue={weeksNumber}
+                  value={weeksNumber}
                   onChange={(value) => setWeeksNumber(value)}
                   fractionalStepsBelowZero={false}
+                  allowKeyboard={false}
                   min={1}
-                  max={1000}
+                  max={MAX_EVERY_X_WEEKS}
                   disabled={frequencyType !== CustomFrequencyType.EveryXWeeks}
                 />
               </View>

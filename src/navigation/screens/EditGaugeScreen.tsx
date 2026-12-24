@@ -30,12 +30,13 @@ import {
 import { dbMetricsGetAll } from "../../models/dbRecordsService";
 import { Metric, SourceType } from "../../models/Gauge";
 import { ModalPicker } from "../../components/ModalPicker";
-import SmallNumberStepper from "../../components/SmallNumberStepper";
+import { SmallNumberStepper } from "../../components/SmallNumberStepper";
 import { dbInsertGauge, dbUpdateGauge } from "../../models/dbAccess";
 import { stripActiveIngredientSuffix } from "../../models/MedicineSchedule";
 import { DefaultKeyboardAvoidingView } from "../../components/DefaultKeyboardAvoidingView";
 
 const MAX_PRECISION = 5;
+const MAX_LENGTH_IN_DAYS = 1000;
 
 export function getEmptyTreatmentLabel(
   value: EmptyTreatment,
@@ -52,9 +53,9 @@ export function getEmptyTreatmentLabel(
 export function getOperationLabel(value: OperationAny): string {
   switch (value) {
     case OperationBoolean.PercentTrue:
-      return "Percent Yes";
+      return "% Yes";
     case OperationBoolean.PercentFalse:
-      return "Percent No";
+      return "% No";
     case OperationNumber.Average:
       return "Average";
     case OperationNumber.Total:
@@ -96,7 +97,6 @@ export function EditGaugeScreen() {
   const [columnError, setColumnError] = React.useState<boolean>(false);
   const [lengthInDaysError, setLengthInDaysError] =
     React.useState<boolean>(false);
-  const [precisionError, setPrecisionError] = React.useState<boolean>(false);
 
   const loadMetrics = React.useCallback(async () => {
     const newMetrics = await dbMetricsGetAll(db);
@@ -158,18 +158,16 @@ export function EditGaugeScreen() {
       setColumnError(true);
     }
 
-    if (isFinite(lengthInDays) && lengthInDays >= 1) {
+    if (
+      isFinite(lengthInDays) &&
+      Number.isInteger(lengthInDays) &&
+      lengthInDays >= 1 &&
+      lengthInDays <= MAX_LENGTH_IN_DAYS
+    ) {
       setLengthInDaysError(false);
     } else {
       setLengthInDaysError(true);
       valid = false;
-    }
-
-    if (isFinite(precision) && precision >= 0 && precision <= MAX_PRECISION) {
-      setPrecisionError(false);
-    } else {
-      valid = false;
-      setPrecisionError(true);
     }
 
     if (valid) {
@@ -259,9 +257,12 @@ export function EditGaugeScreen() {
             <View style={styles.numberStepperContainer}>
               <SmallNumberStepper
                 onChange={(value) => setLengthInDays(value)}
-                initialValue={lengthInDays}
+                value={lengthInDays}
+                fractionalStepsBelowZero={false}
                 allowFractions={false}
+                allowKeyboard={true}
                 min={1}
+                max={MAX_LENGTH_IN_DAYS}
                 error={lengthInDaysError}
               />
             </View>
@@ -296,11 +297,12 @@ export function EditGaugeScreen() {
             <View style={styles.numberStepperContainer}>
               <SmallNumberStepper
                 onChange={(value) => setPrecision(value)}
-                initialValue={precision}
+                value={precision}
+                fractionalStepsBelowZero={false}
                 allowFractions={false}
+                allowKeyboard={false}
                 min={0}
                 max={MAX_PRECISION}
-                error={precisionError}
               />
             </View>
           </View>

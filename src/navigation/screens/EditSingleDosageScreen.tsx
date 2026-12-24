@@ -11,7 +11,7 @@ import RNDateTimePicker, {
 } from "@react-native-community/datetimepicker";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import SmallNumberStepper from "../../components/SmallNumberStepper";
+import { SmallNumberStepper } from "../../components/SmallNumberStepper";
 import {
   dbGetGroups,
   dbInsertMedicine,
@@ -36,6 +36,10 @@ import {
 } from "../../dateOnlyUtils";
 import { eStyles } from "../../commonStyles";
 import { ERROR_BORDER_WIDTH } from "../../commonStyles";
+import {
+  MAX_DOSAGE_AMOUNT,
+  MIN_DOSAGE_AMOUNT,
+} from "../../validationConstants";
 
 type EditSingeDosageScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -54,6 +58,7 @@ export function EditSingleDosageScreen() {
   const [isDatePickerOpened, setIsDatePickerOpened] =
     React.useState<boolean>(false);
   const [amount, setAmount] = React.useState<number>(1);
+  const [amountError, setAmountError] = React.useState<boolean>(false);
   const [groupIdx, setGroupIdx] = React.useState<number>(-1);
 
   const [medicine, setMedicine] = React.useState<MedicineParam | null>(null);
@@ -101,7 +106,16 @@ export function EditSingleDosageScreen() {
   } | null => {
     if (date) {
       if (medicine) {
-        return { date: date, medicine: medicine, dosageAmount: amount };
+        if (
+          isFinite(amount) &&
+          amount >= MIN_DOSAGE_AMOUNT &&
+          amount <= MAX_DOSAGE_AMOUNT
+        ) {
+          setAmountError(false);
+          return { date: date, medicine: medicine, dosageAmount: amount };
+        } else {
+          setAmountError(true);
+        }
       } else {
         throw Error("Medicine has not been set");
       }
@@ -153,7 +167,16 @@ export function EditSingleDosageScreen() {
             {doseHeader}
           </Text>
           <View style={styles.dosageContainer}>
-            <SmallNumberStepper onChange={handleAmountChange} />
+            <SmallNumberStepper
+              value={amount}
+              min={MIN_DOSAGE_AMOUNT}
+              max={MAX_DOSAGE_AMOUNT}
+              onChange={handleAmountChange}
+              fractionalStepsBelowZero={true}
+              allowFractions={true}
+              allowKeyboard={true}
+              error={amountError}
+            />
           </View>
         </View>
 
