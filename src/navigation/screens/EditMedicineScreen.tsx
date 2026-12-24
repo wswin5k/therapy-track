@@ -24,6 +24,8 @@ import {
   isWeightUnit,
 } from "../../models/MedicineSchedule";
 import {
+  MAX_DOSAGE_AMOUNT,
+  MIN_DOSAGE_AMOUNT,
   NAME_MAX_LENGTH,
   VALID_INGREDIENT_NAME,
   VALID_NAME,
@@ -72,7 +74,7 @@ type ActiveIngedientRowProps = {
   ) => void;
   removeButton: boolean;
   openCustomIngredientUnitDialog: (index: number) => void;
-  errors?: { name?: boolean; weight?: boolean; unit?: boolean };
+  errors?: { name?: boolean; amount?: boolean; unit?: boolean };
   theme: ReactNavigation.Theme;
 };
 
@@ -138,7 +140,7 @@ function ActiveIngredientRow({
               color: theme.colors.text,
               backgroundColor: theme.colors.surface,
             },
-            errors?.weight
+            errors?.amount
               ? {
                   borderColor: theme.colors.error,
                   borderWidth: ERROR_BORDER_WIDTH,
@@ -147,7 +149,7 @@ function ActiveIngredientRow({
           ]}
           placeholder="Qty"
           placeholderTextColor={theme.colors.textTertiary}
-          keyboardType="numeric"
+          keyboardType="decimal-pad"
           value={activeIngredientInfo.amount ?? ""}
         />
       </View>
@@ -180,7 +182,7 @@ function ActiveIngredientRow({
   );
 }
 
-const WEIGHT_UNIT_TOKEN = "<weight unit>";
+const WEIGHT_UNIT_TOKEN = "<amount unit>";
 
 function getUnitType(unit: string): string {
   return isWeightUnit(unit) ? WEIGHT_UNIT_TOKEN : unit;
@@ -232,7 +234,7 @@ export function EditMedicineScreen() {
   const [nameError, setNameError] = React.useState(false);
   const [baseUnitError, setBaseUnitError] = React.useState(false);
   const [ingredientErrors, setIngredientErrors] = React.useState<
-    Record<number, { name?: boolean; weight?: boolean }>
+    Record<number, { name?: boolean; amount?: boolean }>
   >({});
 
   const activeIngredientCounterRef = React.useRef<number>(1);
@@ -330,10 +332,10 @@ export function EditMedicineScreen() {
 
     const newIngredientErrors: Record<
       number,
-      { name?: boolean; weight?: boolean }
+      { name?: boolean; amount?: boolean; unit?: boolean }
     > = {};
     activeIngredientInfos.forEach((ing) => {
-      const errors: { name?: boolean; weight?: boolean; unit?: boolean } = {};
+      const errors: { name?: boolean; amount?: boolean; unit?: boolean } = {};
       const ingNameTrimmed = ing.name && ing.name.trim();
       if (
         !ingNameTrimmed ||
@@ -343,9 +345,19 @@ export function EditMedicineScreen() {
         errors.name = true;
         medicineValidated = false;
       }
-      if (ing.amount === null || isNaN(parseFloat(ing.amount))) {
-        errors.weight = true;
+      if (ing.amount === null) {
+        errors.amount = true;
         medicineValidated = false;
+      } else {
+        const amountNumber = parseFloat(ing.amount);
+        if (
+          !isFinite(amountNumber) ||
+          amountNumber < MIN_DOSAGE_AMOUNT ||
+          amountNumber > MAX_DOSAGE_AMOUNT
+        ) {
+          errors.amount = true;
+          medicineValidated = false;
+        }
       }
       if (ingNameTrimmed) {
         const existingIngredientUnit =
