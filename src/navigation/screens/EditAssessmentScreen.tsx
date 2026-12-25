@@ -217,7 +217,7 @@ function NumericValueDomainConfiguration({
         >
           {renderRadioButton(NumericInputType.Keypad)}
           <NumericKeyboardInput
-            initialValue={123}
+            value={123}
             onChange={() => {}}
             disabled={true}
             style={{
@@ -299,7 +299,7 @@ function NumericValueDomainConfiguration({
               {t("Minimum")}
             </Text>
             <NumericKeyboardInput
-              initialValue={valueDomain.min}
+              value={valueDomain.min}
               onChange={handleUpdateMinimum}
               error={numericValueDomainErrors.minimum}
             />
@@ -309,7 +309,7 @@ function NumericValueDomainConfiguration({
               {t("Maximum")}
             </Text>
             <NumericKeyboardInput
-              initialValue={valueDomain.max}
+              value={valueDomain.max}
               onChange={handleUpdateMaximum}
               error={numericValueDomainErrors.maximum}
             />

@@ -10,13 +10,13 @@ import {
 import React from "react";
 
 export function NumericKeyboardInput({
-  initialValue,
+  value,
   style,
   onChange,
   disabled = false,
   error = false,
 }: {
-  initialValue: number;
+  value: number;
   style?: StyleProp<ViewStyle>;
   onChange: (value: number) => void;
   disabled?: boolean;
@@ -24,23 +24,19 @@ export function NumericKeyboardInput({
 }) {
   const theme = useTheme();
 
-  const [value, setValue] = React.useState<string>(initialValue.toString());
   const initialValueChanged = React.useRef(false);
 
   const handleChangeText = (v: string) => {
     const parsed = parseFloat(v);
-    if (isFinite(parsed) && !isNaN(parsed)) {
-      setValue(v);
+    if (isFinite(parsed)) {
       onChange(parsed);
     } else {
-      setValue("");
       onChange(NaN);
     }
   };
 
   const handleClick = () => {
     if (initialValueChanged.current === false) {
-      setValue("");
       onChange(NaN);
       initialValueChanged.current = true;
     }
@@ -68,7 +64,7 @@ export function NumericKeyboardInput({
           styles.textInput,
           { color: theme.colors.text },
         ]}
-        value={value}
+        defaultValue={isFinite(value) ? value.toString() : ""}
         textAlign="center"
         editable={!disabled}
         keyboardType="numeric"

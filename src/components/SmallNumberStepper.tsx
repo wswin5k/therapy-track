@@ -61,15 +61,10 @@ export function SmallNumberStepper({
           }
         }
       }
-    } else if (
-      type === "decrement" &&
-      value > min &&
-      value > fractionalSteps[fractionalSteps.length - 1]
-    ) {
+    } else if (type === "decrement" && value > min) {
       if (newValue > 1 || !fractionalStepsBelowZero || !allowFractions) {
         newValue = Math.ceil(value - 1.0);
       } else {
-        newValue = 1;
         for (const [idx, fs] of fractionalSteps.slice(1).entries()) {
           if (value > fs) {
             newValue = fractionalSteps[idx + 1];

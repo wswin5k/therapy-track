@@ -123,7 +123,7 @@ export function ValueInput({
           />
         ) : (
           <NumericKeyboardInput
-            initialValue={value}
+            value={value}
             onChange={handleValueChange}
             error={valueError}
           />
