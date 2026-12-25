@@ -25,6 +25,7 @@ export class NumericValueDomain {
 }
 
 export class TextValueDomain {
+  // todo: camelCase
   constructor(public max_characters: number) {}
 }
 

@@ -12,67 +12,61 @@ import { useTheme } from "@react-navigation/native";
 import { DEFAULT_BORDER_RADIUS, eStyles } from "../commonStyles";
 import { ERROR_BORDER_WIDTH } from "../commonStyles";
 
-function isClose(a: number, b: number) {
-  return Math.abs(a - b) < 1e-5;
+function isCloseOrGreater(a: number, b: number) {
+  return Math.abs(a - b) < 1e-5 || b > a;
 }
 
 type SmallNumberStepperProps = {
-  min?: number;
-  max?: number;
-  initialValue?: number;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
   allowFractions?: boolean;
   fractionalStepsBelowZero?: boolean;
-  onChange: (value: number) => void;
+  allowKeyboard?: boolean;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
   error?: boolean;
 };
 
-export default function SmallNumberStepper({
-  min = 0.1,
-  max = 100,
-  initialValue = 1,
+export function SmallNumberStepper({
+  value,
+  min,
+  max,
+  onChange,
   allowFractions = true,
   fractionalStepsBelowZero = true,
-  onChange,
+  allowKeyboard = true,
   style,
   disabled = false,
   error = false,
 }: SmallNumberStepperProps) {
   const theme = useTheme();
-  const [count, setCount] = React.useState<number>(initialValue);
-  const [previousInitialValue, setPreviousInitialValue] =
-    React.useState<number>(initialValue);
-
-  if (initialValue !== previousInitialValue) {
-    setPreviousInitialValue(initialValue);
-    setCount(initialValue);
-  }
+  const initialValue = React.useRef<number>(value);
 
   const handlePress = (type: "increment" | "decrement") => {
-    let newValue = count;
+    let newValue = isFinite(value) ? value : initialValue.current;
 
-    const fractionalSteps = [1.0, 0.75, 0.66, 0.5, 0.33, 0.25, 0.1];
+    const fractionalSteps = [1.0, 0.75, 0.66, 0.5, 0.33, 0.25];
 
-    if (type === "increment" && count < max) {
+    if (type === "increment" && value < max) {
       if (newValue >= 1 || !fractionalStepsBelowZero || !allowFractions) {
-        newValue = Math.floor(count + 1.0);
+        newValue = Math.floor(value + 1.0);
       } else {
         newValue = 1;
         for (const [idx, fs] of fractionalSteps.slice(1).entries()) {
-          if (count >= fs) {
+          if (value >= fs) {
             newValue = fractionalSteps[idx];
             break;
           }
         }
       }
-    } else if (type === "decrement" && count > min) {
+    } else if (type === "decrement" && value > min) {
       if (newValue > 1 || !fractionalStepsBelowZero || !allowFractions) {
-        newValue = Math.ceil(count - 1.0);
+        newValue = Math.ceil(value - 1.0);
       } else {
-        newValue = 1;
         for (const [idx, fs] of fractionalSteps.slice(1).entries()) {
-          if (count > fs) {
+          if (value > fs) {
             newValue = fractionalSteps[idx + 1];
             break;
           }
@@ -80,22 +74,25 @@ export default function SmallNumberStepper({
       }
     }
 
-    if (newValue !== count) {
-      setCount(newValue);
+    if (newValue !== value) {
       onChange(newValue);
     }
   };
 
   const handleChangeText = (v: string) => {
     const parsed = parseFloat(v);
-    if (isFinite(parsed) && !isNaN(parsed)) {
-      setCount(parsed);
+    if (isFinite(parsed)) {
       onChange(parsed);
     } else {
-      setCount(1.0);
-      onChange(1.0);
+      onChange(NaN);
     }
   };
+
+  // number-pad should only show numbers, decimal-pad numbers and decimal
+  // seprator, numeric numbers, decimal seperator and negative sign
+  // some androids don't care and show always everything
+  const keyboardType =
+    min < 0 ? "numeric" : allowFractions ? "decimal-pad" : "number-pad";
 
   return (
     <View
@@ -118,12 +115,15 @@ export default function SmallNumberStepper({
         style={({ pressed }) => [
           styles.button,
           { backgroundColor: theme.colors.card },
-          isClose(count, min) && {
-            opacity: 0.3,
+          isCloseOrGreater(value, min) && {
+            opacity: DISABLED_OPACITY,
             backgroundColor: theme.colors.background,
           },
-          !disabled && DISABLED_SHADOW_STYLE,
-          pressed && { opacity: 0.7, backgroundColor: theme.colors.border },
+          !disabled && SHADOW_STYLE,
+          pressed && {
+            opacity: PRESSED_OPACITY,
+            backgroundColor: theme.colors.border,
+          },
         ]}
       >
         <Text style={[styles.buttonText, { color: theme.colors.text }]}>−</Text>
@@ -131,11 +131,11 @@ export default function SmallNumberStepper({
 
       <View style={[styles.valueContainer]}>
         <TextInput
-          keyboardType="numeric"
-          defaultValue={count.toString()}
+          keyboardType={keyboardType}
+          defaultValue={isFinite(value) ? value.toString() : ""}
           onChangeText={handleChangeText}
           style={[styles.valueText, { color: theme.colors.text }]}
-          editable={!disabled}
+          editable={!disabled && allowKeyboard}
         />
       </View>
 
@@ -145,12 +145,15 @@ export default function SmallNumberStepper({
         style={({ pressed }) => [
           styles.button,
           { backgroundColor: theme.colors.card },
-          isClose(count, max) && {
-            opacity: 0.3,
+          isCloseOrGreater(max, value) && {
+            opacity: DISABLED_OPACITY,
             backgroundColor: theme.colors.background,
           },
-          !disabled && DISABLED_SHADOW_STYLE,
-          pressed && { opacity: 0.7, backgroundColor: theme.colors.border },
+          !disabled && SHADOW_STYLE,
+          pressed && {
+            opacity: PRESSED_OPACITY,
+            backgroundColor: theme.colors.border,
+          },
         ]}
       >
         <Text style={[styles.buttonText, { color: theme.colors.text }]}>+</Text>
@@ -159,7 +162,10 @@ export default function SmallNumberStepper({
   );
 }
 
-const DISABLED_SHADOW_STYLE = {
+const DISABLED_OPACITY = 0.3;
+const PRESSED_OPACITY = 0.7;
+
+const SHADOW_STYLE = {
   elevation: 2,
   shadowColor: "#000",
   shadowOffset: { width: 0, height: 1 },
@@ -190,6 +196,7 @@ const styles = StyleSheet.create({
   },
   valueContainer: {
     minWidth: 30,
+    flexShrink: 1,
     alignItems: "center",
   },
   valueText: {

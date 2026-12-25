@@ -78,6 +78,10 @@ import {
   UnscheduledDosageInfo,
 } from "./Home/UnscheduledDosageBottomSheet";
 import { ConfirmationDialog } from "../../components/ConfirmationDialog";
+import {
+  MAX_DOSAGE_AMOUNT,
+  MIN_DOSAGE_AMOUNT,
+} from "../../validationConstants";
 
 const pair = (a: number, b: number): number => {
   return 0.5 * (a + b) * (a + b + 1) + b;
@@ -1096,8 +1100,8 @@ export function Home({
     } else if (valueInputOpen instanceof UnscheduledDosageInfo) {
       title = baseUnitToDoseHeader(valueInputOpen.medicineBaseUnit);
       valueDomain = new NumericValueDomain(
-        0.1,
-        100,
+        MIN_DOSAGE_AMOUNT,
+        MAX_DOSAGE_AMOUNT,
         true,
         NumericInputType.Stepper,
       );

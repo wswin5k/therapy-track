@@ -10,7 +10,7 @@ import {
 import RNDateTimePicker, {
   DateTimePickerChangeEvent,
 } from "@react-native-community/datetimepicker";
-import SmallNumberStepper from "../../../components/SmallNumberStepper";
+import { SmallNumberStepper } from "../../../components/SmallNumberStepper";
 import { Group } from "../../../models/Frequency";
 import { Frequency, IntervalUnit } from "../../../models/Frequency";
 import {
@@ -47,6 +47,10 @@ import {
 } from "../../../dateOnlyUtils";
 import { assingDefaultGroups } from "./common";
 import { DefaultKeyboardAvoidingView } from "../../../components/DefaultKeyboardAvoidingView";
+import {
+  MAX_DOSAGE_AMOUNT,
+  MIN_DOSAGE_AMOUNT,
+} from "../../../validationConstants";
 
 type EditMedicineScheduleScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -72,6 +76,9 @@ export default function EditMedicineScheduleScreen() {
   const [dosageIdxToAmount, setDosageIdxToAmount] = React.useState<number[]>([
     1,
   ]);
+  const [dosageIdxToAmountError, setDosageIdxToAmountError] = React.useState<
+    boolean[]
+  >([false]);
   const [dosageIdxToGroupId, setDosageIdxToGroupId] = React.useState<
     (number | null)[]
   >([null]);
@@ -121,6 +128,7 @@ export default function EditMedicineScheduleScreen() {
       ),
     );
     setDosageIdxToAmount(Array.from({ length: count }, () => 1));
+    setDosageIdxToAmountError(Array.from({ length: count }, () => false));
   };
 
   const loadData = React.useCallback(async () => {
@@ -261,6 +269,22 @@ export default function EditMedicineScheduleScreen() {
       isDataValid = true;
     }
 
+    const newDosageIdxToAmountError = dosageIdxToAmount.map((amount) => {
+      if (
+        isFinite(amount) &&
+        amount >= MIN_DOSAGE_AMOUNT &&
+        amount <= MAX_DOSAGE_AMOUNT
+      ) {
+        return false;
+      } else {
+        return true;
+      }
+    });
+    if (newDosageIdxToAmountError.some((el) => el)) {
+      isDataValid = false;
+    }
+    setDosageIdxToAmountError(newDosageIdxToAmountError);
+
     if (isDataValid && freqRef.current && startDate) {
       return {
         freq: freqRef.current,
@@ -379,8 +403,14 @@ export default function EditMedicineScheduleScreen() {
               >
                 <View style={styles.dosageAmountContainer}>
                   <SmallNumberStepper
+                    value={dosageIdxToAmount[dIdx]}
+                    min={MIN_DOSAGE_AMOUNT}
+                    max={MAX_DOSAGE_AMOUNT}
                     onChange={createDosagesInputHandler(dIdx)}
-                    initialValue={dosageIdxToAmount[dIdx]}
+                    fractionalStepsBelowZero={true}
+                    allowFractions={true}
+                    allowKeyboard={true}
+                    error={dosageIdxToAmountError[dIdx]}
                   />
                 </View>
                 <View style={[styles.dosageGroupPickerContainer]}>

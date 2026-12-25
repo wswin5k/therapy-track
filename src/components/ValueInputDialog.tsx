@@ -7,8 +7,8 @@ import { AssessmentValue } from "../models/Records";
 import {
   ValueInput,
   getDefaultValue,
-  isNumericValueInvalid,
-  isTextValueInvalid,
+  isNumericValueAndInvalid,
+  isTextValueAndInvalid,
 } from "./ValueInput";
 import { ButtonConfiguration, Dialog } from "./Dialog";
 
@@ -36,15 +36,17 @@ export function ValueInputDialog({
   const theme = useTheme();
   const { t } = useTranslation();
   const [value, setValue] = React.useState<AssessmentValue | null>(
-    initialValue !== null ? initialValue : getDefaultValue(valueType),
+    initialValue !== null
+      ? initialValue
+      : getDefaultValue(valueType, valueDomain),
   );
   const [valueError, setValueError] = React.useState<boolean>(false);
 
   const handleSave = () => {
     if (value !== null) {
-      if (isTextValueInvalid(value, valueDomain)) {
+      if (isTextValueAndInvalid(value, valueDomain)) {
         setValueError(true);
-      } else if (isNumericValueInvalid(value, valueDomain)) {
+      } else if (isNumericValueAndInvalid(value, valueDomain)) {
         setValueError(true);
       } else {
         onSave(value);

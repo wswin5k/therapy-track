@@ -36,8 +36,8 @@ import {
 import {
   ValueInput,
   getDefaultValue,
-  isNumericValueInvalid,
-  isTextValueInvalid,
+  isNumericValueAndInvalid,
+  isTextValueAndInvalid,
 } from "../../components/ValueInput";
 import { AssessmentSchedule, ValueType } from "../../models/AssessmentSchedule";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -93,7 +93,12 @@ export function EditSingleMeasurementScreen() {
           selectedDate?: string;
         };
         setAssessment(params.assessment);
-        setValue(getDefaultValue(params.assessment.type));
+        setValue(
+          getDefaultValue(
+            params.assessment.type,
+            params.assessment.valueDomain,
+          ),
+        );
         if (params.selectedDate) {
           setDate(deserializeDateOnly(params.selectedDate));
         } else {
@@ -145,8 +150,8 @@ export function EditSingleMeasurementScreen() {
       if (assessment) {
         if (value !== null) {
           if (
-            !isTextValueInvalid(value, assessment.valueDomain) &&
-            !isNumericValueInvalid(value, assessment.valueDomain)
+            !isTextValueAndInvalid(value, assessment.valueDomain) &&
+            !isNumericValueAndInvalid(value, assessment.valueDomain)
           ) {
             const groupId = groupIdx === -1 ? null : groups[groupIdx].dbId;
 

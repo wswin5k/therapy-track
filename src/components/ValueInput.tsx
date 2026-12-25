@@ -7,7 +7,7 @@ import {
   NumericInputType,
 } from "../models/AssessmentSchedule";
 import { AssessmentValue } from "../models/Records";
-import SmallNumberStepper from "./SmallNumberStepper";
+import { SmallNumberStepper } from "./SmallNumberStepper";
 import {
   ERROR_BORDER_WIDTH,
   eStyles,
@@ -26,7 +26,6 @@ import {
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import React from "react";
-import { TEXT_MAX_LENGTH } from "../navigation/screens/EditAssessmentScreen";
 import { DEFAULT_BORDER_RADIUS } from "../commonStyles";
 import { NumericKeyboardInput } from "./NumericValueInput";
 
@@ -36,7 +35,7 @@ export function isStringArray(value: unknown): value is string[] {
   );
 }
 
-export function isTextValueInvalid(
+export function isTextValueAndInvalid(
   value: AssessmentValue,
   valueDomain: ValueDomain,
 ): boolean {
@@ -49,7 +48,7 @@ export function isTextValueInvalid(
   );
 }
 
-export function isNumericValueInvalid(
+export function isNumericValueAndInvalid(
   value: AssessmentValue,
   valueDomain: ValueDomain,
 ) {
@@ -58,14 +57,17 @@ export function isNumericValueInvalid(
     valueDomain instanceof NumericValueDomain &&
     value !== null &&
     typeof value === "number" &&
-    (value < valueDomain.min || value > valueDomain.max)
+    (!isFinite(value) || value < valueDomain.min || value > valueDomain.max)
   );
 }
 
-export function getDefaultValue(assessementType: ValueType): AssessmentValue {
+export function getDefaultValue(
+  assessementType: ValueType,
+  valueDomain: ValueDomain,
+): AssessmentValue {
   switch (assessementType) {
     case ValueType.Numeric:
-      return 0;
+      return valueDomain instanceof NumericValueDomain ? valueDomain.min : 0;
     case ValueType.Boolean:
       return false;
     case ValueType.Text:
@@ -110,16 +112,18 @@ export function ValueInput({
       <View style={styles.numericInput}>
         {valueDomain.inputType === NumericInputType.Stepper ? (
           <SmallNumberStepper
-            initialValue={value}
+            value={value}
             min={valueDomain.min}
             max={valueDomain.max}
-            fractionalStepsBelowZero={numberStepperAllowFractions}
             onChange={handleValueChange}
+            fractionalStepsBelowZero={numberStepperAllowFractions}
+            allowFractions={true}
+            allowKeyboard={true}
             error={valueError}
           />
         ) : (
           <NumericKeyboardInput
-            initialValue={value}
+            value={value}
             onChange={handleValueChange}
             error={valueError}
           />
@@ -143,7 +147,7 @@ export function ValueInput({
     );
   };
 
-  const renderTextInput = (value: string) => {
+  const renderTextInput = (value: string, valueDomain: TextValueDomain) => {
     const handleChangeText = (text: string) => {
       {
         setTextInputLegth(text.length);
@@ -175,8 +179,8 @@ export function ValueInput({
             { color: valueError ? theme.colors.error : theme.colors.text },
           ]}
         >
-          {textInputLength > 0.875 * TEXT_MAX_LENGTH
-            ? `${textInputLength}/${TEXT_MAX_LENGTH}`
+          {textInputLength > 0.875 * valueDomain.max_characters
+            ? `${textInputLength}/${valueDomain.max_characters}`
             : " "}
         </Text>
       </View>
@@ -285,7 +289,7 @@ export function ValueInput({
         value !== null &&
         typeof value === "string"
       ) {
-        renderInput = () => renderTextInput(value);
+        renderInput = () => renderTextInput(value, valueDomain);
       }
       break;
     case ValueType.SingleSelect:
