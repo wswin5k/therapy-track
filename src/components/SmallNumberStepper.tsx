@@ -63,6 +63,7 @@ export function SmallNumberStepper({
       }
     } else if (
       type === "decrement" &&
+      value > min &&
       value > fractionalSteps[fractionalSteps.length - 1]
     ) {
       if (newValue > 1 || !fractionalStepsBelowZero || !allowFractions) {
@@ -123,7 +124,7 @@ export function SmallNumberStepper({
             opacity: DISABLED_OPACITY,
             backgroundColor: theme.colors.background,
           },
-          !disabled && DISABLED_SHADOW_STYLE,
+          !disabled && SHADOW_STYLE,
           pressed && {
             opacity: PRESSED_OPACITY,
             backgroundColor: theme.colors.border,
@@ -153,7 +154,7 @@ export function SmallNumberStepper({
             opacity: DISABLED_OPACITY,
             backgroundColor: theme.colors.background,
           },
-          !disabled && DISABLED_SHADOW_STYLE,
+          !disabled && SHADOW_STYLE,
           pressed && {
             opacity: PRESSED_OPACITY,
             backgroundColor: theme.colors.border,
@@ -169,7 +170,7 @@ export function SmallNumberStepper({
 const DISABLED_OPACITY = 0.3;
 const PRESSED_OPACITY = 0.7;
 
-const DISABLED_SHADOW_STYLE = {
+const SHADOW_STYLE = {
   elevation: 2,
   shadowColor: "#000",
   shadowOffset: { width: 0, height: 1 },

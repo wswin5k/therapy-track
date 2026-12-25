@@ -36,7 +36,9 @@ export function ValueInputDialog({
   const theme = useTheme();
   const { t } = useTranslation();
   const [value, setValue] = React.useState<AssessmentValue | null>(
-    initialValue !== null ? initialValue : getDefaultValue(valueType),
+    initialValue !== null
+      ? initialValue
+      : getDefaultValue(valueType, valueDomain),
   );
   const [valueError, setValueError] = React.useState<boolean>(false);
 

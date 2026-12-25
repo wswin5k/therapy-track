@@ -61,10 +61,13 @@ export function isNumericValueAndInvalid(
   );
 }
 
-export function getDefaultValue(assessementType: ValueType): AssessmentValue {
+export function getDefaultValue(
+  assessementType: ValueType,
+  valueDomain: ValueDomain,
+): AssessmentValue {
   switch (assessementType) {
     case ValueType.Numeric:
-      return 0;
+      return valueDomain instanceof NumericValueDomain ? valueDomain.min : 0;
     case ValueType.Boolean:
       return false;
     case ValueType.Text:

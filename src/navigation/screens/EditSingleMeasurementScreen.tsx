@@ -93,7 +93,12 @@ export function EditSingleMeasurementScreen() {
           selectedDate?: string;
         };
         setAssessment(params.assessment);
-        setValue(getDefaultValue(params.assessment.type));
+        setValue(
+          getDefaultValue(
+            params.assessment.type,
+            params.assessment.valueDomain,
+          ),
+        );
         if (params.selectedDate) {
           setDate(deserializeDateOnly(params.selectedDate));
         } else {
