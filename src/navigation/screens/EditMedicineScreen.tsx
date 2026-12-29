@@ -250,55 +250,50 @@ export function EditMedicineScreen() {
   const [customIngredientUnitDialog, setCustomIngredientUnitDialog] =
     React.useState<number | null>(null);
 
-  const loadMedicineNames = React.useCallback(async () => {
-    const existingNames = await getExistingMedicineAndAssessmentNames(db);
-    setExistingNames(existingNames);
-  }, [db]);
-
-  const loadIngredientUnits = React.useCallback(async () => {
-    existingIngredientsToUnitMapRef.current =
-      await getActiveIngredientLabelToUnitMap(db, medicineId);
-  }, [db, medicineId]);
-
   const [mode, setMode] = React.useState<
     "save-and-go-back" | "schedule" | "one-time"
   >("save-and-go-back");
 
+  const loadData = React.useCallback(async () => {
+    const params = route.params as {
+      mode: "save-and-go-back" | "schedule" | "one-time";
+      medicine?: MedicineWithIdParam;
+    };
+    setMode(params.mode);
+    const medicineInit = params.medicine;
+    if (medicineInit) {
+      setMedicineId(medicineInit.dbId);
+      setName(medicineInit.name);
+      setInitialName(medicineInit.name);
+      setBaseUnit(medicineInit.baseUnit);
+
+      setActiveIngredientInfos(
+        medicineInit.activeIngredients.map(
+          (ai, idx) =>
+            new ActiveIngredientInfo(
+              idx,
+              ai.name,
+              ai.amount.toString(),
+              ai.unit,
+            ),
+        ),
+      );
+      activeIngredientCounterRef.current =
+        medicineInit.activeIngredients.length;
+      existingIngredientsToUnitMapRef.current =
+        await getActiveIngredientLabelToUnitMap(db, medicineInit.dbId);
+    } else {
+      setActiveIngredientInfos([new ActiveIngredientInfo(0)]);
+      activeIngredientCounterRef.current = 1;
+    }
+    const existingNames = await getExistingMedicineAndAssessmentNames(db);
+    setExistingNames(existingNames);
+  }, [route.params, db]);
+
   useFocusEffect(
     React.useCallback(() => {
-      const params = route.params as {
-        mode: "save-and-go-back" | "schedule" | "one-time";
-        medicine?: MedicineWithIdParam;
-      };
-      setMode(params.mode);
-      const medicineInit = params.medicine;
-      if (medicineInit) {
-        setMedicineId(medicineInit.dbId);
-        setName(medicineInit.name);
-        setInitialName(medicineInit.name);
-        setBaseUnit(medicineInit.baseUnit);
-
-        setActiveIngredientInfos(
-          medicineInit.activeIngredients.map(
-            (ai, idx) =>
-              new ActiveIngredientInfo(
-                idx,
-                ai.name,
-                ai.amount.toString(),
-                ai.unit,
-              ),
-          ),
-        );
-        activeIngredientCounterRef.current =
-          medicineInit.activeIngredients.length;
-      } else {
-        setActiveIngredientInfos([new ActiveIngredientInfo(0)]);
-        activeIngredientCounterRef.current = 1;
-      }
-
-      loadMedicineNames();
-      loadIngredientUnits();
-    }, [route.params, loadMedicineNames, loadIngredientUnits]),
+      loadData();
+    }, [loadData]),
   );
 
   const validate = (
@@ -418,8 +413,7 @@ export function EditMedicineScreen() {
       navigation.navigate("EditSingleDosageScreen", {
         medicine: medicineValidated,
       });
-    } else {
-      // if (mode === "save-and-go-back") {
+    } else if (mode === "save-and-go-back") {
       const medicineValidated = validate(true);
       if (!medicineValidated) {
         return;
