@@ -111,7 +111,7 @@ export function ScheduledDosageBottomSheet({
                   { color: theme.colors.textOnPrimary },
                 ]}
               >
-                {t("Go To Assessment")}
+                {t("Go To Medicine")}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity

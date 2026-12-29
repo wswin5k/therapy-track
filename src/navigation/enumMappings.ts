@@ -41,6 +41,12 @@ export const baseUnitToSingularLongForm: { [key: string]: string } = {
   Dose: "dose",
 };
 
+const baseUnitToForm: { [key: string]: string } = {
+  Ml: "liquid",
+  Teaspoon: "liquid",
+  PressOfADosingPump: "dosing pump",
+};
+
 const baseUnitToFormDesignation: { [key: string]: string } = {
   Tablet: "in tablets",
   Capsule: "in capsules",
@@ -72,6 +78,12 @@ export function baseUnitToDoseHeader(key: BaseUnit): string {
 
 export function baseUnitShorFormPlural(key: BaseUnit): string {
   return i18next.t(baseUnitToSingularShortForm[key], { count: 2 });
+}
+
+export function baseUnitForm(key: BaseUnit): string {
+  return key in baseUnitToForm
+    ? i18next.t(baseUnitToForm[key])
+    : baseUnitShorFormPlural(key);
 }
 
 export function baseUnitFormDesignation(key: BaseUnit): string {

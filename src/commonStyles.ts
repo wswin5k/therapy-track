@@ -369,3 +369,40 @@ export const bsStyles = StyleSheet.create({
     borderWidth: 1,
   },
 });
+
+export const pStyles = StyleSheet.create({
+  mainScrollContainer: {
+    flex: 1,
+  },
+  mainScrollContentContainer: {
+    paddingTop: 30,
+    padding: 26,
+  },
+  labelText: {
+    fontSize: 17,
+    fontWeight: 500,
+  },
+  valueText: {
+    fontSize: 17,
+    fontWeight: 400,
+  },
+  buttonText: {
+    fontSize: 17,
+    fontWeight: 500,
+  },
+  buttonModify: {
+    height: TERTIARY_PRESSABLE_HEIGHT,
+    width: 100,
+    borderRadius: DEFAULT_BORDER_RADIUS,
+    paddingHorizontal: PRESSABLE_PADDING_HORIZONTAL,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1.5,
+  },
+
+  buttonModifyIcon: {
+    fontSize: 20,
+    marginRight: 6,
+  },
+});

@@ -18,9 +18,11 @@ import { Medicine } from "../../models/MedicineSchedule";
 import { DefaultMainContainer } from "../../components/DefaultMainContainer";
 import { ConfirmationDialog } from "../../components/ConfirmationDialog";
 import { InformationDialog } from "../../components/InformationDialog";
-import { baseUnitToSingularLongForm } from "../enumMappings";
+import { baseUnitForm } from "../enumMappings";
 import { lStyles } from "../../commonStyles";
 import { sortByName } from "../utils";
+
+const FF_SHOW_INGREDIENTS = false;
 
 function MedicineListItem({
   medicine,
@@ -83,6 +85,18 @@ function MedicineListItem({
         dbId: medicine.dbId,
       },
       mode: "save-and-go-back",
+    });
+  };
+
+  const handleClick = () => {
+    onPress();
+    navigation.navigate("PreviewMedicineScreen", {
+      medicine: {
+        name: medicine.name,
+        baseUnit: medicine.baseUnit,
+        activeIngredients: medicine.activeIngredients,
+        dbId: medicine.dbId,
+      },
     });
   };
 
@@ -164,7 +178,7 @@ function MedicineListItem({
       {optionsOpened && renderOptions()}
 
       <TouchableOpacity
-        onPress={onPress}
+        onPress={handleClick}
         onLongPress={handleOptionsToggle}
         disabled={atLeastOneOptionsOpened}
         style={[
@@ -183,20 +197,22 @@ function MedicineListItem({
           <Text
             style={[lStyles.itemText, { color: theme.colors.textSecondary }]}
           >
-            {t(baseUnitToSingularLongForm[medicine.baseUnit], { count: 2 })}
+            {baseUnitForm(medicine.baseUnit)}
           </Text>
-          <Text
-            style={[lStyles.itemText, { color: theme.colors.textSecondary }]}
-          >
-            {medicine.activeIngredientsString().join("\n")}
-          </Text>
+          {FF_SHOW_INGREDIENTS && (
+            <Text
+              style={[lStyles.itemText, { color: theme.colors.textSecondary }]}
+            >
+              {medicine.activeIngredientsString().join("\n")}
+            </Text>
+          )}
         </View>
       </TouchableOpacity>
     </View>
   );
 }
 
-export function MedicineListScreen() {
+export function ListMedicinesScreen() {
   const { t } = useTranslation();
   const db = useSQLiteContext();
   const theme = useTheme();
