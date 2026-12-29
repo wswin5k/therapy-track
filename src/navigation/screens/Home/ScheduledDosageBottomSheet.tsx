@@ -2,8 +2,8 @@ import { TouchableOpacity, View, Text, ScrollView } from "react-native";
 import { BottomSheetModal } from "../../../components/BottomSheetModal";
 import { bsStyles } from "../../../commonStyles";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@react-navigation/native";
-import { BaseUnit } from "../../../models/MedicineSchedule";
+import { useNavigation, useTheme } from "@react-navigation/native";
+import { ActiveIngredient, BaseUnit } from "../../../models/MedicineSchedule";
 import { baseUnitToDoseHeader } from "../../enumMappings";
 import { uses24HourClock } from "react-native-localize";
 
@@ -36,8 +36,10 @@ export function formatRecordDatetime(
 
 export class ScheduledDosageInfo {
   constructor(
+    public medicineId: number,
     public medicineName: string,
     public medicineBaseUnit: BaseUnit,
+    public medicineActiveIngredients: ActiveIngredient[],
     public amount: number,
     public index: number,
     public scheduleId: number,
@@ -56,6 +58,19 @@ export function ScheduledDosageBottomSheet({
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const navigation = useNavigation();
+
+  const handleGoToMedicine = () => {
+    onClose();
+    navigation.navigate("PreviewMedicineScreen", {
+      medicine: {
+        name: dosage.medicineName,
+        baseUnit: dosage.medicineBaseUnit,
+        activeIngredients: dosage.medicineActiveIngredients,
+        dbId: dosage.medicineId,
+      },
+    });
+  };
 
   return (
     <BottomSheetModal title={t("Scheduled Dosage")} onClose={onClose}>
@@ -100,6 +115,7 @@ export function ScheduledDosageBottomSheet({
           </View>
           <View style={bsStyles.rowGoToButtons}>
             <TouchableOpacity
+              onPress={handleGoToMedicine}
               style={[
                 bsStyles.button,
                 { backgroundColor: theme.colors.primary },

@@ -8,7 +8,9 @@ const resources = {
   en: {
     translation: {
       "Brand name": "Brand name",
+      "Active ingredient": "Active ingredient",
       "Active ingredients": "Active ingredients",
+      "Active ingredient_other": "Active ingredients",
       "Active ingredients per base unit": "Active ingredients per base unit",
       Frequency: "Frequency",
       "Once daily": "Once daily",
