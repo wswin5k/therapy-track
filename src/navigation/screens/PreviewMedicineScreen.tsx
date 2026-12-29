@@ -69,7 +69,7 @@ export function PreviewMedicineScreen() {
             </Text>
           </View>
           <View style={styles.containerActiveIngredients}>
-            {medicine.activeIngredients.entries().map(([index, ai]) => (
+            {medicine.activeIngredients.map((ai, index) => (
               <View style={styles.rowActiveIngredient} key={index}>
                 <Text style={[pStyles.valueText, { color: theme.colors.text }]}>
                   {ai.name + "  "}
