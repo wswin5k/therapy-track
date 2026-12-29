@@ -386,23 +386,4 @@ export const pStyles = StyleSheet.create({
     fontSize: 17,
     fontWeight: 400,
   },
-  buttonText: {
-    fontSize: 17,
-    fontWeight: 500,
-  },
-  buttonModify: {
-    height: TERTIARY_PRESSABLE_HEIGHT,
-    width: 100,
-    borderRadius: DEFAULT_BORDER_RADIUS,
-    paddingHorizontal: PRESSABLE_PADDING_HORIZONTAL,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderWidth: 1.5,
-  },
-
-  buttonModifyIcon: {
-    fontSize: 20,
-    marginRight: 6,
-  },
 });
