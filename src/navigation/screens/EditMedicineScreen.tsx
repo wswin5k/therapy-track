@@ -182,7 +182,7 @@ function ActiveIngredientRow({
   );
 }
 
-const WEIGHT_UNIT_TOKEN = "<amount unit>";
+const WEIGHT_UNIT_TOKEN = "<weight unit>";
 
 function getUnitType(unit: string): string {
   return isWeightUnit(unit) ? WEIGHT_UNIT_TOKEN : unit;
@@ -234,7 +234,7 @@ export function EditMedicineScreen() {
   const [nameError, setNameError] = React.useState(false);
   const [baseUnitError, setBaseUnitError] = React.useState(false);
   const [ingredientErrors, setIngredientErrors] = React.useState<
-    Record<number, { name?: boolean; amount?: boolean }>
+    Record<number, { name?: boolean; amount?: boolean; unit?: boolean }>
   >({});
 
   const activeIngredientCounterRef = React.useRef<number>(1);

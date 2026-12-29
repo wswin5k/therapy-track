@@ -2,9 +2,9 @@ import { TouchableOpacity, View, Text, ScrollView } from "react-native";
 import { BottomSheetModal } from "../../../components/BottomSheetModal";
 import { bsStyles } from "../../../commonStyles";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@react-navigation/native";
+import { useNavigation, useTheme } from "@react-navigation/native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
-import { BaseUnit } from "../../../models/MedicineSchedule";
+import { ActiveIngredient, BaseUnit } from "../../../models/MedicineSchedule";
 import { baseUnitToDoseHeader } from "../../enumMappings";
 import { formatRecordDatetime } from "./ScheduledDosageBottomSheet";
 
@@ -13,6 +13,7 @@ export class UnscheduledDosageInfo {
     public medicineId: number,
     public medicineName: string,
     public medicineBaseUnit: BaseUnit,
+    public medicineActiveIngredients: ActiveIngredient[],
     public groupId: number | null,
     public amount: number,
     public dosageRecordId: number,
@@ -33,6 +34,19 @@ export function UnscheduledDosageBottomSheet({
 }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const navigation = useNavigation();
+
+  const handleGoToMedicine = () => {
+    onClose();
+    navigation.navigate("PreviewMedicineScreen", {
+      medicine: {
+        name: dosage.medicineName,
+        baseUnit: dosage.medicineBaseUnit,
+        activeIngredients: dosage.medicineActiveIngredients,
+        dbId: dosage.medicineId,
+      },
+    });
+  };
 
   return (
     <BottomSheetModal title={t("One-time Dosage")} onClose={onClose}>
@@ -129,6 +143,7 @@ export function UnscheduledDosageBottomSheet({
 
           <View style={bsStyles.rowGoToButtons}>
             <TouchableOpacity
+              onPress={handleGoToMedicine}
               style={[
                 bsStyles.button,
                 { backgroundColor: theme.colors.primary },

@@ -504,8 +504,10 @@ export function Home({
         );
         groupDosages.push(
           new ScheduledDosageInfo(
+            s.medicine.dbId,
             s.medicine.name,
             s.medicine.baseUnit,
+            s.medicine.activeIngredients,
             dosage.amount,
             dosage.index,
             s.dbId,
@@ -616,6 +618,7 @@ export function Home({
             m.dbId,
             m.name,
             m.baseUnit,
+            m.activeIngredients,
             dr.groupId,
             dr.amount,
             dr.dbId,
@@ -827,6 +830,7 @@ export function Home({
           valueInputOpen.medicineId,
           valueInputOpen.medicineName,
           valueInputOpen.medicineBaseUnit,
+          valueInputOpen.medicineActiveIngredients,
           valueInputOpen.groupId,
           value,
           dbId,

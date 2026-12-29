@@ -369,3 +369,21 @@ export const bsStyles = StyleSheet.create({
     borderWidth: 1,
   },
 });
+
+export const pStyles = StyleSheet.create({
+  mainScrollContainer: {
+    flex: 1,
+  },
+  mainScrollContentContainer: {
+    paddingTop: 30,
+    padding: 26,
+  },
+  labelText: {
+    fontSize: 17,
+    fontWeight: 500,
+  },
+  valueText: {
+    fontSize: 17,
+    fontWeight: 400,
+  },
+});

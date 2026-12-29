@@ -13,7 +13,7 @@ import type { ActiveIngredient, BaseUnit } from "../models/MedicineSchedule";
 import EditMedicineScheduleScreen from "./screens/ScheduleScreens/EditMedicineScheduleScreen";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 import { SelectMedicineScreen } from "./screens/SelectMedicineScreen";
-import { MedicineListScreen } from "./screens/MedicineListScreen";
+import { ListMedicinesScreen } from "./screens/ListMedicinesScreen";
 import { EditSingleDosageScreen } from "./screens/EditSingleDosageScreen";
 import { HistoryTableScreen } from "./screens/HistoryTable/HistoryTableScreen";
 import PartiallyEditAnyScheduleScreen from "./screens/ScheduleScreens/PartiallyEditAnyScheduleScreen";
@@ -40,6 +40,7 @@ import { EditGaugeScreen } from "./screens/EditGaugeScreen";
 import { Metric } from "../models/Gauge";
 import { EmptyTreatment, OperationAny } from "../models/Gauge";
 import { CustomDrawerContent } from "./CustomDrawerContent";
+import { PreviewMedicineScreen } from "./screens/PreviewMedicineScreen";
 
 const HEADER_TITLE_FONT_SIZE = 20;
 
@@ -166,7 +167,7 @@ function DrawerNavigator() {
 
       <Drawer.Screen
         name="MedicinesList"
-        component={MedicineListScreen}
+        component={ListMedicinesScreen}
         options={{
           title: "Medicines",
           drawerIcon: ({ color, size }) => (
@@ -311,6 +312,9 @@ export type RootStackParamList = {
   };
   EditCustomFrequencyScreen: undefined;
   EditRecordHistoryConfigurationScreen: undefined;
+  PreviewMedicineScreen: {
+    medicine: MedicineWithIdParam;
+  };
   NotFound: undefined;
 };
 
@@ -425,6 +429,13 @@ const RootStack = createNativeStackNavigator({
       options: {
         presentation: "modal",
         title: "Create custom frequency",
+      },
+    },
+    PreviewMedicineScreen: {
+      screen: PreviewMedicineScreen,
+      options: {
+        presentation: "modal",
+        title: "Medicine",
       },
     },
     NotFound: {
