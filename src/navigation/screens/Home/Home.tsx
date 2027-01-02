@@ -27,61 +27,63 @@ import {
   dbDeleteScheduledMeasurementRecord,
   dbInsertUnscheduledMeasurementRecord,
   dbInsertUnscheduledDosageRecord,
-} from "../../models/dbAccess";
+} from "../../../models/dbAccess";
 import { useSQLiteContext } from "expo-sqlite";
 import { useTranslation } from "react-i18next";
-import { Medicine, MedicineSchedule } from "../../models/MedicineSchedule";
+import { Medicine, MedicineSchedule } from "../../../models/MedicineSchedule";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
-import { Group, IntervalUnit } from "../../models/Frequency";
+import { Group, IntervalUnit } from "../../../models/Frequency";
 import {
   cancelGroupNotification,
   scheduleGroupNotification,
-} from "../../services/notificationService";
+} from "../../../services/notificationService";
 import {
   baseUnitToDoseHeader,
   baseUnitToSingularShortForm,
-} from "../enumMappings";
+} from "../../enumMappings";
 import {
   AssessmentValue,
   sortArrayMeasurementValue,
-} from "../../models/Records";
+} from "../../../models/Records";
 import {
   Assessment,
   AssessmentSchedule,
   NumericInputType,
   NumericValueDomain,
   ValueType,
-} from "../../models/AssessmentSchedule";
-import { ValueInputDialog } from "../../components/ValueInputDialog";
+} from "../../../models/AssessmentSchedule";
+import { ValueInputDialog } from "../../../components/ValueInputDialog";
 import {
   dayDifference,
   getShiftedDateOnly,
   getWeekday,
-} from "../../dateOnlyUtils";
-import { getTodayDateOnly } from "../../dateOnlyUtils";
-import { FlickerView } from "../../components/FlickerView";
-import { DEFAULT_BORDER_RADIUS } from "../../commonStyles";
+} from "../../../dateOnlyUtils";
+import { getTodayDateOnly } from "../../../dateOnlyUtils";
+import { FlickerView } from "../../../components/FlickerView";
+import { DEFAULT_BORDER_RADIUS } from "../../../commonStyles";
 import {
   ScheduledMeasurementBottomSheet,
   ScheduledMeasurementInfo,
-} from "./Home/ScheduledMeasurementBottomSheet";
+} from "./ScheduledMeasurementBottomSheet";
 import {
   UnscheduledMeasurementBottomSheet,
   UnscheduledMeasurementInfo,
-} from "./Home/UnscheduledMeasurementBottomSheet";
+} from "./UnscheduledMeasurementBottomSheet";
 import {
   ScheduledDosageBottomSheet,
   ScheduledDosageInfo,
-} from "./Home/ScheduledDosageBottomSheet";
+} from "./ScheduledDosageBottomSheet";
 import {
   UnscheduledDosageBottomSheet,
   UnscheduledDosageInfo,
-} from "./Home/UnscheduledDosageBottomSheet";
-import { ConfirmationDialog } from "../../components/ConfirmationDialog";
+} from "./UnscheduledDosageBottomSheet";
+import { ConfirmationDialog } from "../../../components/ConfirmationDialog";
 import {
   MAX_DOSAGE_AMOUNT,
   MIN_DOSAGE_AMOUNT,
-} from "../../validationConstants";
+} from "../../../validationConstants";
+
+const FF_SHOW_CARD_SUBTITLES = false;
 
 const pair = (a: number, b: number): number => {
   return 0.5 * (a + b) * (a + b + 1) + b;
@@ -867,11 +869,16 @@ export function Home({
       <>
         {dosages && (
           <>
-            <Text
-              style={[styles.modeLabel, { color: theme.colors.textSecondary }]}
-            >
-              {t("Scheduled medicines")}
-            </Text>
+            {FF_SHOW_CARD_SUBTITLES && (
+              <Text
+                style={[
+                  styles.modeLabel,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {t("Scheduled medicines")}
+              </Text>
+            )}
             {dosages.map((di, idx) => (
               <View key={pair(di.scheduleId, di.index)}>
                 <ScheduledDosage
@@ -896,11 +903,16 @@ export function Home({
         )}
         {measurements && (
           <>
-            <Text
-              style={[styles.modeLabel, { color: theme.colors.textSecondary }]}
-            >
-              {t("Scheduled assessments")}
-            </Text>
+            {FF_SHOW_CARD_SUBTITLES && (
+              <Text
+                style={[
+                  styles.modeLabel,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {t("Scheduled assessments")}
+              </Text>
+            )}
             {measurements.map((mi, idx) => (
               <View key={pair(mi.assessmentScheduleId, mi.index)}>
                 <ScheduledMeasurement
@@ -940,11 +952,16 @@ export function Home({
       <>
         {dosages && (
           <>
-            <Text
-              style={[styles.modeLabel, { color: theme.colors.textSecondary }]}
-            >
-              {t("Unscheduled medicines")}
-            </Text>
+            {FF_SHOW_CARD_SUBTITLES && (
+              <Text
+                style={[
+                  styles.modeLabel,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {t("Unscheduled medicines")}
+              </Text>
+            )}
             {dosages.map((di, idx) => (
               <View key={di.dosageRecordId}>
                 <UnscheduledDosage
@@ -967,11 +984,16 @@ export function Home({
         )}
         {measurements && (
           <>
-            <Text
-              style={[styles.modeLabel, { color: theme.colors.textSecondary }]}
-            >
-              {t("Unscheduled assessments")}
-            </Text>
+            {FF_SHOW_CARD_SUBTITLES && (
+              <Text
+                style={[
+                  styles.modeLabel,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {t("Unscheduled assessments")}
+              </Text>
+            )}
             {measurements.map((di, idx) => (
               <View key={di.measurementRecordId}>
                 <UnscheduledMeasurement
@@ -987,7 +1009,7 @@ export function Home({
                       styles.separtorLine,
                       { backgroundColor: theme.colors.border },
                     ]}
-                  ></View>
+                  />
                 )}
               </View>
             ))}

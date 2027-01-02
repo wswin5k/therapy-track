@@ -6,7 +6,6 @@ import {
   useRoute,
   useTheme,
 } from "@react-navigation/native";
-import { useTranslation } from "react-i18next";
 import RNDateTimePicker, {
   DateTimePickerChangeEvent,
 } from "@react-native-community/datetimepicker";
@@ -22,14 +21,15 @@ import {
   dayDifference,
   deserializeDateOnly,
   serializeDateOnly,
-} from "../../dateOnlyUtils";
-import { isEqualDate } from "../utils";
-import { getTodayDateOnly } from "../../dateOnlyUtils";
-import { FloatingActionButton } from "../../components/FloatingActionButton";
-import { DefaultMainContainer } from "../../components/DefaultMainContainer";
+} from "../../../dateOnlyUtils";
+import { isEqualDate } from "../../utils";
+import { getTodayDateOnly } from "../../../dateOnlyUtils";
+import { FloatingActionButton } from "../../../components/FloatingActionButton";
+import { DefaultMainContainer } from "../../../components/DefaultMainContainer";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Lucide from "@react-native-vector-icons/lucide/static";
-import { NOTIFICATION_FLICKER_TIMEOUT } from "../../components/FlickerView";
+import { NOTIFICATION_FLICKER_TIMEOUT } from "../../../components/FlickerView";
+import { HomeHeader } from "./HomeHeader";
 
 const INIITIAL_INDEX = 10_000;
 const TOTAL_ITEMS = 20_000;
@@ -38,7 +38,6 @@ export function HomeSwipeable() {
   const navigation = useNavigation();
   const theme = useTheme();
   const route = useRoute();
-  const { i18n } = useTranslation();
 
   const listRef = React.useRef<InstanceType<typeof VirtualizedList>>(null);
   const [currentIndex, setCurrentIndex] = React.useState(INIITIAL_INDEX);
@@ -63,26 +62,11 @@ export function HomeSwipeable() {
     return selectedDate > today ? today : selectedDate;
   };
 
-  const formatDate = React.useCallback(
-    (date: Date): string => {
-      return date.toLocaleDateString(i18n.language, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+  const setTitle = React.useCallback(
+    (date: Date) => {
+      navigation.setOptions({ headerTitle: () => <HomeHeader date={date} /> });
     },
-    [i18n.language],
-  );
-
-  const getTitle = React.useCallback(
-    (date: Date): string => {
-      let title = formatDate(date);
-      if (isEqualDate(date, getTodayDateOnly())) {
-        title = "Today";
-      }
-      return title;
-    },
-    [formatDate],
+    [navigation],
   );
 
   const moveToDate = React.useCallback(
@@ -105,9 +89,9 @@ export function HomeSwipeable() {
           viewPosition: 0.5,
         });
       }
-      navigation.setOptions({ title: getTitle(newDate) });
+      setTitle(newDate);
     },
-    [navigation, getTitle],
+    [setTitle],
   );
 
   React.useEffect(() => {
@@ -179,8 +163,8 @@ export function HomeSwipeable() {
           viewPosition: 0,
         });
       }
-      navigation.setOptions({ title: getTitle(selectedDate) });
-    }, [navigation, currentIndex, getTitle]),
+      setTitle(selectedDate);
+    }, [currentIndex, setTitle]),
   );
 
   const handleMomentumScrollEnd = (
@@ -192,7 +176,7 @@ export function HomeSwipeable() {
 
     const newDate = getDate(landedIndex - INIITIAL_INDEX);
 
-    navigation.setOptions({ title: getTitle(newDate) });
+    setTitle(newDate);
   };
 
   const handleDatePick = (_: DateTimePickerChangeEvent, newDate?: Date) => {
