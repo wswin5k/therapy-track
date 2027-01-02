@@ -23,7 +23,7 @@ import { ValueType, ValueDomain } from "../models/AssessmentSchedule";
 import { EditAssessmentScreen } from "./screens/EditAssessmentScreen";
 import { EditSingleMeasurementScreen } from "./screens/EditSingleMeasurementScreen";
 import { EditAssessmentScheduleScreen } from "./screens/ScheduleScreens/EditAssessmentScheduleScreen";
-import { HomeSwipeable } from "./screens/HomeSwipeable";
+import { HomeSwipeable } from "./screens/Home/HomeSwipeable";
 import { SelectAssessmentScreen } from "./screens/SelectAssessmentScreen";
 import { AssessmentListScreen } from "./screens/AssessmentListScreen";
 import { AssessmentSchedulesListScreen } from "./screens/AssessmentsSchedulesListScreen";
@@ -141,6 +141,8 @@ function DrawerNavigator() {
           fontSize: HEADER_TITLE_FONT_SIZE,
         },
 
+        headerTitleAlign: "center",
+
         headerLeft: () => (
           <TouchableOpacity
             onPress={() => navigation.openDrawer()}
@@ -162,6 +164,9 @@ function DrawerNavigator() {
           drawerIcon: ({ color, size }) => (
             <Octicons name="home-fill" size={size} color={color} />
           ),
+          headerStyle: {
+            height: 120,
+          },
         }}
       />
 
